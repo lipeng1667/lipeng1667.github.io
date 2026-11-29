@@ -1,0 +1,91 @@
+---
+import { Timeline } from 'astro-pure/user'
+import PageLayout from '@/layouts/CommonPage.astro'
+import ToolSection from '@/components/about/ToolSection.astro'
+
+const headings = [
+  { depth: 2, slug: 'profile', text: '个人简介' },
+  { depth: 2, slug: 'tools', text: '常用工具与环境' },
+  { depth: 2, slug: 'about-blog', text: '建站历程' }
+]
+---
+
+<PageLayout title='关于' {headings}>
+  <h2 id='profile'>个人简介</h2>
+  <p>Hello, I'm <strong>Michael Lee (KaKa)</strong>. Life is for sharing!</p>
+  <p>伪文青，伪球迷，却绝不做虚伪的人；爱编程，爱皇马，好好学习天天向上！</p>
+  <blockquote>
+    <p>
+      It is more important to know where you are going than to get there quickly. Do not mistake
+      activity for achievement.
+    </p>
+  </blockquote>
+  <p>
+    本站从 2016 年起持续记录工程开发与系统运维中的实战经验，内容涵盖 Linux / RHEL / CentOS
+    服务器调优、Nginx 高并发与 Keepalived 高可用、Docker 与 Redis 集群部署、Android / WebView
+    开发以及日常读书与阶段总结。
+  </p>
+
+  <h2 id='tools'>常用工具与环境</h2>
+  <ToolSection
+    class='mb-5'
+    title='开发工具'
+    tools={[
+      {
+        name: 'VS Code',
+        description: '主力编辑器',
+        href: 'https://code.visualstudio.com/',
+        icon: import('@/assets/tools/vscode.svg?raw')
+      },
+      {
+        name: 'Neovim / Vim',
+        description: '终端编辑利器',
+        href: 'https://neovim.io/',
+        icon: import('@/assets/tools/neovim.svg?raw')
+      },
+      {
+        name: 'Chrome',
+        description: '日常与调试浏览器',
+        href: 'https://www.google.com/chrome/',
+        icon: import('@/assets/tools/chrome.svg?raw')
+      }
+    ]}
+  />
+  <ToolSection
+    class='mb-5'
+    title='运行环境'
+    tools={[
+      {
+        name: 'macOS',
+        description: '主力工作环境',
+        href: 'https://www.apple.com/macos/',
+        icon: import('@/assets/tools/apple.svg?raw')
+      },
+      {
+        name: 'Linux (RHEL / CentOS / Ubuntu)',
+        description: '生产与容器环境',
+        href: 'https://ubuntu.com/',
+        icon: import('@/assets/tools/ubuntu.svg?raw')
+      }
+    ]}
+  />
+
+  <h2 id='about-blog'>建站历程</h2>
+  <Timeline
+    events={[
+      {
+        date: '2016-02',
+        content: '使用 Hexo + Jacman 主题搭建个人博客，发布第一篇技术文章'
+      },
+      {
+        date: '2021-06',
+        content: '累计沉淀 55 篇技术实战与个人随想文章'
+      },
+      {
+        date: '2026-11',
+        content:
+          '全面重构并迁移至 <a href="https://astro.build/" target="_blank">Astro</a> + <a href="https://github.com/cworld1/astro-theme-pure" target="_blank">Astro Theme Pure</a>，全部历史配图完成本地化与 WebP 压缩'
+      }
+    ]}
+  />
+</PageLayout>

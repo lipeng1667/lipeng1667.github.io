@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets'
+
+import { PostPreview } from 'astro-pure/components/pages'
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import { Button, Icon, Label } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Section from '@/components/home/Section.astro'
+import SkillLayout from '@/components/home/SkillLayout.astro'
+import config from '@/site-config'
+
+const opsSkills = ['Linux', 'CentOS / RHEL', 'Nginx', 'Keepalived', 'Docker', 'Docker-Compose', 'GitLab']
+const dataSkills = ['Redis', 'MySQL', 'Oracle']
+const devSkills = ['Android', 'Java', 'PHP', 'Python', 'JavaScript', 'Shell']
+
+const MAX_POSTS = 10
+const allPosts = await getBlogCollection()
+const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
+
+const imagePath = config.logo.src
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
+)
+if (!images[imagePath])
+  throw new Error(
+    `"${imagePath}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
+  )
+---
+
+<PageLayout meta={{ title: '首页' }} highlightColor='#659EB9'>
+  <main class='flex w-full flex-col items-center'>
+    <section class='animate mb-10 flex flex-col items-center gap-y-6' id='content-header'>
+      <Image
+        src={images[imagePath]()}
+        alt={config.logo.alt || 'Profile'}
+        class='h-28 w-28 rounded-full border object-cover p-1'
+        loading='eager'
+        fetchpriority='high'
+      />
+
+      <div class='flex flex-col items-center gap-y-3'>
+        <h1 class='text-3xl font-medium'>Michael Lee (KaKa)</h1>
+        <p class='max-w-xl text-center text-sm text-muted-foreground'>
+          It is more important to know where you are going than to get there quickly. Do not mistake
+          activity for achievement.
+        </p>
+        <div class='flex flex-wrap justify-center gap-x-7 gap-y-3'>
+          <Label
+            title='GitHub'
+            as='a'
+            href='https://github.com/lipeng1667'
+            target='_blank'
+          >
+            <Icon name='github' class='size-5' slot='icon' />
+          </Label>
+          <Label
+            title='StackOverflow'
+            as='a'
+            href='https://stackoverflow.com/users/3822574'
+            target='_blank'
+          >
+            <Icon name='earth' class='size-5' slot='icon' />
+          </Label>
+          <Label title='RSS' as='a' href='/rss.xml'>
+            <Icon name='rss' class='size-5' slot='icon' />
+          </Label>
+        </div>
+      </div>
+
+      <a
+        href='/archives'
+        class='flex flex-row items-center gap-x-3 rounded-full border bg-background px-4 py-2 text-sm shadow-sm transition-shadow hover:shadow-md'
+      >
+        <span class='relative flex items-center justify-center'>
+          <span
+            class='absolute size-2 animate-ping rounded-full border border-green-400 bg-green-400 opacity-75'
+          ></span>
+          <span class='size-2 rounded-full bg-green-400'></span>
+        </span>
+        <p class='font-medium text-muted-foreground'>共收录 {allPosts.length} 篇技术与随想文章</p>
+      </a>
+    </section>
+
+    <div id='content' class='animate flex flex-col gap-y-10 md:w-4/5 lg:w-5/6'>
+      <Section title='关于我'>
+        <p class='text-muted-foreground'>Hello, I'm Michael Lee. Life is for sharing!</p>
+        <p class='text-muted-foreground'>
+          伪文青，伪球迷，却绝不做虚伪的人；爱编程，爱皇马，好好学习天天向上！这里记录自 2016
+          年以来的 Linux / Nginx / Docker / Redis 运维实践、Android 与全栈开发笔记以及个人随想。
+        </p>
+        <Button title='了解更多' class='w-fit self-end' href='/about' variant='ahead' />
+      </Section>
+
+      {
+        allPostsByDate.length > 0 && (
+          <Section title='最新文章'>
+            <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
+              {allPostsByDate.map((p) => (
+                <li class='flex flex-col gap-x-2 sm:flex-row'>
+                  <PostPreview post={p} />
+                </li>
+              ))}
+            </ul>
+            <Button title='查看全部文章' class='w-fit self-end' href='/blog' variant='ahead' />
+          </Section>
+        )
+      }
+
+      <Section title='技术栈'>
+        <SkillLayout title='系统与运维' skills={opsSkills} />
+        <SkillLayout title='数据库与缓存' skills={dataSkills} />
+        <SkillLayout title='开发与语言' skills={devSkills} />
+      </Section>
+    </div>
+    <div class='mt-12 flex flex-row items-center gap-x-2 text-sm text-muted-foreground'>
+      <span>Follow Your Heart Forever -- Melody</span>
+    </div>
+  </main>
+</PageLayout>
