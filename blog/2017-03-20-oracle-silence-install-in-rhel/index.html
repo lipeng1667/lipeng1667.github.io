@@ -1,0 +1,738 @@
+<!DOCTYPE html><html lang="zh-CN" class="astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程 • KaKa&#39;s Blog</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" type="image/png" href="/favicon.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"><link rel="manifest" href="/favicon/site.webmanifest"><style>@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/b372976faae541b1.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/20878e2d8370077a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:italic;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/8b39278bc39e0777.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/3d991eebd114d582.woff2") format("woff2");font-display:swap;font-weight:500;font-style:italic;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:italic;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:italic;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}:root{--font-satoshi:Satoshi-9613b77c75735b12,"Satoshi-9613b77c75735b12 fallback: Arial",sans-serif;}</style><link rel="canonical" href="https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel"><meta content="【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程 • KaKa's Blog" name="title"><meta content="之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。" name="description"><meta content="Michael Lee" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程" property="og:title"><meta content="之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。" property="og:description"><meta content="https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel" property="og:url"><meta content="KaKa's Blog" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://lipeng1667.github.io/images/social-card.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="Michael Lee" property="article:author"><meta content="2019-11-30T16:06:34.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel" property="twitter:url"><meta content="【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程" property="twitter:title"><meta content="之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。" property="twitter:description"><meta content="https://lipeng1667.github.io/images/social-card.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="KaKa's Blog" href="https://lipeng1667.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Astro Theme Pure %c https://github.com/cworld1/astro-theme-pure/","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><script>
+  function simpleSetTheme() {
+    let theme = localStorage.getItem('theme')
+    // If undefined or 'system', get from system
+    if (!theme || theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#0B0B10' : '#FCFCFD')
+  }
+  simpleSetTheme()
+  document.addEventListener('astro:page-load', () => simpleSetTheme())
+</script><script type="module" src="/_astro/ThemeProvider.astro_astro_type_script_index_0_lang.suZL6u-L.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.BTGMw2A5.css"><link rel="stylesheet" href="/_astro/_..DbX94k4-.css"><link rel="stylesheet" href="/_astro/PFSearch.CL9Inmui.css"><link rel="stylesheet" href="/_astro/PageInfo.ZaaVTCLI.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+</style><script type="module" src="/_astro/page.CA9bGhyy.js"></script></head> <body class="flex justify-center bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <div id="highlight-gradient" class="pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-25 astro-37fxchfa" style="background-image:linear-gradient(hsl(var(--primary) / var(--un-text-opacity)),transparent); --highlightColor: hsl(var(--primary) / var(--un-text-opacity));"></div> <div id="main-container" class="w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <header-component class="group sticky top-4 z-50 max-md:z-30 mb-12 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl astro-zgz2aqyx"> <a class="z-30 text-xl font-medium group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3 astro-zgz2aqyx" style="transition:margin-inline 0.3s" href="/" aria-label="Brand">KaKa&#39;s Blog</a> <div class="flex items-center gap-x-2 astro-zgz2aqyx">  <div id="headerExpandContent" class="end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-sm:absolute max-sm:opacity-0 max-sm:group-[.not-top]:border-border max-sm:group-[.expanded.not-top]:bg-background max-sm:group-[.not-top]:px-4 max-sm:group-[.not-top]:py-2 sm:grid-rows-1 astro-zgz2aqyx"> <div class="flex flex-col items-center justify-center overflow-hidden sm:flex-row astro-zgz2aqyx"> <a href="/blog" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 博客 </a><a href="/archives" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 归档 </a><a href="/tags" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 标签 </a><a href="/about" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 关于 </a> <div class="flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5 astro-zgz2aqyx"> <a class="px-1 py-2 transition-none sm:px-2 astro-zgz2aqyx" href="/search" title="Search"> <span class="sr-only astro-zgz2aqyx">Search</span> <svg aria-hidden="true" class="size-5 astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> </div> </div> </div>  <div class="z-30 flex gap-x-4 group-[.not-top]:gap-x-2 astro-zgz2aqyx" style="transition:gap 0.3s"> <button id="toggleDarkMode" class="group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl astro-zgz2aqyx"> <span class="sr-only astro-zgz2aqyx">Dark Theme</span> <svg aria-hidden="true" class="system size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" fill-rule="nonzero" d="M19 3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4v1h1a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h1v-1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-6 15h-2v1h2zm6-13H5v11h14z"/></g></svg> <svg aria-hidden="true" class="light hidden size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 19a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1m6.364-2.05l.707.707a1 1 0 0 1-1.414 1.414l-.707-.707a1 1 0 0 1 1.414-1.414m-12.728 0a1 1 0 0 1 1.497 1.32l-.083.094l-.707.707a1 1 0 0 1-1.497-1.32l.083-.094zM12 6a6 6 0 1 1 0 12a6 6 0 0 1 0-12m0 2a4 4 0 1 0 0 8a4 4 0 0 0 0-8m-8 3a1 1 0 0 1 .117 1.993L4 13H3a1 1 0 0 1-.117-1.993L3 11zm17 0a1 1 0 1 1 0 2h-1a1 1 0 1 1 0-2zM4.929 4.929a1 1 0 0 1 1.32-.083l.094.083l.707.707a1 1 0 0 1-1.32 1.497l-.094-.083l-.707-.707a1 1 0 0 1 0-1.414m14.142 0a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0M12 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1"/></g></svg> <svg aria-hidden="true" class="dark hidden size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12.477 4.546a1.01 1.01 0 0 1 1.097-1.409A9 9 0 0 1 12 21c-4.434 0-8.118-3.206-8.863-7.426a1.01 1.01 0 0 1 1.409-1.097a6 6 0 0 0 7.931-7.931m2.404 1.072a8 8 0 0 1-9.263 9.263A7.002 7.002 0 0 0 19 12.001a7 7 0 0 0-4.12-6.383ZM5.565 7.716l.064.14a3.26 3.26 0 0 0 1.237 1.363l.1.059a.068.068 0 0 1 0 .118l-.1.058a3.26 3.26 0 0 0-1.237 1.364l-.064.14a.071.071 0 0 1-.13 0l-.064-.14a3.26 3.26 0 0 0-1.237-1.364l-.1-.058a.068.068 0 0 1 0-.118l.1-.059A3.26 3.26 0 0 0 5.37 7.855l.064-.14a.071.071 0 0 1 .13 0Zm2.832-4.859c.04-.09.166-.09.206 0l.102.222a5.2 5.2 0 0 0 1.97 2.172l.157.092a.108.108 0 0 1 0 .189l-.158.092a5.2 5.2 0 0 0-2.07 2.394a.113.113 0 0 1-.207 0l-.102-.222a5.2 5.2 0 0 0-1.97-2.172l-.158-.092a.108.108 0 0 1 0-.189l.158-.092a5.2 5.2 0 0 0 1.97-2.172z"/></g></svg> </button> <button id="toggleMenu" class="rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl astro-zgz2aqyx"> <span class="sr-only astro-zgz2aqyx">Menu</span> <svg aria-hidden="true" class="size-5 astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> </div> </header-component>  <script>
+  const toggleDarkModeElement = document.getElementById('toggleDarkMode')
+  if (toggleDarkModeElement) {
+    toggleDarkModeElement.dataset.theme = localStorage.getItem('theme') || 'system'
+  }
+</script> <script type="module" src="/_astro/Header.astro_astro_type_script_index_0_lang.CwScYy8Q.js"></script> <div class="flex-1 w-full astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));">  <a class="group inline-flex items-center gap-x-1 rounded-lg bg-muted border px-2 py-1 text-sm text-muted-foreground transition-all hover:bg-card no-underline astro-scuu7fyy" href="/blog" data-astro-prefetch="true">  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="stroke-muted-foreground group-hover:stroke-primary"> <line x1="19" y1="12" x2="5" y2="12" class="translate-x-3 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100"></line> <polyline points="12 19 5 12 12 5" class="translate-x-1 transition-all duration-300 ease-in-out group-hover:translate-x-0"></polyline> </svg>   <p class="my-0">Back</p>     </a> <main class="mt-6 items-start gap-x-10 md:flex astro-scuu7fyy">  <aside class="animate top-20 min-w-48 basis-60 overflow-y-scroll max-md:hidden z-40 fixed md:sticky md:order-2 lg:shrink-0 max-md:border max-md:px-4 max-md:py-3 max-md:bg-muted max-md:rounded-xl astro-scuu7fyy" style="height:calc(100vh - 7rem);" id="sidebar"> <toc-heading class=" astro-mmcgqrmu" slot="sidebar"> <h2 class="font-medium astro-mmcgqrmu">TABLE OF CONTENTS</h2> <ul class="mt-4 astro-mmcgqrmu"> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 开发环境" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#开发环境">开发环境</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 安装包" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#安装包">安装包</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 用户创建和目录配置" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#用户创建和目录配置">用户创建和目录配置</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 用户组创建" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#用户组创建">用户组创建</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 用户创建和密码设定" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#用户创建和密码设定">用户创建和密码设定</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 新建oracle的根目录" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#新建oracle的根目录">新建oracle的根目录</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: hosts配置" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#hosts配置">hosts配置</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 设置环境变量" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#设置环境变量">设置环境变量</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 依赖检测" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#依赖检测">依赖检测</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: yum安装依赖" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#yum安装依赖">yum安装依赖</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 挂载光盘" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#挂载光盘">挂载光盘</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 设置yum源为本地iso文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#设置yum源为本地iso文件">设置yum源为本地iso文件</a> </div>  </li> </ul> </li> </ul> </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 静默安装oracle" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#静默安装oracle">静默安装oracle</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 解压安装包" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#解压安装包">解压安装包</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 修改安装时响应文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#修改安装时响应文件">修改安装时响应文件</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 清理安装环境" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#清理安装环境">清理安装环境</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 静默安装" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#静默安装">静默安装</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 执行脚本" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#执行脚本">执行脚本</a> </div>  </li> </ul> </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 静默配置监听" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#静默配置监听">静默配置监听</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 静默建库" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#静默建库">静默建库</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 启用数据库" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#启用数据库">启用数据库</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 配置监听(修改监听端口)" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#配置监听修改监听端口">配置监听(修改监听端口)</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 正确的监听程序配置好是什么样子的" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#正确的监听程序配置好是什么样子的">正确的监听程序配置好是什么样子的</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 修改 listener.ora 文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#修改-listenerora-文件">修改 listener.ora 文件</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 修改tnsnames.ora 文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#修改tnsnamesora-文件">修改tnsnames.ora 文件</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 修改 oracle 中的参数" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#修改-oracle-中的参数">修改 oracle 中的参数</a> </div>  </li> </ul> </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 其他" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#其他">其他</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 启动和添置数据库的脚本" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#启动和添置数据库的脚本">启动和添置数据库的脚本</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 建表和新建用户语句" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#建表和新建用户语句">建表和新建用户语句</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 取消用户密码180天有效期" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#取消用户密码180天有效期">取消用户密码180天有效期</a> </div>  </li> </ul> </li> </ul> </toc-heading> <script type="module">class l extends HTMLElement{constructor(){super(),this.headings=[],this.tocLinks=[],this.headingProgress={},this.updatePositionAndStyle=()=>{const t=window.innerHeight,r=window.scrollY-(document.querySelector("#content")?.offsetTop||0),o=(document.querySelector("#content")?.offsetHeight||0)+127;this.headings.forEach((e,n)=>{const h=this.headings[n+1]?.offsetTop||o,s=[e.offsetTop-r,h-r-e.offsetHeight],i=(t-s[0])/(s[1]-s[0]);this.headingProgress[e.id]={inView:s[0]<t&&s[1]>0,progress:Math.max(0,Math.min(1,i))}}),this.tocLinks.forEach(({element:e,progressBar:n,slug:h},s)=>{const{inView:i,progress:g}=this.headingProgress[h];this.headingProgress[h]&&(e.classList.toggle("highlight",i),e.classList.toggle("highlight-bg-translucent",i),e.classList.toggle("rounded-t-2xl",i&&(s===0||!this.headingProgress[this.tocLinks[s-1]?.slug].inView)),e.classList.toggle("rounded-b-2xl",i&&(s===this.tocLinks.length-1||!this.headingProgress[this.tocLinks[s+1]?.slug].inView)),n.classList.toggle("is-read",!i&&g===1),n.classList.toggle("highlight-bg",i),n.style.setProperty("height",`${g*90}%`))})},this.headings=Array.from(document.querySelectorAll("article h1, article h2, article h3, article h4, article h5, article h6")),this.tocLinks=Array.from(this.querySelectorAll('a[href^="#"]')).map(t=>({element:t,progressBar:t.previousElementSibling,slug:(t.getAttribute("href")||"").substring(1)}))}connectedCallback(){this.tocLinks.forEach(t=>{t.element.addEventListener("click",r=>{r.preventDefault();const o=this.headings.find(e=>e.id===t.slug);o?(history.pushState(null,o.textContent||"",t.element.getAttribute("href")),o.scrollIntoView({behavior:"smooth"})):console.warn(`No heading found for slug: ${t.slug}`)})}),setInterval(this.updatePositionAndStyle,100),window.addEventListener("scroll",this.updatePositionAndStyle)}}customElements.define("toc-heading",l);</script> </aside> <div id="sidebar-shade" class="fixed top-0 start-0 w-full h-full astro-scuu7fyy" style="display:none;background-color:#00000091;z-index:31"></div> <article data-pagefind-body class="min-w-0 grow astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy"> <div class="article-info max-lg:mx-auto astro-qr7qsrsa"> <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs leading-6 text-muted-foreground astro-qr7qsrsa">  <div class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M16 3a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 2 0v1h6V4a1 1 0 0 1 1-1M8 7H5v2h14V7h-3zm-3 4v8h14v-8zm2 2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2zm3-2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H12a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2zm3-2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H16a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2z"/></g></svg> <span class="text-muted-foreground font-mono font-sans astro-qr7qsrsa"> <time datetime="2017-03-20T06:40:00.000Z"> 2017年3月19日 </time> </span> <div class="flex items-center gap-1 astro-qr7qsrsa"> <span class="astro-qr7qsrsa"> / </span> <span class="astro-qr7qsrsa">
+Update
+<span class="text-muted-foreground font-mono font-sans astro-qr7qsrsa"> <time datetime="2019-11-30T16:06:34.000Z"> 2019年11月30日 </time> </span> </span> </div> </div>  <div class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m0 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16m0 2a1 1 0 0 1 .993.883L13 7v4.586l2.707 2.707a1 1 0 0 1-1.32 1.497l-.094-.083l-3-3a1 1 0 0 1-.284-.576L11 12V7a1 1 0 0 1 1-1"/></g></svg> 16 min </div> <span class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m1.482 14.94a18 18 0 0 1-2.964 0q.14.596.31 1.102c.251.755.53 1.293.79 1.622c.127.162.23.248.3.29l.051.028l.03.008l.032-.008l.051-.027a1.2 1.2 0 0 0 .3-.29c.26-.33.539-.868.79-1.623q.17-.506.31-1.102m-8.675-1.435a8.03 8.03 0 0 0 4.441 4.01a11 11 0 0 1-.318-.84a16 16 0 0 1-.52-2.033a18 18 0 0 1-3.603-1.137m14.387 0c-1.145.5-2.351.883-3.605 1.137a16 16 0 0 1-.52 2.034q-.144.437-.318.838a8.03 8.03 0 0 0 4.443-4.01Zm-5.218-4.634a15 15 0 0 1-3.952 0a26 26 0 0 0 .141 4.025a16.2 16.2 0 0 0 3.67 0A25 25 0 0 0 14 12q0-.576-.024-1.13ZM4.568 9.032a8 8 0 0 0-.52 3.856a16 16 0 0 0 4.067 1.637a28 28 0 0 1-.074-4.053a15 15 0 0 1-3.473-1.44m14.864 0a15 15 0 0 1-3.473 1.44a28 28 0 0 1-.074 4.053a16 16 0 0 0 4.066-1.637a8 8 0 0 0-.52-3.855Zm-7.416-5.02l-.011-.002l-.02.003l-.038.015a1.2 1.2 0 0 0-.33.307c-.26.33-.538.868-.79 1.622c-.27.808-.488 1.8-.633 2.919a13 13 0 0 0 3.612 0c-.145-1.12-.364-2.111-.633-2.919c-.252-.754-.53-1.293-.79-1.622a1.2 1.2 0 0 0-.3-.29l-.067-.032Zm-2.768.474a8 8 0 0 0-3.71 2.797c.843.484 1.746.876 2.695 1.163c.16-1.164.397-2.223.697-3.122q.145-.438.318-.838m5.504 0q.172.4.318.838c.3.9.537 1.958.697 3.122a13 13 0 0 0 2.695-1.163a8 8 0 0 0-3.71-2.797"/></g></svg> Chinese </span> <span class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag 数据库" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/数据库"> 数据库 </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag linux" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/linux"> linux </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag oracle" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/oracle"> oracle </a>  </div> </span> </div> <h1 class="mt-4 text-2xl font-medium sm:mb-2 sm:mt-6 sm:text-3xl astro-qr7qsrsa"> 【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程 </h1> <div class="mt-3 italic astro-qr7qsrsa"> <blockquote class="text-sm text-muted-foreground astro-qr7qsrsa"><q class="astro-qr7qsrsa">之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。</q></blockquote> <div class="text-base text-sm text-muted-foreground mt-1" id="walinePageInfo" data-server-url data-comment="true"> <span class="waline-pageview-count" data-path="/blog/2017-03-20-oracle-silence-install-in-rhel"></span> views
+ | <a href="#waline"> <span class="waline-comment-count" data-path="/blog/2017-03-20-oracle-silence-install-in-rhel"></span> comments
+</a>  </div> <script type="module">const w=e=>`${e.replace(/\/?$/u,"/")}api/`,y=(e,t="")=>{if(typeof e=="object"&&e.errno)throw TypeError(`${t} failed with ${e.errno}: ${e.errmsg}`);return e},v=({serverURL:e,lang:t,paths:a,signal:o})=>fetch(`${w(e)}comment?type=count&url=${encodeURIComponent(a.join(","))}&lang=${t}`,{signal:o}).then(n=>n.json()).then(n=>y(n,"Get comment count").data),U=e=>{try{return decodeURI(e)}catch{return e}},b=(e="")=>e.replace(/\/$/u,""),R=e=>/^(?:https?:)?\/\//u.test(e),L=e=>{let t=b(e);return R(t)?t:`https://${t}`},j=e=>{e.name!=="AbortError"&&console.error(e.message)},C=e=>{let{path:t}=e.dataset;return t?.length?t:null},E=({serverURL:e,path:t=window.location.pathname,selector:a=".waline-comment-count",lang:o=navigator.language})=>{let n=new AbortController,r=document.querySelectorAll(a);return r.length>0&&v({serverURL:L(e),paths:Array.from(r,c=>U(C(c)??t)),lang:o,signal:n.signal}).then(c=>{r.forEach((p,h)=>{p.textContent=c[h].toString()})}).catch(j),n.abort.bind(n)},A={"Content-Type":"application/json"},$=e=>`${e.replace(/\/?$/u,"/")}api/`,f=(e,t="")=>{if(typeof e=="object"&&e.errno)throw TypeError(`${t} failed with ${e.errno}: ${e.errmsg}`);return e},I=({serverURL:e,lang:t,paths:a,type:o,signal:n})=>fetch(`${$(e)}article?path=${encodeURIComponent(a.join(","))}&type=${encodeURIComponent(o.join(","))}&lang=${t}`,{signal:n}).then(r=>r.json()).then(r=>f(r,"Get counter").data),S=({serverURL:e,lang:t,path:a,type:o,action:n})=>fetch(`${$(e)}article?lang=${t}`,{method:"POST",headers:A,body:JSON.stringify({path:a,type:o,action:n})}).then(r=>r.json()).then(r=>f(r,"Update counter").data),P=({serverURL:e,lang:t,paths:a,signal:o})=>I({serverURL:e,lang:t,paths:a,type:["time"],signal:o}),T=e=>S({...e,type:"time",action:"inc"}),q=(e="")=>e.replace(/\/$/u,""),x=e=>/^(?:https?:)?\/\//u.test(e),g=e=>{let t=q(e);return x(t)?t:`https://${t}`},G=e=>{e.name!=="AbortError"&&console.error(e.message)},m=e=>{let{path:t}=e.dataset;return t?.length?t:null},d=(e,t)=>{t.forEach((a,o)=>{let n=e[o].time;typeof n=="number"&&(a.textContent=n.toString())})},O=({serverURL:e,path:t=window.location.pathname,selector:a=".waline-pageview-count",update:o=!0,lang:n=navigator.language})=>{let r=new AbortController,c=[...document.querySelectorAll(a)],p=i=>{let l=m(i);return l!=null&&t!==l},h=async i=>{try{let l=await P({serverURL:g(e),paths:i.map(s=>m(s)??t),lang:n,signal:r.signal});d(l,i)}catch(l){G(l)}};if(o){let i=c.filter(s=>!p(s)),l=c.filter(s=>p(s));T({serverURL:g(e),path:t,lang:n}).then(s=>{d(s,i)}),l.length>0&&h(l)}else h(c);return r.abort.bind(r)},u=document.querySelector("#walinePageInfo");if(u instanceof HTMLElement){const e=u.dataset.serverUrl,t=u.dataset.comment==="true",a=window.location.pathname,o=!["localhost","127.0.0.1"].includes(window.location.hostname);if(e){const n=O({serverURL:e,path:a,update:o,selector:"#walinePageInfo .waline-pageview-count"});let r;t&&(r=E({serverURL:e,path:a,selector:"#walinePageInfo .waline-comment-count"})),document.addEventListener("astro:before-swap",()=>{n?.(),r?.()},{once:!0})}}</script> </div> </div>  <div class="mt-4 w-1/2 border-t max-md:mx-auto sm:mt-6 sm:w-1/3 astro-qr7qsrsa"></div> <script type="module">const o=window.innerHeight,s=o/9,i=o*2/9,l=o*3/9,e=document.getElementById("blurImage");e&&window.addEventListener("scroll",()=>{const t=window.scrollY;t>=l?e.style.opacity="0.15":t>=i?e.style.opacity="0.3":t>=s&&(e.style.opacity="0.45")});</script> </div>  <div id="content" class="max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden prose text-base astro-scuu7fyy">   <p>之前我们给大家介绍了专门<a href="/2016/12/29/redhat6-5-installation-mac-parallels/">用于开发的超精简RedHat系统的安装过程</a>。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。</p>
+<!-- more -->
+<h1 id="开发环境">开发环境<a class="anchor" href="#开发环境">#</a></h1>
+<ul>
+<li>RedHat6.7</li>
+<li>Oracle 11g</li>
+</ul>
+<h1 id="安装包">安装包<a class="anchor" href="#安装包">#</a></h1>
+<p>确保你的系统中已经成功下载有了oracle11g的zip包，如果你的linux系统已经安装成功了，那么你可能还需要rhel的iso镜像文件，因为在oralce的安装过程中，我们需要一些依赖。当然，如果你是按照我之前的<a href="/2016/12/29/redhat6-5-installation-mac-parallels/">那篇博文</a>进行安装的，就没什么问题了。</p>
+<p>oracle 11g ：</p>
+<ul>
+<li>Oracle.11gR2.Linux.x64_CD1.zip</li>
+<li>Oracle.11gR2.Linux.x64_CD2.zip</li>
+</ul>
+<p>另外有一些依赖需要用 yum 加载linux iso 安装光盘的方式来安装，所以最好需要 linux 的安装文件</p>
+<ul>
+<li>rhel-server-6.7-x86_64-dvd.iso</li>
+</ul>
+<h1 id="用户创建和目录配置">用户创建和目录配置<a class="anchor" href="#用户创建和目录配置">#</a></h1>
+<p>这里我们是按照oracle官方给的文档，创建几个相关的用户和用户组。</p>
+<h2 id="用户组创建">用户组创建<a class="anchor" href="#用户组创建">#</a></h2>
+<p>用root用户登录之后，首先创建下面几个用户组：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">groupadd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> dba</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">groupadd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oinstall</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">groupadd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> asmadmin</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">groupadd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> asmdba</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="groupadd dba
+groupadd oinstall
+groupadd asmadmin
+groupadd asmdba" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="用户创建和密码设定">用户创建和密码设定<a class="anchor" href="#用户创建和密码设定">#</a></h2>
+<p>接着来创建几个用户：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">useradd</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -g</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oinstall</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -G</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> dba,asmdba</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oracle</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">passwd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oracle</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="useradd -g oinstall -G dba,asmdba oracle
+passwd oracle" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>输入密码后，给oracle用户设定了密码。</p>
+<h2 id="新建oracle的根目录">新建oracle的根目录<a class="anchor" href="#新建oracle的根目录">#</a></h2>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /oracle/orahome</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">chown</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -R</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oracle:oinstall</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /oracle</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="mkdir -p /oracle/orahome
+chown -R oracle:oinstall /oracle" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<blockquote>
+<p>上面相当于把oracle 装在根目录下(/oracle)，每个人的硬盘空间和规划不一样，请自行设置</p>
+</blockquote>
+<h2 id="hosts配置">hosts配置<a class="anchor" href="#hosts配置">#</a></h2>
+<p>编辑<code>/etc/hosts</code>文件，加入正确的主机名。修改之后的hosts文件里面，有类似于下面的内容</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>...</span></span>
+<span class="line"><span>127.0.0.1 oracle</span></span>
+<span class="line"><span>...</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="...
+127.0.0.1 oracle
+..." onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>同时修改<code>/etc/sysconfig/network</code>文件，配置网络中的主机名。修改之后的文件类似：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>NETWORKING=YES</span></span>
+<span class="line"><span>HOSTNAME=oracle</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="NETWORKING=YES
+HOSTNAME=oracle" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="设置环境变量">设置环境变量<a class="anchor" href="#设置环境变量">#</a></h2>
+<p>修改<code>/etc/profile</code>文件设置环境变量，这样所有用户都能生效。 在文件结尾添加下面内容：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>export ORACLE_BASE=/oracle</span></span>
+<span class="line"><span>export ORACLE_HOME=$ORACLE_BASE/orahome</span></span>
+<span class="line"><span>export ORACLE_SID=YOUR SID's NAME</span></span>
+<span class="line"><span>export ORACLE_OWNER=oracle</span></span>
+<span class="line"><span>export ORACLE_TERM=vt100</span></span>
+<span class="line"><span>export PATH=$PATH:$ORACLE_HOME/bin:$ORACLE_HOME/Apache/Apache/bin</span></span>
+<span class="line"><span>export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib:/usr/local/lib</span></span>
+<span class="line"><span>export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib:$ORACLE_HOME/network/jlib:$CLASSPATH</span></span>
+<span class="line"><span>export ORA_NLS33=$ORACLE_HOME/nls/admin/data</span></span>
+<span class="line"><span>export NLS_LANG=AMERICAN_AMERICA.ZHS16GBK</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="export ORACLE_BASE=/oracle
+export ORACLE_HOME=$ORACLE_BASE/orahome
+export ORACLE_SID=YOUR SID&#x27;s NAME
+export ORACLE_OWNER=oracle
+export ORACLE_TERM=vt100
+export PATH=$PATH:$ORACLE_HOME/bin:$ORACLE_HOME/Apache/Apache/bin
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib:/usr/local/lib
+export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib:$ORACLE_HOME/network/jlib:$CLASSPATH
+export ORA_NLS33=$ORACLE_HOME/nls/admin/data
+export NLS_LANG=AMERICAN_AMERICA.ZHS16GBK" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<blockquote>
+<p>注： ORACLE_SID处填写你自己打算安装的数据库名字</p>
+</blockquote>
+<h2 id="依赖检测">依赖检测<a class="anchor" href="#依赖检测">#</a></h2>
+<p>因为oracle11g的安装需要依赖很多其他程序，所以在安装之前我们先检测下安装环境：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">rpm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -q</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> binutils</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> compat-libstdc++-33</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> elfutils-libelf</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> elfutils-libelf-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> expat</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> gcc</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> gcc-c++</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> glibc</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> glibc-common</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> glibc-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> glibc-headers</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libaio</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libaio-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libgcc</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libstdc++</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libstdc++-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> make</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> sysstat</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> unixODBC</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> unixODBC-devel</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "not installed"</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="rpm -q binutils compat-libstdc++-33 elfutils-libelf elfutils-libelf-devel expat gcc gcc-c++ glibc glibc-common glibc-devel glibc-headers libaio libaio-devel libgcc libstdc++ libstdc++-devel make sysstat unixODBC unixODBC-devel | grep &#x22;not installed&#x22;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>上面的命令会显示出诸如下面的结果：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">package</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> libaio-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> is</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> not</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> installed</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">package</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> unixODBC</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> is</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> not</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> installed</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">package</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> unixODBC-devel</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> is</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> not</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> installed</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="package libaio-devel is not installed
+package unixODBC is not installed
+package unixODBC-devel is not installed" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>也就是告诉我们哪些是还没有安装的程序，我们要做的就是去安装这些依赖。</p>
+<h3 id="yum安装依赖">yum安装依赖<a class="anchor" href="#yum安装依赖">#</a></h3>
+<p>一般来说，这些依赖都可以通过linux的iso文件中进行安装。这里就大致介绍下如果通过iso文件进行安装吧。<br>
+其实原理是把<code>yum</code>源设置成iso文件，然后通过yum来进行安装</p>
+<h3 id="挂载光盘">挂载光盘<a class="anchor" href="#挂载光盘">#</a></h3>
+<p>假设 iso 文件的路径为<code>/app/software/rhel-server-6.7-x86_64-dvd.iso</code><br>
+执行以下命令</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">mount</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> loop</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /app/software/rhel-server-6.7-x86_64-dvd.iso</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /mnt/cdrom</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="mount -o loop /app/software/rhel-server-6.7-x86_64-dvd.iso /mnt/cdrom" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<blockquote>
+<p>如果<code>/mnt</code>目录下没有 cdrom 文件夹，则先创建一个目录。</p>
+</blockquote>
+<p>挂载成功之后 可以<code>df -h</code>看到 iso 文件成功挂载到指定的目录下。<br>
+取消挂载的命令：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">umount</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /mnt/cdrom</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="umount /mnt/cdrom" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="设置yum源为本地iso文件">设置yum源为本地iso文件<a class="anchor" href="#设置yum源为本地iso文件">#</a></h3>
+<p>修改<code>/etc/yum.repos.d/rhel-source.repo</code>设置yum源</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>[rhel-source]</span></span>
+<span class="line"><span>name=Local Source</span></span>
+<span class="line"><span>baseurl=file:///mnt/cdrom</span></span>
+<span class="line"><span>enabled=1</span></span>
+<span class="line"><span>gpgcheck=0</span></span>
+<span class="line"><span>gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-beta,file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="[rhel-source]
+name=Local Source
+baseurl=file:///mnt/cdrom
+enabled=1
+gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-beta,file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>保存之后在命令行执行</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">yum</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> update</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">yum</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> list</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> all</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="yum update
+yum list all" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>这样就可以用<code>yum install xxx</code>来安装之前提示未安装的那些依赖程序了</p>
+<h1 id="静默安装oracle">静默安装oracle<a class="anchor" href="#静默安装oracle">#</a></h1>
+<p>接下来就是正式进行oracle的安装了</p>
+<h2 id="解压安装包">解压安装包<a class="anchor" href="#解压安装包">#</a></h2>
+<p>之后的所有操作均是在oracle用户下进行，所以我们首先要切换到oracle用户下，并解压安装包(安装包移动到/home/oracle 目录下)</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">su</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> -</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> oracle</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">cd</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">unzip</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Oracle.11gR2.Linux.x64_CD1.zip</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">unzip</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Oracle.11gR2.Linux.x64_CD2.zip</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="su - oracle
+cd
+
+unzip Oracle.11gR2.Linux.x64_CD1.zip
+unzip Oracle.11gR2.Linux.x64_CD2.zip" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>解压完成之后，我们会发现在当前目录有一个<code>database</code>的文件夹，在<code>database/response/</code>目录下，会看到有3个默认的安装配置文件：</p>
+<ul>
+<li>db_install.rsp     用于安装oracle时的配置</li>
+<li>dbca.rsp            用于静默建库</li>
+<li>netca.rsp            用于静默配置监听</li>
+</ul>
+<p>这3个配置响应文件我们今天都会需要用到。</p>
+<h2 id="修改安装时响应文件">修改安装时响应文件<a class="anchor" href="#修改安装时响应文件">#</a></h2>
+<p>首先是修改安装响应文件，执行<code>vim database/response/db_install.rsp</code>，然后修改下面的内容：</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>oracle.install.option=INSTALL_DB_SWONLY                  //29 行 安装类型</span></span>
+<span class="line"><span>ORACLE_HOSTNAME=oracle				                     //37 行 主机名称，看注释，前后保持一致</span></span>
+<span class="line"><span>UNIX_GROUP_NAME=oinstall			                     //42 行 安装组</span></span>
+<span class="line"><span>INVENTORY_LOCATION=/oracle/oraInventory //47 行 INVENTORY目录， 注意每个人的 oracle 目录可能不一样</span></span>
+<span class="line"><span>SELECTED_LANGUAGES=en,zh_CN			//78 行 选择语言</span></span>
+<span class="line"><span>ORACLE_HOME=/oracle/orahome			//83 行 oracle_home，oracle_base+orahome</span></span>
+<span class="line"><span>ORACLE_BASE=/oracle				//88 行 oracle_base 就是你的 oracle 目录</span></span>
+<span class="line"><span>oracle.install.db.InstallEdition=EE	//99 行 oracle版本</span></span>
+<span class="line"><span>oracle.install.db.isCustomInstall=true	//108行 自定义安装</span></span>
+<span class="line"><span>oracle.install.db.DBA_GROUP=dba		//142行 dba用户组</span></span>
+<span class="line"><span>oracle.install.db.OPER_GROUP=oinstall	//147行 oper用户组</span></span>
+<span class="line"><span>oracle.install.db.config.starterdb.type=GENERAL_PURPOSE //160行 数据库类型</span></span>
+<span class="line"><span>oracle.install.db.config.starterdb.globalDBName=YOUR DB NAME //165行 globalDBName 保持一致</span></span>
+<span class="line"><span>oracle.install.db.config.starterdb.SID=YOUR SID NAME //170行 SID 保持一致</span></span>
+<span class="line"><span>oracle.install.db.config.starterdb.password.ALL=YOURPASS //233行 设定所有数据库用户使用同一个密码，后面会用到</span></span>
+<span class="line"><span>DECLINE_SECURITY_UPDATES=true			//385行 设置安全更新</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="oracle.install.option=INSTALL_DB_SWONLY                  //29 行 安装类型
+ORACLE_HOSTNAME=oracle				                     //37 行 主机名称，看注释，前后保持一致
+UNIX_GROUP_NAME=oinstall			                     //42 行 安装组
+INVENTORY_LOCATION=/oracle/oraInventory //47 行 INVENTORY目录， 注意每个人的 oracle 目录可能不一样
+SELECTED_LANGUAGES=en,zh_CN			//78 行 选择语言
+ORACLE_HOME=/oracle/orahome			//83 行 oracle_home，oracle_base+orahome
+ORACLE_BASE=/oracle				//88 行 oracle_base 就是你的 oracle 目录
+oracle.install.db.InstallEdition=EE	//99 行 oracle版本
+oracle.install.db.isCustomInstall=true	//108行 自定义安装
+oracle.install.db.DBA_GROUP=dba		//142行 dba用户组
+oracle.install.db.OPER_GROUP=oinstall	//147行 oper用户组
+oracle.install.db.config.starterdb.type=GENERAL_PURPOSE //160行 数据库类型
+oracle.install.db.config.starterdb.globalDBName=YOUR DB NAME //165行 globalDBName 保持一致
+oracle.install.db.config.starterdb.SID=YOUR SID NAME //170行 SID 保持一致
+oracle.install.db.config.starterdb.password.ALL=YOURPASS //233行 设定所有数据库用户使用同一个密码，后面会用到
+DECLINE_SECURITY_UPDATES=true			//385行 设置安全更新" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>注意：</p>
+<ul>
+<li>37 行 主机名称， 165行 globalDBName 和 170行 SID 按照自己的设定修改</li>
+<li>233行 设定所有数据库用户使用同一个密码， 这个密码在后面还要被用到</li>
+</ul>
+<h2 id="清理安装环境">清理安装环境<a class="anchor" href="#清理安装环境">#</a></h2>
+<p>如果在安装过程中出现了错误，需要我们重新进行安装，请执行下面的命令清理一下环境</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">rm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -rf</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /etc/oratab</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">rm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -rf</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /etc/oraInst.loc</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">rm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -rf</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /oracle/oraInventory</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="rm -rf /etc/oratab
+rm -rf /etc/oraInst.loc
+rm -rf /oracle/oraInventory" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<blockquote>
+<p>再次强调，每个人的 oracle 目录可能和我的设置不一样，请执行命令前自行修改相关路径名称</p>
+</blockquote>
+<h2 id="静默安装">静默安装<a class="anchor" href="#静默安装">#</a></h2>
+<p>静默安装的意思就是不在命令行中弹出各种安装进程。安装的速度和你的服务器配置相关，几分钟到十几分钟不同。<br>
+执行下面的命令：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> database</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">./runInstaller</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -silent</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -ignorePrereq</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -force</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -responseFile</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /home/oracle/database/response/db_install.rsp</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="cd database
+
+./runInstaller -silent -ignorePrereq -force -responseFile /home/oracle/database/response/db_install.rsp" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<ul>
+<li>silent 表示以静默方式安装,不会有任何提示</li>
+<li>ignorePrereq 忽略检测中错误</li>
+<li>force 允许安装到一个非空目录</li>
+<li>noconfig 表示不运行配置助手netca</li>
+<li>responseFile 表示使用哪个响应文件,必需使用绝对路径</li>
+</ul>
+<h2 id="执行脚本">执行脚本<a class="anchor" href="#执行脚本">#</a></h2>
+<p>安装顺利的话，会看到下面的提示：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">...</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">/oracle/oraInventory/orainstRoot.sh</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">/oracle/orahome/root.sh</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">To</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> execute</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> the</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> configuration</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> scripts:</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">         1.</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Open</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> a</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> terminal</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> window</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">         2.</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Log</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> in</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> as</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "root"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">         3.</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Run</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> the</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> scripts</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">         4.</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> to</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> this</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> window</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> and</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> hit</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Enter"</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> key</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> to</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> continue</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Successfully</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Setup</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Software.</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="...
+/oracle/oraInventory/orainstRoot.sh
+/oracle/orahome/root.sh
+To execute the configuration scripts:
+         1. Open a terminal window
+         2. Log in as &#x22;root&#x22;
+         3. Run the scripts
+         4. Return to this window and hit &#x22;Enter&#x22; key to continue
+
+Successfully Setup Software." onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>我们就按照提示，新开一个终端窗口，然后切换到root用户，执行下面两个shell脚本：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>/oracle/oraInventory/orainstRoot.sh</span></span>
+<span class="line"><span>/oracle/orahome/root.sh</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="/oracle/oraInventory/orainstRoot.sh
+/oracle/orahome/root.sh" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>整个oracle就算安装成功了！！</p>
+<h1 id="静默配置监听">静默配置监听<a class="anchor" href="#静默配置监听">#</a></h1>
+<p>还记得解压出来的3个resp文件么，我们只用到了一个，接下来就是配置监听和建库了。</p>
+<p>监听不需要太多额外的配置，可以看我这个配置好的<a href="http://www.microwu.com/MichaelLee/20170320/netca.rsp" rel="nofollow noopener noreferrer" target="_blank">监听响应文件<span style="user-select:none"> ↗</span></a></p>
+<p>我们需要重新切回<code>oracle</code>用户:</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>su -c oracle</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="su -c oracle" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>接下来在命令行中依次执行,</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">netca</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /silent</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /responsefile</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /home/oracle/database/response/netca.rsp</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">ll</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $ORACLE_HOME</span><span style="color:#032F62;--shiki-dark:#9ECBFF">/network/admin/</span><span style="color:#005CC5;--shiki-dark:#79B8FF">*</span><span style="color:#032F62;--shiki-dark:#9ECBFF">.ora</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">lsnrctl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> status</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="netca /silent /responsefile /home/oracle/database/response/netca.rsp
+ll $ORACLE_HOME/network/admin/*.ora
+lsnrctl status" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<blockquote>
+<p>注：</p>
+<ul>
+<li>这里各个参数用用<code>/</code>来表示，而不是安装oracle时的<code>-</code>号了。</li>
+<li>监听配置好之后，如果有问题，先不要着急，稍后我们统一来介绍如果正确配置监听</li>
+</ul>
+</blockquote>
+<h1 id="静默建库">静默建库<a class="anchor" href="#静默建库">#</a></h1>
+<p>最后一个resp文件，用来静默建库，修改建库响应文件<code>vim database/response/dbca.rsp</code></p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>[CREATEDATABASE]</span></span>
+<span class="line"><span>GDBNAME = "YOURNAME"</span></span>
+<span class="line"><span>SID = "YOURSID"</span></span>
+<span class="line"><span>TEMPLATENAME = "General_Purpose.dbc"</span></span>
+<span class="line"><span>CHARACTERSET = "ZHS16GBK"</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="[CREATEDATABASE]
+GDBNAME = &#x22;YOURNAME&#x22;
+SID = &#x22;YOURSID&#x22;
+TEMPLATENAME = &#x22;General_Purpose.dbc&#x22;
+CHARACTERSET = &#x22;ZHS16GBK&#x22;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>接下来在命令行中输入下面的命令</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>dbca -silent -responseFile /home/oracle/database/response/dbca.rsp</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="dbca -silent -responseFile /home/oracle/database/response/dbca.rsp" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>注：</p>
+<ul>
+<li>这里各个参数用用<code>-</code>来表示，而不是上一步时的<code>/</code>号了（尴尬 - -!， 估计这几个程序不是同一个人写的。。。）</li>
+<li>建库过程中会要求输入多次密码，这个密码就是我们之前安装oracle时，在<code>db_install.rsp</code>中<code>233行 设定所有数据库用户使用同一个密码</code>中设定的密码了。</li>
+</ul>
+<h1 id="启用数据库">启用数据库<a class="anchor" href="#启用数据库">#</a></h1>
+<ol>
+<li>执行下面的命令：</li>
+</ol>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">lsnrctl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> start</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">dbstart</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $ORACLE_HOME</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="lsnrctl start
+dbstart $ORACLE_HOME" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<ol start="2">
+<li>修改 <code>/etc/oratab</code>，最后的N改成 <code>Y</code></li>
+<li>设置自动启动：root用户修改 <code>/etc/rc.d/rc.local</code>，最后加入</li>
+</ol>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>su - oracle -c "lsnrctl start"</span></span>
+<span class="line"><span>su - oracle -c "dbstart $ORACLE_HOME"</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="su - oracle -c &#x22;lsnrctl start&#x22;
+su - oracle -c &#x22;dbstart $ORACLE_HOME&#x22;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h1 id="配置监听修改监听端口">配置监听(修改监听端口)<a class="anchor" href="#配置监听修改监听端口">#</a></h1>
+<p>如果上面的步骤你都执行的很顺利，那么是真的要恭喜你。但是90%的同学，在监听程序上会消耗很长时间，这里我们来统一总结一下如何正确配置监听。<br>
+如果我们用的是默认的监听文件，那么 oracle 的监听程序会建立在1521端口上，如果你想要修改到其他端口，或者你的监听程序不正确，这一章节我们统一来看如何处理。</p>
+<h3 id="正确的监听程序配置好是什么样子的">正确的监听程序配置好是什么样子的<a class="anchor" href="#正确的监听程序配置好是什么样子的">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>[root@linux2 oradata]# lsnrctl status</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>LSNRCTL for Linux: Version 11.2.0.1.0 - Production on 17-NOV-2018 16:23:20</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Copyright (c) 1991, 2009, Oracle.  All rights reserved.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=linux2)(PORT=1521)))</span></span>
+<span class="line"><span>STATUS of the LISTENER</span></span>
+<span class="line"><span>------------------------</span></span>
+<span class="line"><span>Alias                     LISTENER</span></span>
+<span class="line"><span>Version                   TNSLSNR for Linux: Version 11.2.0.1.0 - Production</span></span>
+<span class="line"><span>Start Date                17-NOV-2018 15:05:51</span></span>
+<span class="line"><span>Uptime                    0 days 1 hr. 17 min. 29 sec</span></span>
+<span class="line"><span>Trace Level               off</span></span>
+<span class="line"><span>Security                  ON: Local OS Authentication</span></span>
+<span class="line"><span>SNMP                      OFF</span></span>
+<span class="line"><span>Listener Parameter File   /app/oracle/orahome/network/admin/listener.ora</span></span>
+<span class="line"><span>Listener Log File         /app/oracle/diag/tnslsnr/linux2/listener/alert/log.xml</span></span>
+<span class="line"><span>Listening Endpoints Summary...</span></span>
+<span class="line"><span>  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=linux2)(PORT=1521)))</span></span>
+<span class="line"><span>Services Summary...</span></span>
+<span class="line"><span>Service "linux2XDB.us.oracle.com" has 1 instance(s).</span></span>
+<span class="line"><span>  Instance "linux2", status READY, has 1 handler(s) for this service...</span></span>
+<span class="line"><span>Service "orcl11g.us.oracle.com" has 1 instance(s).</span></span>
+<span class="line"><span>  Instance "linux2", status READY, has 1 handler(s) for this service...</span></span>
+<span class="line"><span>The command completed successfully</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="[root@linux2 oradata]# lsnrctl status
+
+LSNRCTL for Linux: Version 11.2.0.1.0 - Production on 17-NOV-2018 16:23:20
+
+Copyright (c) 1991, 2009, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=linux2)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 11.2.0.1.0 - Production
+Start Date                17-NOV-2018 15:05:51
+Uptime                    0 days 1 hr. 17 min. 29 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /app/oracle/orahome/network/admin/listener.ora
+Listener Log File         /app/oracle/diag/tnslsnr/linux2/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=linux2)(PORT=1521)))
+Services Summary...
+Service &#x22;linux2XDB.us.oracle.com&#x22; has 1 instance(s).
+  Instance &#x22;linux2&#x22;, status READY, has 1 handler(s) for this service...
+Service &#x22;orcl11g.us.oracle.com&#x22; has 1 instance(s).
+  Instance &#x22;linux2&#x22;, status READY, has 1 handler(s) for this service...
+The command completed successfully" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>上面的代码是正确的监听程序的样子，注意到在 Services Summary 部分，是能看到2个实例的，<br>
+而如果你的监听程序有问题，那么这里会显示：</p>
+<p><code>The listener supports no services</code></p>
+<p>接下来我们来看如何处理。</p>
+<h3 id="修改-listenerora-文件">修改 listener.ora 文件<a class="anchor" href="#修改-listenerora-文件">#</a></h3>
+<p>我们看到在上面的程序输出部分有一个<code>Listener Parameter File</code>，这个就是你的监听程序的配置文件，我们把它修改成下面的样子：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>LISTENER =</span></span>
+<span class="line"><span>  (DESCRIPTION_LIST =</span></span>
+<span class="line"><span>    (DESCRIPTION =</span></span>
+<span class="line"><span>      (ADDRESS = (PROTOCOL = TCP)(HOST = linux2)(PORT = 1521))</span></span>
+<span class="line"><span>    )</span></span>
+<span class="line"><span>  )</span></span>
+<span class="line"><span>ADR_BASE_LISTENER = /app/oracle</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="LISTENER =
+  (DESCRIPTION_LIST =
+    (DESCRIPTION =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = linux2)(PORT = 1521))
+    )
+  )
+ADR_BASE_LISTENER = /app/oracle" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>其实就是修改 LISTENER 部分，把 HOST 换成我们之前设置的 host 名称(如果你有困惑，就把所有的 host 设置成一样的)，PORT 就是我们的监听端口，如果你想换成其他的，就在这里替换掉。</p>
+<h3 id="修改tnsnamesora-文件">修改tnsnames.ora 文件<a class="anchor" href="#修改tnsnamesora-文件">#</a></h3>
+<p>在同一个目录中，修改’tnsnames.ora’文件，这样你才可以从本机正常登录</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>linux2 =</span></span>
+<span class="line"><span>  (DESCRIPTION =</span></span>
+<span class="line"><span>    (ADDRESS = (PROTOCOL = TCP)(HOST = linux2)(PORT = 1521))</span></span>
+<span class="line"><span>    (CONNECT_DATA =</span></span>
+<span class="line"><span>      (SERVER = DEDICATED)</span></span>
+<span class="line"><span>      (SERVICE_NAME = linux2)</span></span>
+<span class="line"><span>    )</span></span>
+<span class="line"><span>  )</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="linux2 =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = linux2)(PORT = 1521))
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = linux2)
+    )
+  )" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>这里是一样的，注意 SERVICE_NAME字段和你之前安装是设置的保持一致。</p>
+<h3 id="修改-oracle-中的参数">修改 oracle 中的参数<a class="anchor" href="#修改-oracle-中的参数">#</a></h3>
+<p>接下来，我们需要到数据库中进行相关设置。<br>
+先切换到 oracle 用户<br>
+1<br>
+su oracle</p>
+<p>然后输入下面的命令免密进入 oracle 数据库<code>sqlplus / as sysdba</code><br>
+然后输入<code>show parameter local_listener</code>查看 listener 的配置，下面的代码是我已经配置好的，</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>[oracle@linux2 oradata]$ sqlplus / as sysdba</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>SQL*Plus: Release 11.2.0.1.0 Production on Sat Nov 17 16:34:10 2018</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Copyright (c) 1982, 2009, Oracle.  All rights reserved.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Connected to:</span></span>
+<span class="line"><span>Oracle Database 11g Enterprise Edition Release 11.2.0.1.0 - 64bit Production</span></span>
+<span class="line"><span>With the Partitioning, Oracle Label Security, OLAP, Data Mining,</span></span>
+<span class="line"><span>Oracle Database Vault and Real Application Testing options</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>SQL></span></span>
+<span class="line"><span>SQL> show parameter local_listener;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>NAME				     TYPE	 VALUE</span></span>
+<span class="line"><span>------------------------------------ ----------- ------------------------------</span></span>
+<span class="line"><span>local_listener			     string	 (address = (protocol = tcp)(ho</span></span>
+<span class="line"><span>						 st = linux2)(port = 1521))</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="[oracle@linux2 oradata]$ sqlplus / as sysdba
+
+SQL*Plus: Release 11.2.0.1.0 Production on Sat Nov 17 16:34:10 2018
+
+Copyright (c) 1982, 2009, Oracle.  All rights reserved.
+
+Connected to:
+Oracle Database 11g Enterprise Edition Release 11.2.0.1.0 - 64bit Production
+With the Partitioning, Oracle Label Security, OLAP, Data Mining,
+Oracle Database Vault and Real Application Testing options
+
+SQL>
+SQL> show parameter local_listener;
+
+NAME				     TYPE	 VALUE
+------------------------------------ ----------- ------------------------------
+local_listener			     string	 (address = (protocol = tcp)(ho
+						 st = linux2)(port = 1521))" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>我们接着执行下面的命令<br>
+<code>alter system set local_listener="(address = (protocol = tcp)(host = linux2)(port = 1521))"</code><br>
+来配置监听，其实这里的配置和我们第1步设置的 listener.ora中的基本是一样的。</p>
+<p>配置好了之后，我们可以再检查一下listener，看看是不是得到和我之前一样的效果了？<br>
+如果没有：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>lsnrctl reload</span></span>
+<span class="line"><span>#或者</span></span>
+<span class="line"><span>lsnrctl stop</span></span>
+<span class="line"><span>lsnrctl start</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="lsnrctl reload
+#或者
+lsnrctl stop
+lsnrctl start" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>如果还是不行，请自行 google。。。</p>
+<h1 id="其他">其他<a class="anchor" href="#其他">#</a></h1>
+<p>这里附上一些备用的东西</p>
+<h2 id="启动和添置数据库的脚本">启动和添置数据库的脚本<a class="anchor" href="#启动和添置数据库的脚本">#</a></h2>
+<ul>
+<li>手动启动shell <code>vim start_oracle.sh</code></li>
+</ul>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">#!/bin/sh</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">lsnrctl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> start</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">dbstart</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $ORACLE_HOME</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">sh</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="#!/bin/sh
+lsnrctl start
+dbstart $ORACLE_HOME" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<ul>
+<li>手动停止shell <code>vim stop_oracle.sh</code></li>
+</ul>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">#!/bin/sh</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">lsnrctl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> stop</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">sqlplus</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> as</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> sysdba</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> @stop.sql</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">sh</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="#!/bin/sh
+lsnrctl stop
+sqlplus / as sysdba @stop.sql" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<ul>
+<li>停止sql脚本 <code>vim stop.sql</code></li>
+</ul>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">shutdown</span><span style="color:#D73A49;--shiki-dark:#F97583"> immediate</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">exit</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">sql</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="shutdown immediate
+exit" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="建表和新建用户语句">建表和新建用户语句<a class="anchor" href="#建表和新建用户语句">#</a></h2>
+<p>用sys或者sysdba用户登录oracle数据库，然后执行下面的命令来新建表空间和用户</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">create</span><span style="color:#D73A49;--shiki-dark:#F97583"> tablespace</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> data</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> datafile </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/oracle/oradata/sms/data01.dbf'</span><span style="color:#D73A49;--shiki-dark:#F97583"> size</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 32000m</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alter</span><span style="color:#D73A49;--shiki-dark:#F97583"> tablespace</span><span style="color:#D73A49;--shiki-dark:#F97583"> data</span><span style="color:#D73A49;--shiki-dark:#F97583"> add</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> datafile </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/oracle/oradata/sms/data02.dbf'</span><span style="color:#D73A49;--shiki-dark:#F97583"> size</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 32000m</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">create</span><span style="color:#D73A49;--shiki-dark:#F97583"> user</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> test</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> identified </span><span style="color:#D73A49;--shiki-dark:#F97583">by</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> test1234 </span><span style="color:#D73A49;--shiki-dark:#F97583">default</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> tablespace </span><span style="color:#D73A49;--shiki-dark:#F97583">data</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> temporary tablespace temp</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">grant</span><span style="color:#D73A49;--shiki-dark:#F97583"> resource</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#D73A49;--shiki-dark:#F97583">connect</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#D73A49;--shiki-dark:#F97583">create</span><span style="color:#D73A49;--shiki-dark:#F97583"> session</span><span style="color:#D73A49;--shiki-dark:#F97583"> to</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> test</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">sql</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="create tablespace data datafile &#x27;/oracle/oradata/sms/data01.dbf&#x27; size 32000m
+alter tablespace data add datafile &#x27;/oracle/oradata/sms/data02.dbf&#x27; size 32000m
+
+create user test identified by test1234 default tablespace data temporary tablespace temp
+grant resource,connect,create session to test" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>解释：</p>
+<ul>
+<li><code>/oracle/oradata/</code> 是表空间的存储地址</li>
+<li>create user命令 我们新建了一个用户 test，密码是 test1234</li>
+</ul>
+<h2 id="取消用户密码180天有效期">取消用户密码180天有效期<a class="anchor" href="#取消用户密码180天有效期">#</a></h2>
+<p>oracle11g之后的版本，默认的每个用户的密码有效期是 180天。  180天后，原先的密码就失效了。所以，偷懒的方法我们就把这个策略关闭就好了。</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alter</span><span style="color:#D73A49;--shiki-dark:#F97583"> profile</span><span style="color:#D73A49;--shiki-dark:#F97583"> default</span><span style="color:#D73A49;--shiki-dark:#F97583"> limit</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> PASSWORD_LIFE_TIME </span><span style="color:#D73A49;--shiki-dark:#F97583">unlimited</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">sql</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="alter profile default limit PASSWORD_LIFE_TIME unlimited;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>     </div> </article> </main> <div class="bottom mt-6 items-start gap-x-10 md:flex astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy"> <div class="relative flex flex-col gap-y-2 rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-sjxyoaq4"> <svg aria-hidden="true" class="absolute end-4 top-4 size-20 opacity-10 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m0 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16m0 3a5 5 0 0 1 3.75 1.692a1 1 0 1 1-1.5 1.324a3 3 0 1 0 0 3.968a1 1 0 1 1 1.5 1.324A5 5 0 1 1 12 7"/></g></svg>  <div class="flex flex-col astro-sjxyoaq4"> <div class="font-medium text-foreground astro-sjxyoaq4">【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程</div> <div class="text-sm line-clamp-1 astro-sjxyoaq4">https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel</div> </div>  <div class="flex flex-row flex-wrap justify-start gap-x-5 gap-y-1 sm:gap-x-8 astro-sjxyoaq4"> <div class="flex gap-x-2 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Author</span> <span class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4">Michael Lee</span> </div> <div class="flex gap-x-2 sm:min-w-16 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Published at</span> <span class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4"> 2017年3月19日 </span> </div> <div class="flex gap-x-2 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Copyright</span> <a class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">
+CC BY-NC-SA 4.0
+</a> </div> </div>  <div class="relative astro-sjxyoaq4"> <div class="flex flex-row gap-3 astro-sjxyoaq4"> <button id="copy-link" aria-label="Copy link" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M16.243 9.878a1 1 0 0 1 1.32-.083l.094.083L19.778 12a5.5 5.5 0 0 1-7.596 7.952L12 19.778l-2.121-2.121a1 1 0 0 1 1.32-1.498l.094.083l2.121 2.122a3.5 3.5 0 0 0 5.091-4.8l-.141-.15l-2.121-2.121a1 1 0 0 1 0-1.415M9.17 9.171a1 1 0 0 1 1.32-.083l.095.083l4.242 4.243a1 1 0 0 1-1.32 1.497l-.094-.083l-4.243-4.242a1 1 0 0 1 0-1.415m-4.95-4.95a5.5 5.5 0 0 1 7.597-.173l.182.174l2.121 2.12A1 1 0 0 1 12.8 7.84l-.094-.083l-2.121-2.121a3.5 3.5 0 0 0-5.091 4.8l.141.15l2.121 2.12a1 1 0 0 1-1.32 1.498l-.094-.083L4.222 12a5.5 5.5 0 0 1 0-7.778Z"/></g></svg> </button> <button id="get-qrcode" aria-label="Get QR code" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11 3a2 2 0 0 1 1.995 1.85L13 5v6a2 2 0 0 1-1.85 1.995L11 13H5a2 2 0 0 1-1.995-1.85L3 11V5a2 2 0 0 1 1.85-1.995L5 3zm0 2H5v6h6zM8.5 7a.5.5 0 0 1 .492.41L9 7.5v1a.5.5 0 0 1-.41.492L8.5 9h-1a.5.5 0 0 1-.492-.41L7 8.5v-1a.5.5 0 0 1 .41-.492L7.5 7zM21 5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm-4 0h2v2h-2zM7 15a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm0 2H5v2h2zm14 0a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm-4 0h2v2h-2zm-2-5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1m-2 4a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0z"/></g></svg> </button> <a href="http://service.weibo.com/share/share.php?url=https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel&amp;title=【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程&amp;pic=" target="_blank" id="share-weibo" aria-label="Share to weibo" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M13.12 5.815c.55.537.826 1.24.863 1.992c1.675-.502 3.045-.362 3.937.5c.848.82.937 1.967.617 2.964C19.9 11.961 21 13.058 21 14.715c0 1.93-1.256 3.526-2.962 4.586C16.318 20.371 14.004 21 11.5 21s-4.818-.63-6.538-1.699C3.256 18.241 2 16.646 2 14.715c0-1.762.842-3.589 2.05-5.156a14.6 14.6 0 0 1 4.723-3.954c1.635-.847 3.286-.828 4.347.21m-1.399 1.43c-.213-.21-.829-.485-2.028.136a12.6 12.6 0 0 0-4.06 3.4C4.576 12.154 4 13.558 4 14.715c0 .988.647 2.035 2.018 2.888C7.374 18.446 9.309 19 11.5 19c2.19 0 4.127-.554 5.482-1.397c1.371-.853 2.018-1.9 2.018-2.888c0-.711-.56-1.439-2.16-1.991a1 1 0 0 1-.473-1.546c.495-.66.355-1.248.163-1.433l-.048-.04l-.067-.042c-.337-.186-1.274-.368-3.335.661a1 1 0 0 1-1.347-1.33c.444-.92.225-1.517-.012-1.75ZM17 3c1.576 0 3.128.643 4.243 1.757A6.05 6.05 0 0 1 23 9a1 1 0 1 1-2 0c0-1.05-.429-2.086-1.172-2.828A4.04 4.04 0 0 0 17 5a1 1 0 1 1 0-2"/></g></svg> </a><a href="https://x.com/intent/tweet?text='【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程'&amp;url='https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel'&amp;via='Michael Lee'" target="_blank" id="share-x" aria-label="Share to x" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M19.753 4.659a1 1 0 0 0-1.506-1.317l-5.11 5.84L8.8 3.4A1 1 0 0 0 8 3H4a1 1 0 0 0-.8 1.6l6.437 8.582l-5.39 6.16a1 1 0 0 0 1.506 1.317l5.11-5.841L15.2 20.6a1 1 0 0 0 .8.4h4a1 1 0 0 0 .8-1.6l-6.437-8.582l5.39-6.16ZM16.5 19L6 5h1.5L18 19z"/></g></svg> </a> </div> <div id="qrcode-container" class="absolute z-10 -mt-2 box-content max-h-0 max-w-44 overflow-hidden rounded-xl border bg-muted p-4 opacity-0 transition-all duration-300 ease-in-out astro-sjxyoaq4 astro-nafosdfo"></div> <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script> <script>(function(){const content = undefined;
+
+  const renderContent = content ?? window.location.href
+  // Load qrcode
+  function loadQRcode(qrcodeContainer) {
+    if (!qrcodeContainer) throw new Error('qrcode container not found')
+    if (qrcodeContainer.innerHTML !== '') return
+    new QRCode(qrcodeContainer, renderContent)
+  }
+  const qrcodeContainer = document.getElementById('qrcode-container')
+  if (!qrcodeContainer) throw new Error('qrcode container not found')
+  loadQRcode(qrcodeContainer)
+})();</script> </div> </div> <div class="mx-6 rounded-b-xl border border-t-0 px-3 pb-1.5 pt-1 sm:mx-8 sm:px-4 astro-sjxyoaq4"> <a href="/projects#sponsorship" class="flex items-center justify-between text-muted-foreground no-underline astro-sjxyoaq4" target="_blank"> <span class="astro-sjxyoaq4">Buy me a cup of coffee ☕.</span> <svg aria-hidden="true" class="box-content size-5 p-1 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M17 2a3 3 0 0 1 3 3v12a1 1 0 0 1 .351 1.936l-8 3a1 1 0 0 1-.702 0l-8-3A1 1 0 0 1 4 17V5a3 3 0 0 1 3-3zm0 2H7a1 1 0 0 0-.993.883L6 5v12.682l6 2.25l6-2.25V5a1 1 0 0 0-.883-.993zm-5 1a1 1 0 0 1 .993.883L13 6v1h2a1 1 0 0 1 .117 1.993L15 9h-5a.5.5 0 0 0-.09.992L10 10h4a2.5 2.5 0 0 1 .164 4.995L14 15h-1v1a1 1 0 0 1-1.993.117L11 16v-1H9a1 1 0 0 1-.117-1.993L9 13h5a.5.5 0 0 0 .09-.992L14 12h-4a2.5 2.5 0 0 1-.164-4.995L10 7h1V6a1 1 0 0 1 1-1"/></g></svg> </a> </div>  <script type="module" src="/_astro/Copyright.astro_astro_type_script_index_0_lang.B_VQDGfL.js"></script> <div class="flex max-sm:flex-col sm:justify-between gap-2 mt-3 sm:mt-6"> <span class="min-w-0"> <a href="/blog/2017-03-22-ssh-login-without-pass" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 rotate-180 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> <p class="truncate font-medium transition-colors">【Linux】SSH免密登录</p> </a> </span> <span class="min-w-0"> <a href="/blog/2017-03-02-yum-install-php56-on-rhel6" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex"> <p class="truncate font-medium transition-colors">【PHP】在RedHat6上通过yum安装php5.6</p> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> </a> </span> </div> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.CPzagxLv.js"></script><style> #waline :global(.wl-meta) { display: none; } </style> </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-jxfdehre" id="action-buttons"> <button aria-label="Toggle sidebar" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 md:hidden sm:size-12 astro-scuu7fyy" id="sidebar-btn"> <svg aria-hidden="true" class="astro-scuu7fyy astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M4.5 17.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 18a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2zM4.5 10.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 11a1 1 0 0 1 .117 1.993L20 13H9a1 1 0 0 1-.117-1.993L9 11zM4.5 3.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 4a1 1 0 0 1 .117 1.993L20 6H9a1 1 0 0 1-.117-1.993L9 4z"/></g></svg> </button> <scroll-button class="astro-jxfdehre"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-jxfdehre" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-jxfdehre"> <span class="text astro-jxfdehre">10</span> <span class="text-xs astro-jxfdehre">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-jxfdehre astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  </div> <footer class="mx-auto mb-5 mt-16 w-full astro-dojmed5u"> <div class="border-t pt-5 astro-dojmed5u"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-dojmed5u"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-dojmed5u">   <div class="astro-dojmed5u"> © 2016 - 2026 Michael Lee  </div> <span class="astro-dojmed5u"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-dojmed5u">
+Astro
+</a>
+&
+<a href="https://github.com/cworld1/astro-theme-pure" target="_blank" class="astro-dojmed5u">
+Pure
+</a>
+theme powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-dojmed5u"> <a href="https://github.com/lipeng1667" rel="me" class="sl-flex astro-dojmed5u"> <span class="sr-only astro-dojmed5u">GitHub</span> <svg aria-hidden="true" class="astro-dojmed5u astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-dojmed5u"> <span class="sr-only astro-dojmed5u">RSS</span> <svg aria-hidden="true" class="astro-dojmed5u astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div>  </body> </html> <script type="module">const d=document.getElementById("sidebar-btn"),e=document.getElementById("sidebar"),s=document.getElementById("sidebar-shade");s&&s.addEventListener("click",()=>{t()});function t(){e&&e.classList.contains("show")?(e.classList.remove("show"),s.style.display="none"):e&&(e.classList.add("show"),s.style.display="block")}d?.addEventListener("click",()=>{t()});</script> <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script> 

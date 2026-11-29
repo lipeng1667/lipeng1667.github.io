@@ -1,0 +1,1463 @@
+<!DOCTYPE html><html lang="zh-CN" class="astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>【Redis】用Docker-Compose搭建Redis主从复制 • KaKa&#39;s Blog</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" type="image/png" href="/favicon.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"><link rel="manifest" href="/favicon/site.webmanifest"><style>@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/b372976faae541b1.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/20878e2d8370077a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:italic;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/8b39278bc39e0777.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Satoshi-9613b77c75735b12;src:url("/_astro/fonts/3d991eebd114d582.woff2") format("woff2");font-display:swap;font-weight:500;font-style:italic;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:italic;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}@font-face{font-family:"Satoshi-9613b77c75735b12 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:italic;size-adjust:98.9231%;ascent-override:102.0995%;descent-override:24.2613%;line-gap-override:10.1089%;}:root{--font-satoshi:Satoshi-9613b77c75735b12,"Satoshi-9613b77c75735b12 fallback: Arial",sans-serif;}</style><link rel="canonical" href="https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication"><meta content="【Redis】用Docker-Compose搭建Redis主从复制 • KaKa's Blog" name="title"><meta content="写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁" name="description"><meta content="Michael Lee" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="【Redis】用Docker-Compose搭建Redis主从复制" property="og:title"><meta content="写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁" property="og:description"><meta content="https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication" property="og:url"><meta content="KaKa's Blog" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://lipeng1667.github.io/images/social-card.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="Michael Lee" property="article:author"><meta content="2021-06-21T03:39:42.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication" property="twitter:url"><meta content="【Redis】用Docker-Compose搭建Redis主从复制" property="twitter:title"><meta content="写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁" property="twitter:description"><meta content="https://lipeng1667.github.io/images/social-card.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="KaKa's Blog" href="https://lipeng1667.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Astro Theme Pure %c https://github.com/cworld1/astro-theme-pure/","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><script>
+  function simpleSetTheme() {
+    let theme = localStorage.getItem('theme')
+    // If undefined or 'system', get from system
+    if (!theme || theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#0B0B10' : '#FCFCFD')
+  }
+  simpleSetTheme()
+  document.addEventListener('astro:page-load', () => simpleSetTheme())
+</script><script type="module" src="/_astro/ThemeProvider.astro_astro_type_script_index_0_lang.suZL6u-L.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.BTGMw2A5.css"><link rel="stylesheet" href="/_astro/_..DbX94k4-.css"><link rel="stylesheet" href="/_astro/PFSearch.CL9Inmui.css"><link rel="stylesheet" href="/_astro/PageInfo.ZaaVTCLI.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+</style><script type="module" src="/_astro/page.CA9bGhyy.js"></script></head> <body class="flex justify-center bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <div id="highlight-gradient" class="pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-25 astro-37fxchfa" style="background-image:linear-gradient(hsl(var(--primary) / var(--un-text-opacity)),transparent); --highlightColor: hsl(var(--primary) / var(--un-text-opacity));"></div> <div id="main-container" class="w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));"> <header-component class="group sticky top-4 z-50 max-md:z-30 mb-12 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl astro-zgz2aqyx"> <a class="z-30 text-xl font-medium group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3 astro-zgz2aqyx" style="transition:margin-inline 0.3s" href="/" aria-label="Brand">KaKa&#39;s Blog</a> <div class="flex items-center gap-x-2 astro-zgz2aqyx">  <div id="headerExpandContent" class="end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-sm:absolute max-sm:opacity-0 max-sm:group-[.not-top]:border-border max-sm:group-[.expanded.not-top]:bg-background max-sm:group-[.not-top]:px-4 max-sm:group-[.not-top]:py-2 sm:grid-rows-1 astro-zgz2aqyx"> <div class="flex flex-col items-center justify-center overflow-hidden sm:flex-row astro-zgz2aqyx"> <a href="/blog" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 博客 </a><a href="/archives" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 归档 </a><a href="/tags" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 标签 </a><a href="/about" class="w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3 astro-zgz2aqyx" aria-label="Nav menu item" data-astro-prefetch> 关于 </a> <div class="flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5 astro-zgz2aqyx"> <a class="px-1 py-2 transition-none sm:px-2 astro-zgz2aqyx" href="/search" title="Search"> <span class="sr-only astro-zgz2aqyx">Search</span> <svg aria-hidden="true" class="size-5 astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> </div> </div> </div>  <div class="z-30 flex gap-x-4 group-[.not-top]:gap-x-2 astro-zgz2aqyx" style="transition:gap 0.3s"> <button id="toggleDarkMode" class="group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl astro-zgz2aqyx"> <span class="sr-only astro-zgz2aqyx">Dark Theme</span> <svg aria-hidden="true" class="system size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" fill-rule="nonzero" d="M19 3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4v1h1a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h1v-1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-6 15h-2v1h2zm6-13H5v11h14z"/></g></svg> <svg aria-hidden="true" class="light hidden size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 19a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1m6.364-2.05l.707.707a1 1 0 0 1-1.414 1.414l-.707-.707a1 1 0 0 1 1.414-1.414m-12.728 0a1 1 0 0 1 1.497 1.32l-.083.094l-.707.707a1 1 0 0 1-1.497-1.32l.083-.094zM12 6a6 6 0 1 1 0 12a6 6 0 0 1 0-12m0 2a4 4 0 1 0 0 8a4 4 0 0 0 0-8m-8 3a1 1 0 0 1 .117 1.993L4 13H3a1 1 0 0 1-.117-1.993L3 11zm17 0a1 1 0 1 1 0 2h-1a1 1 0 1 1 0-2zM4.929 4.929a1 1 0 0 1 1.32-.083l.094.083l.707.707a1 1 0 0 1-1.32 1.497l-.094-.083l-.707-.707a1 1 0 0 1 0-1.414m14.142 0a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0M12 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1"/></g></svg> <svg aria-hidden="true" class="dark hidden size-5 group-hover/dark:text-primary astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12.477 4.546a1.01 1.01 0 0 1 1.097-1.409A9 9 0 0 1 12 21c-4.434 0-8.118-3.206-8.863-7.426a1.01 1.01 0 0 1 1.409-1.097a6 6 0 0 0 7.931-7.931m2.404 1.072a8 8 0 0 1-9.263 9.263A7.002 7.002 0 0 0 19 12.001a7 7 0 0 0-4.12-6.383ZM5.565 7.716l.064.14a3.26 3.26 0 0 0 1.237 1.363l.1.059a.068.068 0 0 1 0 .118l-.1.058a3.26 3.26 0 0 0-1.237 1.364l-.064.14a.071.071 0 0 1-.13 0l-.064-.14a3.26 3.26 0 0 0-1.237-1.364l-.1-.058a.068.068 0 0 1 0-.118l.1-.059A3.26 3.26 0 0 0 5.37 7.855l.064-.14a.071.071 0 0 1 .13 0Zm2.832-4.859c.04-.09.166-.09.206 0l.102.222a5.2 5.2 0 0 0 1.97 2.172l.157.092a.108.108 0 0 1 0 .189l-.158.092a5.2 5.2 0 0 0-2.07 2.394a.113.113 0 0 1-.207 0l-.102-.222a5.2 5.2 0 0 0-1.97-2.172l-.158-.092a.108.108 0 0 1 0-.189l.158-.092a5.2 5.2 0 0 0 1.97-2.172z"/></g></svg> </button> <button id="toggleMenu" class="rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl astro-zgz2aqyx"> <span class="sr-only astro-zgz2aqyx">Menu</span> <svg aria-hidden="true" class="size-5 astro-zgz2aqyx astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> </div> </header-component>  <script>
+  const toggleDarkModeElement = document.getElementById('toggleDarkMode')
+  if (toggleDarkModeElement) {
+    toggleDarkModeElement.dataset.theme = localStorage.getItem('theme') || 'system'
+  }
+</script> <script type="module" src="/_astro/Header.astro_astro_type_script_index_0_lang.CwScYy8Q.js"></script> <div class="flex-1 w-full astro-37fxchfa" style="--highlightColor: hsl(var(--primary) / var(--un-text-opacity));">  <a class="group inline-flex items-center gap-x-1 rounded-lg bg-muted border px-2 py-1 text-sm text-muted-foreground transition-all hover:bg-card no-underline astro-scuu7fyy" href="/blog" data-astro-prefetch="true">  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="stroke-muted-foreground group-hover:stroke-primary"> <line x1="19" y1="12" x2="5" y2="12" class="translate-x-3 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100"></line> <polyline points="12 19 5 12 12 5" class="translate-x-1 transition-all duration-300 ease-in-out group-hover:translate-x-0"></polyline> </svg>   <p class="my-0">Back</p>     </a> <main class="mt-6 items-start gap-x-10 md:flex astro-scuu7fyy">  <aside class="animate top-20 min-w-48 basis-60 overflow-y-scroll max-md:hidden z-40 fixed md:sticky md:order-2 lg:shrink-0 max-md:border max-md:px-4 max-md:py-3 max-md:bg-muted max-md:rounded-xl astro-scuu7fyy" style="height:calc(100vh - 7rem);" id="sidebar"> <toc-heading class=" astro-mmcgqrmu" slot="sidebar"> <h2 class="font-medium astro-mmcgqrmu">TABLE OF CONTENTS</h2> <ul class="mt-4 astro-mmcgqrmu"> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 系统环境" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#系统环境">系统环境</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: docker-compose配置文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#docker-compose配置文件">docker-compose配置文件</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 主库的配置文件" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#主库的配置文件">主库的配置文件</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 网络及基础配置项" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#网络及基础配置项">网络及基础配置项</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: RDB持久化" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#rdb持久化">RDB持久化</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: AOF持久化" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#aof持久化">AOF持久化</a> </div>  </li> </ul> </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 从库配置" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#从库配置">从库配置</a> </div> <ul> <li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 主从配置" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted ps-7" href="#主从配置">主从配置</a> </div>  </li> </ul> </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 启动/停止redis主从配置" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#启动停止redis主从配置">启动/停止redis主从配置</a> </div>  </li><li> <div class="relative"> <span class="absolute top-[5%] w-[2px] rounded transition-colors duration-300 [&.highlight-bg]:bg-primary [&.is-read]:bg-border"></span> <a aria-label="Scroll to section: 致谢&amp;参考" class="toc-item line-clamp-2 px-3 py-1 ms-2 text-foreground/75 transition-all hover:text-foreground [&amp;.highlight]:font-medium [&amp;.highlight]:text-primary [&amp;.highlight-bg-translucent]:bg-muted" href="#致谢参考">致谢&amp;参考</a> </div>  </li> </ul> </toc-heading> <script type="module">class l extends HTMLElement{constructor(){super(),this.headings=[],this.tocLinks=[],this.headingProgress={},this.updatePositionAndStyle=()=>{const t=window.innerHeight,r=window.scrollY-(document.querySelector("#content")?.offsetTop||0),o=(document.querySelector("#content")?.offsetHeight||0)+127;this.headings.forEach((e,n)=>{const h=this.headings[n+1]?.offsetTop||o,s=[e.offsetTop-r,h-r-e.offsetHeight],i=(t-s[0])/(s[1]-s[0]);this.headingProgress[e.id]={inView:s[0]<t&&s[1]>0,progress:Math.max(0,Math.min(1,i))}}),this.tocLinks.forEach(({element:e,progressBar:n,slug:h},s)=>{const{inView:i,progress:g}=this.headingProgress[h];this.headingProgress[h]&&(e.classList.toggle("highlight",i),e.classList.toggle("highlight-bg-translucent",i),e.classList.toggle("rounded-t-2xl",i&&(s===0||!this.headingProgress[this.tocLinks[s-1]?.slug].inView)),e.classList.toggle("rounded-b-2xl",i&&(s===this.tocLinks.length-1||!this.headingProgress[this.tocLinks[s+1]?.slug].inView)),n.classList.toggle("is-read",!i&&g===1),n.classList.toggle("highlight-bg",i),n.style.setProperty("height",`${g*90}%`))})},this.headings=Array.from(document.querySelectorAll("article h1, article h2, article h3, article h4, article h5, article h6")),this.tocLinks=Array.from(this.querySelectorAll('a[href^="#"]')).map(t=>({element:t,progressBar:t.previousElementSibling,slug:(t.getAttribute("href")||"").substring(1)}))}connectedCallback(){this.tocLinks.forEach(t=>{t.element.addEventListener("click",r=>{r.preventDefault();const o=this.headings.find(e=>e.id===t.slug);o?(history.pushState(null,o.textContent||"",t.element.getAttribute("href")),o.scrollIntoView({behavior:"smooth"})):console.warn(`No heading found for slug: ${t.slug}`)})}),setInterval(this.updatePositionAndStyle,100),window.addEventListener("scroll",this.updatePositionAndStyle)}}customElements.define("toc-heading",l);</script> </aside> <div id="sidebar-shade" class="fixed top-0 start-0 w-full h-full astro-scuu7fyy" style="display:none;background-color:#00000091;z-index:31"></div> <article data-pagefind-body class="min-w-0 grow astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy"> <div class="article-info max-lg:mx-auto astro-qr7qsrsa"> <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs leading-6 text-muted-foreground astro-qr7qsrsa">  <div class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M16 3a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 2 0v1h6V4a1 1 0 0 1 1-1M8 7H5v2h14V7h-3zm-3 4v8h14v-8zm2 2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2zm3-2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H12a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2zm3-2a1 1 0 0 1 1-1h.01a1 1 0 1 1 0 2H16a1 1 0 0 1-1-1m1 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2z"/></g></svg> <span class="text-muted-foreground font-mono font-sans astro-qr7qsrsa"> <time datetime="2021-06-20T10:52:42.000Z"> 2021年6月20日 </time> </span> <div class="flex items-center gap-1 astro-qr7qsrsa"> <span class="astro-qr7qsrsa"> / </span> <span class="astro-qr7qsrsa">
+Update
+<span class="text-muted-foreground font-mono font-sans astro-qr7qsrsa"> <time datetime="2021-06-21T03:39:42.000Z"> 2021年6月20日 </time> </span> </span> </div> </div>  <div class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m0 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16m0 2a1 1 0 0 1 .993.883L13 7v4.586l2.707 2.707a1 1 0 0 1-1.32 1.497l-.094-.083l-3-3a1 1 0 0 1-.284-.576L11 12V7a1 1 0 0 1 1-1"/></g></svg> 31 min </div> <span class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m1.482 14.94a18 18 0 0 1-2.964 0q.14.596.31 1.102c.251.755.53 1.293.79 1.622c.127.162.23.248.3.29l.051.028l.03.008l.032-.008l.051-.027a1.2 1.2 0 0 0 .3-.29c.26-.33.539-.868.79-1.623q.17-.506.31-1.102m-8.675-1.435a8.03 8.03 0 0 0 4.441 4.01a11 11 0 0 1-.318-.84a16 16 0 0 1-.52-2.033a18 18 0 0 1-3.603-1.137m14.387 0c-1.145.5-2.351.883-3.605 1.137a16 16 0 0 1-.52 2.034q-.144.437-.318.838a8.03 8.03 0 0 0 4.443-4.01Zm-5.218-4.634a15 15 0 0 1-3.952 0a26 26 0 0 0 .141 4.025a16.2 16.2 0 0 0 3.67 0A25 25 0 0 0 14 12q0-.576-.024-1.13ZM4.568 9.032a8 8 0 0 0-.52 3.856a16 16 0 0 0 4.067 1.637a28 28 0 0 1-.074-4.053a15 15 0 0 1-3.473-1.44m14.864 0a15 15 0 0 1-3.473 1.44a28 28 0 0 1-.074 4.053a16 16 0 0 0 4.066-1.637a8 8 0 0 0-.52-3.855Zm-7.416-5.02l-.011-.002l-.02.003l-.038.015a1.2 1.2 0 0 0-.33.307c-.26.33-.538.868-.79 1.622c-.27.808-.488 1.8-.633 2.919a13 13 0 0 0 3.612 0c-.145-1.12-.364-2.111-.633-2.919c-.252-.754-.53-1.293-.79-1.622a1.2 1.2 0 0 0-.3-.29l-.067-.032Zm-2.768.474a8 8 0 0 0-3.71 2.797c.843.484 1.746.876 2.695 1.163c.16-1.164.397-2.223.697-3.122q.145-.438.318-.838m5.504 0q.172.4.318.838c.3.9.537 1.958.697 3.122a13 13 0 0 0 2.695-1.163a8 8 0 0 0-3.71-2.797"/></g></svg> Chinese </span> <span class="flex items-center gap-1 astro-qr7qsrsa"> <svg aria-hidden="true" class="size-5 astro-qr7qsrsa astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag 操作系统" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/操作系统"> 操作系统 </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag docker" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/docker"> docker </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag docker-compose" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/docker-compose"> docker-compose </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag redis" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/redis"> redis </a> / </div><div class="astro-qr7qsrsa"> <a aria-label="View more blogs with the tag replication" class="hover:underline hover:underline-offset-4 astro-qr7qsrsa" data-pagefind-filter="tag" href="/tags/replication"> replication </a>  </div> </span> </div> <h1 class="mt-4 text-2xl font-medium sm:mb-2 sm:mt-6 sm:text-3xl astro-qr7qsrsa"> 【Redis】用Docker-Compose搭建Redis主从复制 </h1> <div class="mt-3 italic astro-qr7qsrsa"> <blockquote class="text-sm text-muted-foreground astro-qr7qsrsa"><q class="astro-qr7qsrsa">写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁</q></blockquote> <div class="text-base text-sm text-muted-foreground mt-1" id="walinePageInfo" data-server-url data-comment="true"> <span class="waline-pageview-count" data-path="/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication"></span> views
+ | <a href="#waline"> <span class="waline-comment-count" data-path="/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication"></span> comments
+</a>  </div> <script type="module">const w=e=>`${e.replace(/\/?$/u,"/")}api/`,y=(e,t="")=>{if(typeof e=="object"&&e.errno)throw TypeError(`${t} failed with ${e.errno}: ${e.errmsg}`);return e},v=({serverURL:e,lang:t,paths:a,signal:o})=>fetch(`${w(e)}comment?type=count&url=${encodeURIComponent(a.join(","))}&lang=${t}`,{signal:o}).then(n=>n.json()).then(n=>y(n,"Get comment count").data),U=e=>{try{return decodeURI(e)}catch{return e}},b=(e="")=>e.replace(/\/$/u,""),R=e=>/^(?:https?:)?\/\//u.test(e),L=e=>{let t=b(e);return R(t)?t:`https://${t}`},j=e=>{e.name!=="AbortError"&&console.error(e.message)},C=e=>{let{path:t}=e.dataset;return t?.length?t:null},E=({serverURL:e,path:t=window.location.pathname,selector:a=".waline-comment-count",lang:o=navigator.language})=>{let n=new AbortController,r=document.querySelectorAll(a);return r.length>0&&v({serverURL:L(e),paths:Array.from(r,c=>U(C(c)??t)),lang:o,signal:n.signal}).then(c=>{r.forEach((p,h)=>{p.textContent=c[h].toString()})}).catch(j),n.abort.bind(n)},A={"Content-Type":"application/json"},$=e=>`${e.replace(/\/?$/u,"/")}api/`,f=(e,t="")=>{if(typeof e=="object"&&e.errno)throw TypeError(`${t} failed with ${e.errno}: ${e.errmsg}`);return e},I=({serverURL:e,lang:t,paths:a,type:o,signal:n})=>fetch(`${$(e)}article?path=${encodeURIComponent(a.join(","))}&type=${encodeURIComponent(o.join(","))}&lang=${t}`,{signal:n}).then(r=>r.json()).then(r=>f(r,"Get counter").data),S=({serverURL:e,lang:t,path:a,type:o,action:n})=>fetch(`${$(e)}article?lang=${t}`,{method:"POST",headers:A,body:JSON.stringify({path:a,type:o,action:n})}).then(r=>r.json()).then(r=>f(r,"Update counter").data),P=({serverURL:e,lang:t,paths:a,signal:o})=>I({serverURL:e,lang:t,paths:a,type:["time"],signal:o}),T=e=>S({...e,type:"time",action:"inc"}),q=(e="")=>e.replace(/\/$/u,""),x=e=>/^(?:https?:)?\/\//u.test(e),g=e=>{let t=q(e);return x(t)?t:`https://${t}`},G=e=>{e.name!=="AbortError"&&console.error(e.message)},m=e=>{let{path:t}=e.dataset;return t?.length?t:null},d=(e,t)=>{t.forEach((a,o)=>{let n=e[o].time;typeof n=="number"&&(a.textContent=n.toString())})},O=({serverURL:e,path:t=window.location.pathname,selector:a=".waline-pageview-count",update:o=!0,lang:n=navigator.language})=>{let r=new AbortController,c=[...document.querySelectorAll(a)],p=i=>{let l=m(i);return l!=null&&t!==l},h=async i=>{try{let l=await P({serverURL:g(e),paths:i.map(s=>m(s)??t),lang:n,signal:r.signal});d(l,i)}catch(l){G(l)}};if(o){let i=c.filter(s=>!p(s)),l=c.filter(s=>p(s));T({serverURL:g(e),path:t,lang:n}).then(s=>{d(s,i)}),l.length>0&&h(l)}else h(c);return r.abort.bind(r)},u=document.querySelector("#walinePageInfo");if(u instanceof HTMLElement){const e=u.dataset.serverUrl,t=u.dataset.comment==="true",a=window.location.pathname,o=!["localhost","127.0.0.1"].includes(window.location.hostname);if(e){const n=O({serverURL:e,path:a,update:o,selector:"#walinePageInfo .waline-pageview-count"});let r;t&&(r=E({serverURL:e,path:a,selector:"#walinePageInfo .waline-comment-count"})),document.addEventListener("astro:before-swap",()=>{n?.(),r?.()},{once:!0})}}</script> </div> </div>  <div class="mt-4 w-1/2 border-t max-md:mx-auto sm:mt-6 sm:w-1/3 astro-qr7qsrsa"></div> <script type="module">const o=window.innerHeight,s=o/9,i=o*2/9,l=o*3/9,e=document.getElementById("blurImage");e&&window.addEventListener("scroll",()=>{const t=window.scrollY;t>=l?e.style.opacity="0.15":t>=i?e.style.opacity="0.3":t>=s&&(e.style.opacity="0.45")});</script> </div>  <div id="content" class="max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden prose text-base astro-scuu7fyy">   <p>写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：<strong>懒</strong>–程序员的<em>优良品格</em>。大多数参数都在配置文件中配置完成，然后<code>docker-compose up</code>一个命令，简洁而迅速，何乐而不为。</p>
+<!-- more -->
+<h2 id="系统环境">系统环境<a class="anchor" href="#系统环境">#</a></h2>
+<p>按照惯例，还是列一下我们用到的系统环境和软件版本信息：</p>
+<ul>
+<li>RHEL/CentOS 7</li>
+<li>Dokcer &#x26; Docker compose</li>
+<li>Redis</li>
+</ul>
+<p>假设我们要搭建一主两从的架构，可以假设服务器的目录结构如下：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>/app/redis                  -- 根目录</span></span>
+<span class="line"><span>├── redis-master            -- 主节点目录</span></span>
+<span class="line"><span>    ├──conf                 -- 配置文件目录</span></span>
+<span class="line"><span>        ├──redis.conf       -- 主节点配置文件</span></span>
+<span class="line"><span>    ├──data                 -- 主节点数据目录</span></span>
+<span class="line"><span>├── redis-slave1            -- 从节点1目录</span></span>
+<span class="line"><span>    ├──conf                 -- 配置文件目录</span></span>
+<span class="line"><span>        ├──redis.conf       -- 从节点1配置文件</span></span>
+<span class="line"><span>    ├──data                 -- 从节点1数据目录</span></span>
+<span class="line"><span>├── redis-slave2            -- 从节点2目录</span></span>
+<span class="line"><span>    ├──conf                 -- 配置文件目录</span></span>
+<span class="line"><span>        ├──redis.conf       -- 从节点2配置文件</span></span>
+<span class="line"><span>    ├──data                 -- 从节点2数据目录</span></span>
+<span class="line"><span>├── docker-compose.yml      -- compose的配置文件</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="/app/redis                  -- 根目录
+├── redis-master            -- 主节点目录
+    ├──conf                 -- 配置文件目录
+        ├──redis.conf       -- 主节点配置文件
+    ├──data                 -- 主节点数据目录
+├── redis-slave1            -- 从节点1目录
+    ├──conf                 -- 配置文件目录
+        ├──redis.conf       -- 从节点1配置文件
+    ├──data                 -- 从节点1数据目录
+├── redis-slave2            -- 从节点2目录
+    ├──conf                 -- 配置文件目录
+        ├──redis.conf       -- 从节点2配置文件
+    ├──data                 -- 从节点2数据目录
+├── docker-compose.yml      -- compose的配置文件" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="docker-compose配置文件">docker-compose配置文件<a class="anchor" href="#docker-compose配置文件">#</a></h2>
+<p>直接自上而下先从docker-compose.yml配置文件看起。</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yml"><pre><code><span class="line"></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">version</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'3'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">services</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  # 主节点的容器</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  redis-server-master</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    image</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    container_name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis-server-master</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    restart</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">always</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    ports</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">6379:6379</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    environment</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">      TZ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Asia/Shanghai"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    volumes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">      # 映射配置文件和数据目录</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-master/conf/redis.conf:/usr/local/etc/redis/redis.conf</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-master/data:/data:Z</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    command</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"redis-server"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"/usr/local/etc/redis/redis.conf"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  # 从节点1的容器</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  redis-server-slave-1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    image</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    container_name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis-server-slave-1</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    restart</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">always</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    ports</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">6380:6379</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    depends_on</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis-server-master</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    environment</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">      TZ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Asia/Shanghai"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    volumes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-slave1/conf/redis.conf:/usr/local/etc/redis/redis.conf</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-slave1/data:/data:Z</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    command</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"redis-server"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"/usr/local/etc/redis/redis.conf"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  # 从节点2的容器</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  redis-server-slave-2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    image</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    container_name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis-server-slave-2</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    restart</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">always</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    ports</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">6381:6379</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    depends_on</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">redis-server-master</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    environment</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">      TZ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Asia/Shanghai"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    volumes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-slave2/conf/redis.conf:/usr/local/etc/redis/redis.conf</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">/app/redis/redis-slave2/data:/data:Z</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    command</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"redis-server"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"/usr/local/etc/redis/redis.conf"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">yml</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="
+version: &#x27;3&#x27;
+
+services:
+  # 主节点的容器
+  redis-server-master:
+    image: redis
+    container_name: redis-server-master
+    restart: always
+    ports:
+      - 6379:6379
+    environment:
+      TZ: &#x22;Asia/Shanghai&#x22;
+    volumes:
+      # 映射配置文件和数据目录
+      - /app/redis/redis-master/conf/redis.conf:/usr/local/etc/redis/redis.conf
+      - /app/redis/redis-master/data:/data:Z
+    command: [&#x22;redis-server&#x22;, &#x22;/usr/local/etc/redis/redis.conf&#x22;]
+  # 从节点1的容器
+  redis-server-slave-1:
+    image: redis
+    container_name: redis-server-slave-1
+    restart: always
+    ports:
+        - 6380:6379
+    depends_on:
+      - redis-server-master
+    environment:
+      TZ: &#x22;Asia/Shanghai&#x22;
+    volumes:
+      - /app/redis/redis-slave1/conf/redis.conf:/usr/local/etc/redis/redis.conf
+      - /app/redis/redis-slave1/data:/data:Z
+    command: [&#x22;redis-server&#x22;, &#x22;/usr/local/etc/redis/redis.conf&#x22;]
+  # 从节点2的容器
+  redis-server-slave-2:
+    image: redis
+    container_name: redis-server-slave-2
+    restart: always
+    ports:
+        - 6381:6379
+    depends_on:
+      - redis-server-master
+    environment:
+      TZ: &#x22;Asia/Shanghai&#x22;
+    volumes:
+      - /app/redis/redis-slave2/conf/redis.conf:/usr/local/etc/redis/redis.conf
+      - /app/redis/redis-slave2/data:/data:Z
+    command: [&#x22;redis-server&#x22;, &#x22;/usr/local/etc/redis/redis.conf&#x22;]" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>compose的配置文件其实不难理解</p>
+<ul>
+<li>分别将本地的6379-6381 3个端口作为1主2从的redis容器节点</li>
+<li>将容器内部的配置文件映射到宿主机的对应目录，将容器内部的数据文件目录指定挂载到宿主机数据文件目录</li>
+<li>command命令表示采用配置文件方式启动容器</li>
+</ul>
+<h2 id="主库的配置文件">主库的配置文件<a class="anchor" href="#主库的配置文件">#</a></h2>
+<p>接下来我们来看主库的配置文件，其实只要你对redis的配置文件有足够深入的了解，这里不管是主还是从的redis的配置文件也就没什么难度。<br>
+话说回来，redis官方给出了一个配置文件的<a href="https://download.redis.io/redis-stable/redis.conf" rel="nofollow noopener noreferrer" target="_blank">完整示例<span style="user-select:none"> ↗</span></a>，有兴趣的同学可以去下载了然后逐条都过一遍，读懂了所有的配置项，基本redis的基本用法和一些常见的例如持久化和主从配置这些也就清楚了。<br>
+另外还是一个老的观点，要想在IT这条路上走的深走的远，英语水平一定要跟上。</p>
+<p>主库完整的配置文件因为比较长，我就不全部列出来了，只列出来关键的一些item</p>
+<h3 id="网络及基础配置项">网络及基础配置项<a class="anchor" href="#网络及基础配置项">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span># allow connect from remote</span></span>
+<span class="line"><span>#bind 127.0.0.1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># By default protected mode is enabled. You should disable it only if</span></span>
+<span class="line"><span># you are sure you want clients from other hosts to connect to Redis</span></span>
+<span class="line"><span># even if no authentication is configured, nor a specific set of interfaces</span></span>
+<span class="line"><span># are explicitly listed using the "bind" directive.</span></span>
+<span class="line"><span>protected-mode no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># IMPORTANT NOTE: starting with Redis 6 "requirepass" is just a compatibility</span></span>
+<span class="line"><span># layer on top of the new ACL system. The option effect will be just setting</span></span>
+<span class="line"><span># the password for the default user. Clients will still authenticate using</span></span>
+<span class="line"><span># AUTH &#x3C;password> as usually, or more explicitly with AUTH default &#x3C;password></span></span>
+<span class="line"><span># if they follow the new protocol: both will work.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The requirepass is not compatable with aclfile option and the ACL LOAD</span></span>
+<span class="line"><span># command, these will cause requirepass to be ignored.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>requirepass 123456</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># TCP listen() backlog.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># In high requests-per-second environments you need a high backlog in order</span></span>
+<span class="line"><span># to avoid slow clients connection issues. Note that the Linux kernel</span></span>
+<span class="line"><span># will silently truncate it to the value of /proc/sys/net/core/somaxconn so</span></span>
+<span class="line"><span># make sure to raise both the value of somaxconn and tcp_max_syn_backlog</span></span>
+<span class="line"><span># in order to get the desired effect.</span></span>
+<span class="line"><span>tcp-backlog 511</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># By default Redis does not run as a daemon. Use 'yes' if you need it.</span></span>
+<span class="line"><span># Note that Redis will write a pid file in /var/run/redis.pid when daemonized.</span></span>
+<span class="line"><span># When Redis is supervised by upstart or systemd, this parameter has no impact.</span></span>
+<span class="line"><span># Must be "no" when launched redis through DOCKER.</span></span>
+<span class="line"><span>daemonize no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Specify the server verbosity level.</span></span>
+<span class="line"><span># This can be one of:</span></span>
+<span class="line"><span># debug (a lot of information, useful for development/testing)</span></span>
+<span class="line"><span># verbose (many rarely useful info, but not a mess like the debug level)</span></span>
+<span class="line"><span># notice (moderately verbose, what you want in production probably)</span></span>
+<span class="line"><span># warning (only very important / critical messages are logged)</span></span>
+<span class="line"><span>loglevel debug</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Specify the log file name. Also the empty string can be used to force</span></span>
+<span class="line"><span># Redis to log on the standard output. Note that if you use standard</span></span>
+<span class="line"><span># output for logging but daemonize, logs will be sent to /dev/null</span></span>
+<span class="line"><span>logfile /data/redis.log</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# allow connect from remote
+#bind 127.0.0.1
+
+# By default protected mode is enabled. You should disable it only if
+# you are sure you want clients from other hosts to connect to Redis
+# even if no authentication is configured, nor a specific set of interfaces
+# are explicitly listed using the &#x22;bind&#x22; directive.
+protected-mode no
+
+# IMPORTANT NOTE: starting with Redis 6 &#x22;requirepass&#x22; is just a compatibility
+# layer on top of the new ACL system. The option effect will be just setting
+# the password for the default user. Clients will still authenticate using
+# AUTH <password> as usually, or more explicitly with AUTH default <password>
+# if they follow the new protocol: both will work.
+#
+# The requirepass is not compatable with aclfile option and the ACL LOAD
+# command, these will cause requirepass to be ignored.
+#
+requirepass 123456
+
+# TCP listen() backlog.
+#
+# In high requests-per-second environments you need a high backlog in order
+# to avoid slow clients connection issues. Note that the Linux kernel
+# will silently truncate it to the value of /proc/sys/net/core/somaxconn so
+# make sure to raise both the value of somaxconn and tcp_max_syn_backlog
+# in order to get the desired effect.
+tcp-backlog 511
+
+# By default Redis does not run as a daemon. Use &#x27;yes&#x27; if you need it.
+# Note that Redis will write a pid file in /var/run/redis.pid when daemonized.
+# When Redis is supervised by upstart or systemd, this parameter has no impact.
+# Must be &#x22;no&#x22; when launched redis through DOCKER.
+daemonize no
+
+# Specify the server verbosity level.
+# This can be one of:
+# debug (a lot of information, useful for development/testing)
+# verbose (many rarely useful info, but not a mess like the debug level)
+# notice (moderately verbose, what you want in production probably)
+# warning (only very important / critical messages are logged)
+loglevel debug
+
+# Specify the log file name. Also the empty string can be used to force
+# Redis to log on the standard output. Note that if you use standard
+# output for logging but daemonize, logs will be sent to /dev/null
+logfile /data/redis.log" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<ul>
+<li>protected-mode no<br>
+我们当时需要客户端来接入使用redis，所以需要关闭protected 模式</li>
+<li>requirepass 123456<br>
+接入密码，这里我是为了本地测试，所以设置的弱密码，生产环境中，我们的redis接入密码需要配置成强密码</li>
+<li>tcp-backlog 511<br>
+tcp连接队列，关于tcp全连接队列的介绍，参见我以前的一篇blog：<a href="/2019/10/28/nginx-error-troubleshoot/#TCP%E8%BF%9E%E6%8E%A5%E9%98%9F%E5%88%97">【Nginx】记一次Nginx生产环境的Trouble Shooting过程</a></li>
+<li>daemonize no<br>
+我们的redis实例是通过docker启动的，所以这里必须配置为no</li>
+<li>loglevel debug<br>
+看注释很容易理解，在我们研究和学习测试的时候，debug可以帮我们看到更多log信息；生产环境中，我们建议用<code>notice</code>就好</li>
+<li>logfile /data/redis.log<br>
+log文件的具体路径，这里笔者踩了坑，研究了好久，因为我们在docker-compose.yml文件中，已经配置好了volumn的挂载目录，所以这里的配置文件实际上就是在容器内部的文件路径，不需要配置成宿主机的路径。</li>
+</ul>
+<h3 id="rdb持久化">RDB持久化<a class="anchor" href="#rdb持久化">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span># Save the DB to disk.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># save &#x3C;seconds> &#x3C;changes></span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Redis will save the DB if both the given number of seconds and the given</span></span>
+<span class="line"><span># number of write operations against the DB occurred.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Snapshotting can be completely disabled with a single empty string argument</span></span>
+<span class="line"><span># as in following example:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># save ""</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Unless specified otherwise, by default Redis will save the DB:</span></span>
+<span class="line"><span>#   * After 3600 seconds (an hour) if at least 1 key changed</span></span>
+<span class="line"><span>#   * After 300 seconds (5 minutes) if at least 100 keys changed</span></span>
+<span class="line"><span>#   * After 60 seconds if at least 10000 keys changed</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># You can set these explicitly by uncommenting the three following lines.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>save 3600 1</span></span>
+<span class="line"><span>save 300 100</span></span>
+<span class="line"><span>save 60 10000</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># By default Redis will stop accepting writes if RDB snapshots are enabled</span></span>
+<span class="line"><span># (at least one save point) and the latest background save failed.</span></span>
+<span class="line"><span># This will make the user aware (in a hard way) that data is not persisting</span></span>
+<span class="line"><span># on disk properly, otherwise chances are that no one will notice and some</span></span>
+<span class="line"><span># disaster will happen.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If the background saving process will start working again Redis will</span></span>
+<span class="line"><span># automatically allow writes again.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># However if you have setup your proper monitoring of the Redis server</span></span>
+<span class="line"><span># and persistence, you may want to disable this feature so that Redis will</span></span>
+<span class="line"><span># continue to work as usual even if there are problems with disk,</span></span>
+<span class="line"><span># permissions, and so forth.</span></span>
+<span class="line"><span>stop-writes-on-bgsave-error no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Compress string objects using LZF when dump .rdb databases?</span></span>
+<span class="line"><span># By default compression is enabled as it's almost always a win.</span></span>
+<span class="line"><span># If you want to save some CPU in the saving child set it to 'no' but</span></span>
+<span class="line"><span># the dataset will likely be bigger if you have compressible values or keys.</span></span>
+<span class="line"><span>rdbcompression yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Since version 5 of RDB a CRC64 checksum is placed at the end of the file.</span></span>
+<span class="line"><span># This makes the format more resistant to corruption but there is a performance</span></span>
+<span class="line"><span># hit to pay (around 10%) when saving and loading RDB files, so you can disable it</span></span>
+<span class="line"><span># for maximum performances.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># RDB files created with checksum disabled have a checksum of zero that will</span></span>
+<span class="line"><span># tell the loading code to skip the check.</span></span>
+<span class="line"><span>rdbchecksum yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Enables or disables full sanitation checks for ziplist and listpack etc when</span></span>
+<span class="line"><span># loading an RDB or RESTORE payload. This reduces the chances of a assertion or</span></span>
+<span class="line"><span># crash later on while processing commands.</span></span>
+<span class="line"><span># Options:</span></span>
+<span class="line"><span>#   no         - Never perform full sanitation</span></span>
+<span class="line"><span>#   yes        - Always perform full sanitation</span></span>
+<span class="line"><span>#   clients    - Perform full sanitation only for user connections.</span></span>
+<span class="line"><span>#                Excludes: RDB files, RESTORE commands received from the master</span></span>
+<span class="line"><span>#                connection, and client connections which have the</span></span>
+<span class="line"><span>#                skip-sanitize-payload ACL flag.</span></span>
+<span class="line"><span># The default should be 'clients' but since it currently affects cluster</span></span>
+<span class="line"><span># resharding via MIGRATE, it is temporarily set to 'no' by default.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># sanitize-dump-payload no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The filename where to dump the DB</span></span>
+<span class="line"><span>dbfilename dump.rdb</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Remove RDB files used by replication in instances without persistence</span></span>
+<span class="line"><span># enabled. By default this option is disabled, however there are environments</span></span>
+<span class="line"><span># where for regulations or other security concerns, RDB files persisted on</span></span>
+<span class="line"><span># disk by masters in order to feed replicas, or stored on disk by replicas</span></span>
+<span class="line"><span># in order to load them for the initial synchronization, should be deleted</span></span>
+<span class="line"><span># ASAP. Note that this option ONLY WORKS in instances that have both AOF</span></span>
+<span class="line"><span># and RDB persistence disabled, otherwise is completely ignored.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># An alternative (and sometimes better) way to obtain the same effect is</span></span>
+<span class="line"><span># to use diskless replication on both master and replicas instances. However</span></span>
+<span class="line"><span># in the case of replicas, diskless is not always an option.</span></span>
+<span class="line"><span>rdb-del-sync-files no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The working directory.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The DB will be written inside this directory, with the filename specified</span></span>
+<span class="line"><span># above using the 'dbfilename' configuration directive.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The Append Only File will also be created inside this directory.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Note that you must specify a directory here, not a file name.</span></span>
+<span class="line"><span>dir /data/</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# Save the DB to disk.
+#
+# save <seconds> <changes>
+#
+# Redis will save the DB if both the given number of seconds and the given
+# number of write operations against the DB occurred.
+#
+# Snapshotting can be completely disabled with a single empty string argument
+# as in following example:
+#
+# save &#x22;&#x22;
+#
+# Unless specified otherwise, by default Redis will save the DB:
+#   * After 3600 seconds (an hour) if at least 1 key changed
+#   * After 300 seconds (5 minutes) if at least 100 keys changed
+#   * After 60 seconds if at least 10000 keys changed
+#
+# You can set these explicitly by uncommenting the three following lines.
+#
+save 3600 1
+save 300 100
+save 60 10000
+
+# By default Redis will stop accepting writes if RDB snapshots are enabled
+# (at least one save point) and the latest background save failed.
+# This will make the user aware (in a hard way) that data is not persisting
+# on disk properly, otherwise chances are that no one will notice and some
+# disaster will happen.
+#
+# If the background saving process will start working again Redis will
+# automatically allow writes again.
+#
+# However if you have setup your proper monitoring of the Redis server
+# and persistence, you may want to disable this feature so that Redis will
+# continue to work as usual even if there are problems with disk,
+# permissions, and so forth.
+stop-writes-on-bgsave-error no
+
+# Compress string objects using LZF when dump .rdb databases?
+# By default compression is enabled as it&#x27;s almost always a win.
+# If you want to save some CPU in the saving child set it to &#x27;no&#x27; but
+# the dataset will likely be bigger if you have compressible values or keys.
+rdbcompression yes
+
+# Since version 5 of RDB a CRC64 checksum is placed at the end of the file.
+# This makes the format more resistant to corruption but there is a performance
+# hit to pay (around 10%) when saving and loading RDB files, so you can disable it
+# for maximum performances.
+#
+# RDB files created with checksum disabled have a checksum of zero that will
+# tell the loading code to skip the check.
+rdbchecksum yes
+
+# Enables or disables full sanitation checks for ziplist and listpack etc when
+# loading an RDB or RESTORE payload. This reduces the chances of a assertion or
+# crash later on while processing commands.
+# Options:
+#   no         - Never perform full sanitation
+#   yes        - Always perform full sanitation
+#   clients    - Perform full sanitation only for user connections.
+#                Excludes: RDB files, RESTORE commands received from the master
+#                connection, and client connections which have the
+#                skip-sanitize-payload ACL flag.
+# The default should be &#x27;clients&#x27; but since it currently affects cluster
+# resharding via MIGRATE, it is temporarily set to &#x27;no&#x27; by default.
+#
+# sanitize-dump-payload no
+
+# The filename where to dump the DB
+dbfilename dump.rdb
+
+# Remove RDB files used by replication in instances without persistence
+# enabled. By default this option is disabled, however there are environments
+# where for regulations or other security concerns, RDB files persisted on
+# disk by masters in order to feed replicas, or stored on disk by replicas
+# in order to load them for the initial synchronization, should be deleted
+# ASAP. Note that this option ONLY WORKS in instances that have both AOF
+# and RDB persistence disabled, otherwise is completely ignored.
+#
+# An alternative (and sometimes better) way to obtain the same effect is
+# to use diskless replication on both master and replicas instances. However
+# in the case of replicas, diskless is not always an option.
+rdb-del-sync-files no
+
+# The working directory.
+#
+# The DB will be written inside this directory, with the filename specified
+# above using the &#x27;dbfilename&#x27; configuration directive.
+#
+# The Append Only File will also be created inside this directory.
+#
+# Note that you must specify a directory here, not a file name.
+dir /data/" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<ul>
+<li>dir /data/<br>
+同上，redis配置文件中的路径都是容器内部的路径，我们会通过compose配置文件将其挂载到宿主机的对应目录上。</li>
+</ul>
+<h3 id="aof持久化">AOF持久化<a class="anchor" href="#aof持久化">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>############################# APPEND ONLY MODE ###############################</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># By default Redis asynchronously dumps the dataset on disk. This mode is</span></span>
+<span class="line"><span># good enough in many applications, but an issue with the Redis process or</span></span>
+<span class="line"><span># a power outage may result into a few minutes of writes lost (depending on</span></span>
+<span class="line"><span># the configured save points).</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The Append Only File is an alternative persistence mode that provides</span></span>
+<span class="line"><span># much better durability. For instance using the default data fsync policy</span></span>
+<span class="line"><span># (see later in the config file) Redis can lose just one second of writes in a</span></span>
+<span class="line"><span># dramatic event like a server power outage, or a single write if something</span></span>
+<span class="line"><span># wrong with the Redis process itself happens, but the operating system is</span></span>
+<span class="line"><span># still running correctly.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># AOF and RDB persistence can be enabled at the same time without problems.</span></span>
+<span class="line"><span># If the AOF is enabled on startup Redis will load the AOF, that is the file</span></span>
+<span class="line"><span># with the better durability guarantees.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Please check https://redis.io/topics/persistence for more information.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>appendonly yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The name of the append only file (default: "appendonly.aof")</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>appendfilename "appendonly.aof"</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The fsync() call tells the Operating System to actually write data on disk</span></span>
+<span class="line"><span># instead of waiting for more data in the output buffer. Some OS will really flush</span></span>
+<span class="line"><span># data on disk, some other OS will just try to do it ASAP.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Redis supports three different modes:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># no: don't fsync, just let the OS flush the data when it wants. Faster.</span></span>
+<span class="line"><span># always: fsync after every write to the append only log. Slow, Safest.</span></span>
+<span class="line"><span># everysec: fsync only one time every second. Compromise.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The default is "everysec", as that's usually the right compromise between</span></span>
+<span class="line"><span># speed and data safety. It's up to you to understand if you can relax this to</span></span>
+<span class="line"><span># "no" that will let the operating system flush the output buffer when</span></span>
+<span class="line"><span># it wants, for better performances (but if you can live with the idea of</span></span>
+<span class="line"><span># some data loss consider the default persistence mode that's snapshotting),</span></span>
+<span class="line"><span># or on the contrary, use "always" that's very slow but a bit safer than</span></span>
+<span class="line"><span># everysec.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># More details please check the following article:</span></span>
+<span class="line"><span># http://antirez.com/post/redis-persistence-demystified.html</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If unsure, use "everysec".</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># appendfsync always</span></span>
+<span class="line"><span>appendfsync everysec</span></span>
+<span class="line"><span># appendfsync no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># When the AOF fsync policy is set to always or everysec, and a background</span></span>
+<span class="line"><span># saving process (a background save or AOF log background rewriting) is</span></span>
+<span class="line"><span># performing a lot of I/O against the disk, in some Linux configurations</span></span>
+<span class="line"><span># Redis may block too long on the fsync() call. Note that there is no fix for</span></span>
+<span class="line"><span># this currently, as even performing fsync in a different thread will block</span></span>
+<span class="line"><span># our synchronous write(2) call.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># In order to mitigate this problem it's possible to use the following option</span></span>
+<span class="line"><span># that will prevent fsync() from being called in the main process while a</span></span>
+<span class="line"><span># BGSAVE or BGREWRITEAOF is in progress.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This means that while another child is saving, the durability of Redis is</span></span>
+<span class="line"><span># the same as "appendfsync none". In practical terms, this means that it is</span></span>
+<span class="line"><span># possible to lose up to 30 seconds of log in the worst scenario (with the</span></span>
+<span class="line"><span># default Linux settings).</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If you have latency problems turn this to "yes". Otherwise leave it as</span></span>
+<span class="line"><span># "no" that is the safest pick from the point of view of durability.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>no-appendfsync-on-rewrite no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Automatic rewrite of the append only file.</span></span>
+<span class="line"><span># Redis is able to automatically rewrite the log file implicitly calling</span></span>
+<span class="line"><span># BGREWRITEAOF when the AOF log size grows by the specified percentage.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This is how it works: Redis remembers the size of the AOF file after the</span></span>
+<span class="line"><span># latest rewrite (if no rewrite has happened since the restart, the size of</span></span>
+<span class="line"><span># the AOF at startup is used).</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This base size is compared to the current size. If the current size is</span></span>
+<span class="line"><span># bigger than the specified percentage, the rewrite is triggered. Also</span></span>
+<span class="line"><span># you need to specify a minimal size for the AOF file to be rewritten, this</span></span>
+<span class="line"><span># is useful to avoid rewriting the AOF file even if the percentage increase</span></span>
+<span class="line"><span># is reached but it is still pretty small.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Specify a percentage of zero in order to disable the automatic AOF</span></span>
+<span class="line"><span># rewrite feature.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>auto-aof-rewrite-percentage 100</span></span>
+<span class="line"><span>auto-aof-rewrite-min-size 64mb</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># An AOF file may be found to be truncated at the end during the Redis</span></span>
+<span class="line"><span># startup process, when the AOF data gets loaded back into memory.</span></span>
+<span class="line"><span># This may happen when the system where Redis is running</span></span>
+<span class="line"><span># crashes, especially when an ext4 filesystem is mounted without the</span></span>
+<span class="line"><span># data=ordered option (however this can't happen when Redis itself</span></span>
+<span class="line"><span># crashes or aborts but the operating system still works correctly).</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Redis can either exit with an error when this happens, or load as much</span></span>
+<span class="line"><span># data as possible (the default now) and start if the AOF file is found</span></span>
+<span class="line"><span># to be truncated at the end. The following option controls this behavior.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If aof-load-truncated is set to yes, a truncated AOF file is loaded and</span></span>
+<span class="line"><span># the Redis server starts emitting a log to inform the user of the event.</span></span>
+<span class="line"><span># Otherwise if the option is set to no, the server aborts with an error</span></span>
+<span class="line"><span># and refuses to start. When the option is set to no, the user requires</span></span>
+<span class="line"><span># to fix the AOF file using the "redis-check-aof" utility before to restart</span></span>
+<span class="line"><span># the server.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Note that if the AOF file will be found to be corrupted in the middle</span></span>
+<span class="line"><span># the server will still exit with an error. This option only applies when</span></span>
+<span class="line"><span># Redis will try to read more data from the AOF file but not enough bytes</span></span>
+<span class="line"><span># will be found.</span></span>
+<span class="line"><span>aof-load-truncated yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># When rewriting the AOF file, Redis is able to use an RDB preamble in the</span></span>
+<span class="line"><span># AOF file for faster rewrites and recoveries. When this option is turned</span></span>
+<span class="line"><span># on the rewritten AOF file is composed of two different stanzas:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>#   [RDB file][AOF tail]</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># When loading, Redis recognizes that the AOF file starts with the "REDIS"</span></span>
+<span class="line"><span># string and loads the prefixed RDB file, then continues loading the AOF</span></span>
+<span class="line"><span># tail.</span></span>
+<span class="line"><span>aof-use-rdb-preamble yes</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="############################# APPEND ONLY MODE ###############################
+
+# By default Redis asynchronously dumps the dataset on disk. This mode is
+# good enough in many applications, but an issue with the Redis process or
+# a power outage may result into a few minutes of writes lost (depending on
+# the configured save points).
+#
+# The Append Only File is an alternative persistence mode that provides
+# much better durability. For instance using the default data fsync policy
+# (see later in the config file) Redis can lose just one second of writes in a
+# dramatic event like a server power outage, or a single write if something
+# wrong with the Redis process itself happens, but the operating system is
+# still running correctly.
+#
+# AOF and RDB persistence can be enabled at the same time without problems.
+# If the AOF is enabled on startup Redis will load the AOF, that is the file
+# with the better durability guarantees.
+#
+# Please check https://redis.io/topics/persistence for more information.
+
+appendonly yes
+
+# The name of the append only file (default: &#x22;appendonly.aof&#x22;)
+
+appendfilename &#x22;appendonly.aof&#x22;
+
+# The fsync() call tells the Operating System to actually write data on disk
+# instead of waiting for more data in the output buffer. Some OS will really flush
+# data on disk, some other OS will just try to do it ASAP.
+#
+# Redis supports three different modes:
+#
+# no: don&#x27;t fsync, just let the OS flush the data when it wants. Faster.
+# always: fsync after every write to the append only log. Slow, Safest.
+# everysec: fsync only one time every second. Compromise.
+#
+# The default is &#x22;everysec&#x22;, as that&#x27;s usually the right compromise between
+# speed and data safety. It&#x27;s up to you to understand if you can relax this to
+# &#x22;no&#x22; that will let the operating system flush the output buffer when
+# it wants, for better performances (but if you can live with the idea of
+# some data loss consider the default persistence mode that&#x27;s snapshotting),
+# or on the contrary, use &#x22;always&#x22; that&#x27;s very slow but a bit safer than
+# everysec.
+#
+# More details please check the following article:
+# http://antirez.com/post/redis-persistence-demystified.html
+#
+# If unsure, use &#x22;everysec&#x22;.
+
+# appendfsync always
+appendfsync everysec
+# appendfsync no
+
+# When the AOF fsync policy is set to always or everysec, and a background
+# saving process (a background save or AOF log background rewriting) is
+# performing a lot of I/O against the disk, in some Linux configurations
+# Redis may block too long on the fsync() call. Note that there is no fix for
+# this currently, as even performing fsync in a different thread will block
+# our synchronous write(2) call.
+#
+# In order to mitigate this problem it&#x27;s possible to use the following option
+# that will prevent fsync() from being called in the main process while a
+# BGSAVE or BGREWRITEAOF is in progress.
+#
+# This means that while another child is saving, the durability of Redis is
+# the same as &#x22;appendfsync none&#x22;. In practical terms, this means that it is
+# possible to lose up to 30 seconds of log in the worst scenario (with the
+# default Linux settings).
+#
+# If you have latency problems turn this to &#x22;yes&#x22;. Otherwise leave it as
+# &#x22;no&#x22; that is the safest pick from the point of view of durability.
+
+no-appendfsync-on-rewrite no
+
+# Automatic rewrite of the append only file.
+# Redis is able to automatically rewrite the log file implicitly calling
+# BGREWRITEAOF when the AOF log size grows by the specified percentage.
+#
+# This is how it works: Redis remembers the size of the AOF file after the
+# latest rewrite (if no rewrite has happened since the restart, the size of
+# the AOF at startup is used).
+#
+# This base size is compared to the current size. If the current size is
+# bigger than the specified percentage, the rewrite is triggered. Also
+# you need to specify a minimal size for the AOF file to be rewritten, this
+# is useful to avoid rewriting the AOF file even if the percentage increase
+# is reached but it is still pretty small.
+#
+# Specify a percentage of zero in order to disable the automatic AOF
+# rewrite feature.
+
+auto-aof-rewrite-percentage 100
+auto-aof-rewrite-min-size 64mb
+
+# An AOF file may be found to be truncated at the end during the Redis
+# startup process, when the AOF data gets loaded back into memory.
+# This may happen when the system where Redis is running
+# crashes, especially when an ext4 filesystem is mounted without the
+# data=ordered option (however this can&#x27;t happen when Redis itself
+# crashes or aborts but the operating system still works correctly).
+#
+# Redis can either exit with an error when this happens, or load as much
+# data as possible (the default now) and start if the AOF file is found
+# to be truncated at the end. The following option controls this behavior.
+#
+# If aof-load-truncated is set to yes, a truncated AOF file is loaded and
+# the Redis server starts emitting a log to inform the user of the event.
+# Otherwise if the option is set to no, the server aborts with an error
+# and refuses to start. When the option is set to no, the user requires
+# to fix the AOF file using the &#x22;redis-check-aof&#x22; utility before to restart
+# the server.
+#
+# Note that if the AOF file will be found to be corrupted in the middle
+# the server will still exit with an error. This option only applies when
+# Redis will try to read more data from the AOF file but not enough bytes
+# will be found.
+aof-load-truncated yes
+
+# When rewriting the AOF file, Redis is able to use an RDB preamble in the
+# AOF file for faster rewrites and recoveries. When this option is turned
+# on the rewritten AOF file is composed of two different stanzas:
+#
+#   [RDB file][AOF tail]
+#
+# When loading, Redis recognizes that the AOF file starts with the &#x22;REDIS&#x22;
+# string and loads the prefixed RDB file, then continues loading the AOF
+# tail.
+aof-use-rdb-preamble yes" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<ul>
+<li>appendonly yes<br>
+同时使用RDB和AOF的方式来实现redis的数据持久化</li>
+</ul>
+<p>总的来说，你可以使用官方的配置文件，然后修改一些自己用得着的配置项，其他项就保留官方建议即可，所有的配置项含义，英文的注释里面都写的非常详细了。</p>
+<h2 id="从库配置">从库配置<a class="anchor" href="#从库配置">#</a></h2>
+<p>基本上，从库的配置文件和主库一模一样，因为无论是监听端口还是本地文件目录，我们均通过最顶层的compose配置文件做了相应的配置了，这里需要单独说明的是，因为是主从配置，所以从库的配置文件中，需要特别说明主从配置的信息。</p>
+<h3 id="主从配置">主从配置<a class="anchor" href="#主从配置">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><pre><code><span class="line"><span>################################# REPLICATION #################################</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Master-Replica replication. Use replicaof to make a Redis instance a copy of</span></span>
+<span class="line"><span># another Redis server. A few things to understand ASAP about Redis replication.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>#   +------------------+      +---------------+</span></span>
+<span class="line"><span>#   |      Master      | ---> |    Replica    |</span></span>
+<span class="line"><span>#   | (receive writes) |      |  (exact copy) |</span></span>
+<span class="line"><span>#   +------------------+      +---------------+</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># 1) Redis replication is asynchronous, but you can configure a master to</span></span>
+<span class="line"><span>#    stop accepting writes if it appears to be not connected with at least</span></span>
+<span class="line"><span>#    a given number of replicas.</span></span>
+<span class="line"><span># 2) Redis replicas are able to perform a partial resynchronization with the</span></span>
+<span class="line"><span>#    master if the replication link is lost for a relatively small amount of</span></span>
+<span class="line"><span>#    time. You may want to configure the replication backlog size (see the next</span></span>
+<span class="line"><span>#    sections of this file) with a sensible value depending on your needs.</span></span>
+<span class="line"><span># 3) Replication is automatic and does not need user intervention. After a</span></span>
+<span class="line"><span>#    network partition replicas automatically try to reconnect to masters</span></span>
+<span class="line"><span>#    and resynchronize with them.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># replicaof &#x3C;masterip> &#x3C;masterport></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>replicaof 10.0.0.123 6379</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># If the master is password protected (using the "requirepass" configuration</span></span>
+<span class="line"><span># directive below) it is possible to tell the replica to authenticate before</span></span>
+<span class="line"><span># starting the replication synchronization process, otherwise the master will</span></span>
+<span class="line"><span># refuse the replica request.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># masterauth &#x3C;master-password></span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># However this is not enough if you are using Redis ACLs (for Redis version</span></span>
+<span class="line"><span># 6 or greater), and the default user is not capable of running the PSYNC</span></span>
+<span class="line"><span># command and/or other commands needed for replication. In this case it's</span></span>
+<span class="line"><span># better to configure a special user to use with replication, and specify the</span></span>
+<span class="line"><span># masteruser configuration as such:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># masteruser &#x3C;username></span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># When masteruser is specified, the replica will authenticate against its</span></span>
+<span class="line"><span># master using the new AUTH form: AUTH &#x3C;username> &#x3C;password>.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>masterauth 123456</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># When a replica loses its connection with the master, or when the replication</span></span>
+<span class="line"><span># is still in progress, the replica can act in two different ways:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># 1) if replica-serve-stale-data is set to 'yes' (the default) the replica will</span></span>
+<span class="line"><span>#    still reply to client requests, possibly with out of date data, or the</span></span>
+<span class="line"><span>#    data set may just be empty if this is the first synchronization.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># 2) If replica-serve-stale-data is set to 'no' the replica will reply with</span></span>
+<span class="line"><span>#    an error "SYNC with master in progress" to all commands except:</span></span>
+<span class="line"><span>#    INFO, REPLICAOF, AUTH, PING, SHUTDOWN, REPLCONF, ROLE, CONFIG, SUBSCRIBE,</span></span>
+<span class="line"><span>#    UNSUBSCRIBE, PSUBSCRIBE, PUNSUBSCRIBE, PUBLISH, PUBSUB, COMMAND, POST,</span></span>
+<span class="line"><span>#    HOST and LATENCY.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>replica-serve-stale-data yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># You can configure a replica instance to accept writes or not. Writing against</span></span>
+<span class="line"><span># a replica instance may be useful to store some ephemeral data (because data</span></span>
+<span class="line"><span># written on a replica will be easily deleted after resync with the master) but</span></span>
+<span class="line"><span># may also cause problems if clients are writing to it because of a</span></span>
+<span class="line"><span># misconfiguration.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Since Redis 2.6 by default replicas are read-only.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Note: read only replicas are not designed to be exposed to untrusted clients</span></span>
+<span class="line"><span># on the internet. It's just a protection layer against misuse of the instance.</span></span>
+<span class="line"><span># Still a read only replica exports by default all the administrative commands</span></span>
+<span class="line"><span># such as CONFIG, DEBUG, and so forth. To a limited extent you can improve</span></span>
+<span class="line"><span># security of read only replicas using 'rename-command' to shadow all the</span></span>
+<span class="line"><span># administrative / dangerous commands.</span></span>
+<span class="line"><span>replica-read-only yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Replication SYNC strategy: disk or socket.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># New replicas and reconnecting replicas that are not able to continue the</span></span>
+<span class="line"><span># replication process just receiving differences, need to do what is called a</span></span>
+<span class="line"><span># "full synchronization". An RDB file is transmitted from the master to the</span></span>
+<span class="line"><span># replicas.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The transmission can happen in two different ways:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># 1) Disk-backed: The Redis master creates a new process that writes the RDB</span></span>
+<span class="line"><span>#                 file on disk. Later the file is transferred by the parent</span></span>
+<span class="line"><span>#                 process to the replicas incrementally.</span></span>
+<span class="line"><span># 2) Diskless: The Redis master creates a new process that directly writes the</span></span>
+<span class="line"><span>#              RDB file to replica sockets, without touching the disk at all.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># With disk-backed replication, while the RDB file is generated, more replicas</span></span>
+<span class="line"><span># can be queued and served with the RDB file as soon as the current child</span></span>
+<span class="line"><span># producing the RDB file finishes its work. With diskless replication instead</span></span>
+<span class="line"><span># once the transfer starts, new replicas arriving will be queued and a new</span></span>
+<span class="line"><span># transfer will start when the current one terminates.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># When diskless replication is used, the master waits a configurable amount of</span></span>
+<span class="line"><span># time (in seconds) before starting the transfer in the hope that multiple</span></span>
+<span class="line"><span># replicas will arrive and the transfer can be parallelized.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># With slow disks and fast (large bandwidth) networks, diskless replication</span></span>
+<span class="line"><span># works better.</span></span>
+<span class="line"><span>repl-diskless-sync no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># When diskless replication is enabled, it is possible to configure the delay</span></span>
+<span class="line"><span># the server waits in order to spawn the child that transfers the RDB via socket</span></span>
+<span class="line"><span># to the replicas.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This is important since once the transfer starts, it is not possible to serve</span></span>
+<span class="line"><span># new replicas arriving, that will be queued for the next RDB transfer, so the</span></span>
+<span class="line"><span># server waits a delay in order to let more replicas arrive.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The delay is specified in seconds, and by default is 5 seconds. To disable</span></span>
+<span class="line"><span># it entirely just set it to 0 seconds and the transfer will start ASAP.</span></span>
+<span class="line"><span>repl-diskless-sync-delay 5</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># -----------------------------------------------------------------------------</span></span>
+<span class="line"><span># WARNING: RDB diskless load is experimental. Since in this setup the replica</span></span>
+<span class="line"><span># does not immediately store an RDB on disk, it may cause data loss during</span></span>
+<span class="line"><span># failovers. RDB diskless load + Redis modules not handling I/O reads may also</span></span>
+<span class="line"><span># cause Redis to abort in case of I/O errors during the initial synchronization</span></span>
+<span class="line"><span># stage with the master. Use only if you know what you are doing.</span></span>
+<span class="line"><span># -----------------------------------------------------------------------------</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Replica can load the RDB it reads from the replication link directly from the</span></span>
+<span class="line"><span># socket, or store the RDB to a file and read that file after it was completely</span></span>
+<span class="line"><span># received from the master.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># In many cases the disk is slower than the network, and storing and loading</span></span>
+<span class="line"><span># the RDB file may increase replication time (and even increase the master's</span></span>
+<span class="line"><span># Copy on Write memory and salve buffers).</span></span>
+<span class="line"><span># However, parsing the RDB file directly from the socket may mean that we have</span></span>
+<span class="line"><span># to flush the contents of the current database before the full rdb was</span></span>
+<span class="line"><span># received. For this reason we have the following options:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># "disabled"    - Don't use diskless load (store the rdb file to the disk first)</span></span>
+<span class="line"><span># "on-empty-db" - Use diskless load only when it is completely safe.</span></span>
+<span class="line"><span># "swapdb"      - Keep a copy of the current db contents in RAM while parsing</span></span>
+<span class="line"><span>#                 the data directly from the socket. note that this requires</span></span>
+<span class="line"><span>#                 sufficient memory, if you don't have it, you risk an OOM kill.</span></span>
+<span class="line"><span>repl-diskless-load disabled</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Replicas send PINGs to server in a predefined interval. It's possible to</span></span>
+<span class="line"><span># change this interval with the repl_ping_replica_period option. The default</span></span>
+<span class="line"><span># value is 10 seconds.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>repl-ping-replica-period 10</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The following option sets the replication timeout for:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># 1) Bulk transfer I/O during SYNC, from the point of view of replica.</span></span>
+<span class="line"><span># 2) Master timeout from the point of view of replicas (data, pings).</span></span>
+<span class="line"><span># 3) Replica timeout from the point of view of masters (REPLCONF ACK pings).</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># It is important to make sure that this value is greater than the value</span></span>
+<span class="line"><span># specified for repl-ping-replica-period otherwise a timeout will be detected</span></span>
+<span class="line"><span># every time there is low traffic between the master and the replica. The default</span></span>
+<span class="line"><span># value is 60 seconds.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># repl-timeout 60</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Disable TCP_NODELAY on the replica socket after SYNC?</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If you select "yes" Redis will use a smaller number of TCP packets and</span></span>
+<span class="line"><span># less bandwidth to send data to replicas. But this can add a delay for</span></span>
+<span class="line"><span># the data to appear on the replica side, up to 40 milliseconds with</span></span>
+<span class="line"><span># Linux kernels using a default configuration.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># If you select "no" the delay for data to appear on the replica side will</span></span>
+<span class="line"><span># be reduced but more bandwidth will be used for replication.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># By default we optimize for low latency, but in very high traffic conditions</span></span>
+<span class="line"><span># or when the master and replicas are many hops away, turning this to "yes" may</span></span>
+<span class="line"><span># be a good idea.</span></span>
+<span class="line"><span>repl-disable-tcp-nodelay no</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Set the replication backlog size. The backlog is a buffer that accumulates</span></span>
+<span class="line"><span># replica data when replicas are disconnected for some time, so that when a</span></span>
+<span class="line"><span># replica wants to reconnect again, often a full resync is not needed, but a</span></span>
+<span class="line"><span># partial resync is enough, just passing the portion of data the replica</span></span>
+<span class="line"><span># missed while disconnected.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The bigger the replication backlog, the longer the replica can endure the</span></span>
+<span class="line"><span># disconnect and later be able to perform a partial resynchronization.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The backlog is only allocated if there is at least one replica connected.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># repl-backlog-size 1mb</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># After a master has no connected replicas for some time, the backlog will be</span></span>
+<span class="line"><span># freed. The following option configures the amount of seconds that need to</span></span>
+<span class="line"><span># elapse, starting from the time the last replica disconnected, for the backlog</span></span>
+<span class="line"><span># buffer to be freed.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Note that replicas never free the backlog for timeout, since they may be</span></span>
+<span class="line"><span># promoted to masters later, and should be able to correctly "partially</span></span>
+<span class="line"><span># resynchronize" with other replicas: hence they should always accumulate backlog.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># A value of 0 means to never release the backlog.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># repl-backlog-ttl 3600</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># The replica priority is an integer number published by Redis in the INFO</span></span>
+<span class="line"><span># output. It is used by Redis Sentinel in order to select a replica to promote</span></span>
+<span class="line"><span># into a master if the master is no longer working correctly.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># A replica with a low priority number is considered better for promotion, so</span></span>
+<span class="line"><span># for instance if there are three replicas with priority 10, 100, 25 Sentinel</span></span>
+<span class="line"><span># will pick the one with priority 10, that is the lowest.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># However a special priority of 0 marks the replica as not able to perform the</span></span>
+<span class="line"><span># role of master, so a replica with priority of 0 will never be selected by</span></span>
+<span class="line"><span># Redis Sentinel for promotion.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># By default the priority is 100.</span></span>
+<span class="line"><span>replica-priority 100</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># -----------------------------------------------------------------------------</span></span>
+<span class="line"><span># By default, Redis Sentinel includes all replicas in its reports. A replica</span></span>
+<span class="line"><span># can be excluded from Redis Sentinel's announcements. An unannounced replica</span></span>
+<span class="line"><span># will be ignored by the 'sentinel replicas &#x3C;master>' command and won't be</span></span>
+<span class="line"><span># exposed to Redis Sentinel's clients.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This option does not change the behavior of replica-priority. Even with</span></span>
+<span class="line"><span># replica-announced set to 'no', the replica can be promoted to master. To</span></span>
+<span class="line"><span># prevent this behavior, set replica-priority to 0.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># replica-announced yes</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># It is possible for a master to stop accepting writes if there are less than</span></span>
+<span class="line"><span># N replicas connected, having a lag less or equal than M seconds.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The N replicas need to be in "online" state.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The lag in seconds, that must be &#x3C;= the specified value, is calculated from</span></span>
+<span class="line"><span># the last ping received from the replica, that is usually sent every second.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># This option does not GUARANTEE that N replicas will accept the write, but</span></span>
+<span class="line"><span># will limit the window of exposure for lost writes in case not enough replicas</span></span>
+<span class="line"><span># are available, to the specified number of seconds.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># For example to require at least 3 replicas with a lag &#x3C;= 10 seconds use:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># min-replicas-to-write 3</span></span>
+<span class="line"><span># min-replicas-max-lag 10</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># Setting one or the other to 0 disables the feature.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># By default min-replicas-to-write is set to 0 (feature disabled) and</span></span>
+<span class="line"><span># min-replicas-max-lag is set to 10.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># A Redis master is able to list the address and port of the attached</span></span>
+<span class="line"><span># replicas in different ways. For example the "INFO replication" section</span></span>
+<span class="line"><span># offers this information, which is used, among other tools, by</span></span>
+<span class="line"><span># Redis Sentinel in order to discover replica instances.</span></span>
+<span class="line"><span># Another place where this info is available is in the output of the</span></span>
+<span class="line"><span># "ROLE" command of a master.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># The listed IP address and port normally reported by a replica is</span></span>
+<span class="line"><span># obtained in the following way:</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>#   IP: The address is auto detected by checking the peer address</span></span>
+<span class="line"><span>#   of the socket used by the replica to connect with the master.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>#   Port: The port is communicated by the replica during the replication</span></span>
+<span class="line"><span>#   handshake, and is normally the port that the replica is using to</span></span>
+<span class="line"><span>#   listen for connections.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># However when port forwarding or Network Address Translation (NAT) is</span></span>
+<span class="line"><span># used, the replica may actually be reachable via different IP and port</span></span>
+<span class="line"><span># pairs. The following two options can be used by a replica in order to</span></span>
+<span class="line"><span># report to its master a specific set of IP and port, so that both INFO</span></span>
+<span class="line"><span># and ROLE will report those values.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span># There is no need to use both the options if you need to override just</span></span>
+<span class="line"><span># the port or the IP address.</span></span>
+<span class="line"><span>#</span></span>
+<span class="line"><span>replica-announce-ip 10.0.0.143</span></span>
+<span class="line"><span>replica-announce-port 6380</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">plaintext</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="################################# REPLICATION #################################
+
+# Master-Replica replication. Use replicaof to make a Redis instance a copy of
+# another Redis server. A few things to understand ASAP about Redis replication.
+#
+#   +------------------+      +---------------+
+#   |      Master      | ---> |    Replica    |
+#   | (receive writes) |      |  (exact copy) |
+#   +------------------+      +---------------+
+#
+# 1) Redis replication is asynchronous, but you can configure a master to
+#    stop accepting writes if it appears to be not connected with at least
+#    a given number of replicas.
+# 2) Redis replicas are able to perform a partial resynchronization with the
+#    master if the replication link is lost for a relatively small amount of
+#    time. You may want to configure the replication backlog size (see the next
+#    sections of this file) with a sensible value depending on your needs.
+# 3) Replication is automatic and does not need user intervention. After a
+#    network partition replicas automatically try to reconnect to masters
+#    and resynchronize with them.
+#
+# replicaof <masterip> <masterport>
+
+replicaof 10.0.0.123 6379
+
+# If the master is password protected (using the &#x22;requirepass&#x22; configuration
+# directive below) it is possible to tell the replica to authenticate before
+# starting the replication synchronization process, otherwise the master will
+# refuse the replica request.
+#
+# masterauth <master-password>
+#
+# However this is not enough if you are using Redis ACLs (for Redis version
+# 6 or greater), and the default user is not capable of running the PSYNC
+# command and/or other commands needed for replication. In this case it&#x27;s
+# better to configure a special user to use with replication, and specify the
+# masteruser configuration as such:
+#
+# masteruser <username>
+#
+# When masteruser is specified, the replica will authenticate against its
+# master using the new AUTH form: AUTH <username> <password>.
+
+masterauth 123456
+
+# When a replica loses its connection with the master, or when the replication
+# is still in progress, the replica can act in two different ways:
+#
+# 1) if replica-serve-stale-data is set to &#x27;yes&#x27; (the default) the replica will
+#    still reply to client requests, possibly with out of date data, or the
+#    data set may just be empty if this is the first synchronization.
+#
+# 2) If replica-serve-stale-data is set to &#x27;no&#x27; the replica will reply with
+#    an error &#x22;SYNC with master in progress&#x22; to all commands except:
+#    INFO, REPLICAOF, AUTH, PING, SHUTDOWN, REPLCONF, ROLE, CONFIG, SUBSCRIBE,
+#    UNSUBSCRIBE, PSUBSCRIBE, PUNSUBSCRIBE, PUBLISH, PUBSUB, COMMAND, POST,
+#    HOST and LATENCY.
+#
+replica-serve-stale-data yes
+
+# You can configure a replica instance to accept writes or not. Writing against
+# a replica instance may be useful to store some ephemeral data (because data
+# written on a replica will be easily deleted after resync with the master) but
+# may also cause problems if clients are writing to it because of a
+# misconfiguration.
+#
+# Since Redis 2.6 by default replicas are read-only.
+#
+# Note: read only replicas are not designed to be exposed to untrusted clients
+# on the internet. It&#x27;s just a protection layer against misuse of the instance.
+# Still a read only replica exports by default all the administrative commands
+# such as CONFIG, DEBUG, and so forth. To a limited extent you can improve
+# security of read only replicas using &#x27;rename-command&#x27; to shadow all the
+# administrative / dangerous commands.
+replica-read-only yes
+
+# Replication SYNC strategy: disk or socket.
+#
+# New replicas and reconnecting replicas that are not able to continue the
+# replication process just receiving differences, need to do what is called a
+# &#x22;full synchronization&#x22;. An RDB file is transmitted from the master to the
+# replicas.
+#
+# The transmission can happen in two different ways:
+#
+# 1) Disk-backed: The Redis master creates a new process that writes the RDB
+#                 file on disk. Later the file is transferred by the parent
+#                 process to the replicas incrementally.
+# 2) Diskless: The Redis master creates a new process that directly writes the
+#              RDB file to replica sockets, without touching the disk at all.
+#
+# With disk-backed replication, while the RDB file is generated, more replicas
+# can be queued and served with the RDB file as soon as the current child
+# producing the RDB file finishes its work. With diskless replication instead
+# once the transfer starts, new replicas arriving will be queued and a new
+# transfer will start when the current one terminates.
+#
+# When diskless replication is used, the master waits a configurable amount of
+# time (in seconds) before starting the transfer in the hope that multiple
+# replicas will arrive and the transfer can be parallelized.
+#
+# With slow disks and fast (large bandwidth) networks, diskless replication
+# works better.
+repl-diskless-sync no
+
+# When diskless replication is enabled, it is possible to configure the delay
+# the server waits in order to spawn the child that transfers the RDB via socket
+# to the replicas.
+#
+# This is important since once the transfer starts, it is not possible to serve
+# new replicas arriving, that will be queued for the next RDB transfer, so the
+# server waits a delay in order to let more replicas arrive.
+#
+# The delay is specified in seconds, and by default is 5 seconds. To disable
+# it entirely just set it to 0 seconds and the transfer will start ASAP.
+repl-diskless-sync-delay 5
+
+# -----------------------------------------------------------------------------
+# WARNING: RDB diskless load is experimental. Since in this setup the replica
+# does not immediately store an RDB on disk, it may cause data loss during
+# failovers. RDB diskless load + Redis modules not handling I/O reads may also
+# cause Redis to abort in case of I/O errors during the initial synchronization
+# stage with the master. Use only if you know what you are doing.
+# -----------------------------------------------------------------------------
+#
+# Replica can load the RDB it reads from the replication link directly from the
+# socket, or store the RDB to a file and read that file after it was completely
+# received from the master.
+#
+# In many cases the disk is slower than the network, and storing and loading
+# the RDB file may increase replication time (and even increase the master&#x27;s
+# Copy on Write memory and salve buffers).
+# However, parsing the RDB file directly from the socket may mean that we have
+# to flush the contents of the current database before the full rdb was
+# received. For this reason we have the following options:
+#
+# &#x22;disabled&#x22;    - Don&#x27;t use diskless load (store the rdb file to the disk first)
+# &#x22;on-empty-db&#x22; - Use diskless load only when it is completely safe.
+# &#x22;swapdb&#x22;      - Keep a copy of the current db contents in RAM while parsing
+#                 the data directly from the socket. note that this requires
+#                 sufficient memory, if you don&#x27;t have it, you risk an OOM kill.
+repl-diskless-load disabled
+
+# Replicas send PINGs to server in a predefined interval. It&#x27;s possible to
+# change this interval with the repl_ping_replica_period option. The default
+# value is 10 seconds.
+#
+repl-ping-replica-period 10
+
+# The following option sets the replication timeout for:
+#
+# 1) Bulk transfer I/O during SYNC, from the point of view of replica.
+# 2) Master timeout from the point of view of replicas (data, pings).
+# 3) Replica timeout from the point of view of masters (REPLCONF ACK pings).
+#
+# It is important to make sure that this value is greater than the value
+# specified for repl-ping-replica-period otherwise a timeout will be detected
+# every time there is low traffic between the master and the replica. The default
+# value is 60 seconds.
+#
+# repl-timeout 60
+
+# Disable TCP_NODELAY on the replica socket after SYNC?
+#
+# If you select &#x22;yes&#x22; Redis will use a smaller number of TCP packets and
+# less bandwidth to send data to replicas. But this can add a delay for
+# the data to appear on the replica side, up to 40 milliseconds with
+# Linux kernels using a default configuration.
+#
+# If you select &#x22;no&#x22; the delay for data to appear on the replica side will
+# be reduced but more bandwidth will be used for replication.
+#
+# By default we optimize for low latency, but in very high traffic conditions
+# or when the master and replicas are many hops away, turning this to &#x22;yes&#x22; may
+# be a good idea.
+repl-disable-tcp-nodelay no
+
+# Set the replication backlog size. The backlog is a buffer that accumulates
+# replica data when replicas are disconnected for some time, so that when a
+# replica wants to reconnect again, often a full resync is not needed, but a
+# partial resync is enough, just passing the portion of data the replica
+# missed while disconnected.
+#
+# The bigger the replication backlog, the longer the replica can endure the
+# disconnect and later be able to perform a partial resynchronization.
+#
+# The backlog is only allocated if there is at least one replica connected.
+#
+# repl-backlog-size 1mb
+
+# After a master has no connected replicas for some time, the backlog will be
+# freed. The following option configures the amount of seconds that need to
+# elapse, starting from the time the last replica disconnected, for the backlog
+# buffer to be freed.
+#
+# Note that replicas never free the backlog for timeout, since they may be
+# promoted to masters later, and should be able to correctly &#x22;partially
+# resynchronize&#x22; with other replicas: hence they should always accumulate backlog.
+#
+# A value of 0 means to never release the backlog.
+#
+# repl-backlog-ttl 3600
+
+# The replica priority is an integer number published by Redis in the INFO
+# output. It is used by Redis Sentinel in order to select a replica to promote
+# into a master if the master is no longer working correctly.
+#
+# A replica with a low priority number is considered better for promotion, so
+# for instance if there are three replicas with priority 10, 100, 25 Sentinel
+# will pick the one with priority 10, that is the lowest.
+#
+# However a special priority of 0 marks the replica as not able to perform the
+# role of master, so a replica with priority of 0 will never be selected by
+# Redis Sentinel for promotion.
+#
+# By default the priority is 100.
+replica-priority 100
+
+# -----------------------------------------------------------------------------
+# By default, Redis Sentinel includes all replicas in its reports. A replica
+# can be excluded from Redis Sentinel&#x27;s announcements. An unannounced replica
+# will be ignored by the &#x27;sentinel replicas <master>&#x27; command and won&#x27;t be
+# exposed to Redis Sentinel&#x27;s clients.
+#
+# This option does not change the behavior of replica-priority. Even with
+# replica-announced set to &#x27;no&#x27;, the replica can be promoted to master. To
+# prevent this behavior, set replica-priority to 0.
+#
+# replica-announced yes
+
+# It is possible for a master to stop accepting writes if there are less than
+# N replicas connected, having a lag less or equal than M seconds.
+#
+# The N replicas need to be in &#x22;online&#x22; state.
+#
+# The lag in seconds, that must be <= the specified value, is calculated from
+# the last ping received from the replica, that is usually sent every second.
+#
+# This option does not GUARANTEE that N replicas will accept the write, but
+# will limit the window of exposure for lost writes in case not enough replicas
+# are available, to the specified number of seconds.
+#
+# For example to require at least 3 replicas with a lag <= 10 seconds use:
+#
+# min-replicas-to-write 3
+# min-replicas-max-lag 10
+#
+# Setting one or the other to 0 disables the feature.
+#
+# By default min-replicas-to-write is set to 0 (feature disabled) and
+# min-replicas-max-lag is set to 10.
+
+# A Redis master is able to list the address and port of the attached
+# replicas in different ways. For example the &#x22;INFO replication&#x22; section
+# offers this information, which is used, among other tools, by
+# Redis Sentinel in order to discover replica instances.
+# Another place where this info is available is in the output of the
+# &#x22;ROLE&#x22; command of a master.
+#
+# The listed IP address and port normally reported by a replica is
+# obtained in the following way:
+#
+#   IP: The address is auto detected by checking the peer address
+#   of the socket used by the replica to connect with the master.
+#
+#   Port: The port is communicated by the replica during the replication
+#   handshake, and is normally the port that the replica is using to
+#   listen for connections.
+#
+# However when port forwarding or Network Address Translation (NAT) is
+# used, the replica may actually be reachable via different IP and port
+# pairs. The following two options can be used by a replica in order to
+# report to its master a specific set of IP and port, so that both INFO
+# and ROLE will report those values.
+#
+# There is no need to use both the options if you need to override just
+# the port or the IP address.
+#
+replica-announce-ip 10.0.0.143
+replica-announce-port 6380" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<ul>
+<li>replicaof<br>
+因为是从库，所以需要指明主库的地址，这里笔者有踩了个坑，因为在我本的mac机上测试时，我这里填写的地址写成了<code>127.0.0.1</code>，结果一直提示主从复制失败，主库的日志上一直显示0个replicas，从库的日志上，每隔1秒就会去尝试连接主库，但是每次都显示<code>Master is currently unable to PSYNC but should be in the future: -NOMASTERLINK</code>这样的错误，所以这里的ip地址要是网卡的ip地址才可以。</li>
+<li>masterauth 123456<br>
+主库的连接密码</li>
+<li>replica-serve-stale-data yes<br>
+看注释，当主从连接出问题时，依旧可以响应客户端的请求，如果设置成no，则所有请求都会被挂起直至主从恢复</li>
+<li>replica-announce-ip<br>
+如果我们用docker启动redis，看到的ip和端口其实是容器内部的，如果不对这两个配置做修改，在master日志中看到的两个从节点的ip和端口有可能会是一样的，因为都是各自docker容器内部的ip和端口。</li>
+</ul>
+<h2 id="启动停止redis主从配置">启动/停止redis主从配置<a class="anchor" href="#启动停止redis主从配置">#</a></h2>
+<p>配置好了后，我们只需要回到redis所在的目录，然后执行</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">docker-compose</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> up</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -d</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="docker-compose up -d" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>就可以完成3台redis实例的启动，并自动完成RDB和AOF的实例化，且自动完成主从配置，我们可以从3个实例的各自log文件中看到详细的运行状态，同时，在各个redis实例的data目录下，会有3个文件出现：</p>
+<ol>
+<li>redis.log<br>
+redis的日志文件，记录了所有的运行、client连接、主从复制等步骤的详细日志。</li>
+<li>dump.rdb<br>
+RDB的数据快照文件</li>
+<li>appendonly.aof<br>
+AOF方式的持久化文件</li>
+</ol>
+<p>想要停止redis，只需要下面一条简单的命令即可：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">docker-compose</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> stop</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="docker-compose stop" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>至此，简洁快速的redis主从配置就搭建好了。</p>
+<h2 id="致谢参考">致谢&#x26;参考<a class="anchor" href="#致谢参考">#</a></h2>
+<ul>
+<li><a href="https://download.redis.io/redis-stable/redis.conf" rel="nofollow noopener noreferrer" target="_blank">Redis官方配置文件实例/redis.conf<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://www.jianshu.com/p/1b6610b85f30" rel="nofollow noopener noreferrer" target="_blank">Docker部署Redis主从复制模式<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://www.cnblogs.com/kismetv/p/9137897.html" rel="nofollow noopener noreferrer" target="_blank">深入学习Redis（2）：持久化<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://www.cnblogs.com/kismetv/p/9236731.html" rel="nofollow noopener noreferrer" target="_blank">深入学习Redis（3）：主从复制<span style="user-select:none"> ↗</span></a></li>
+</ul>     </div> </article> </main> <div class="bottom mt-6 items-start gap-x-10 md:flex astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy"> <div class="relative flex flex-col gap-y-2 rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-sjxyoaq4"> <svg aria-hidden="true" class="absolute end-4 top-4 size-20 opacity-10 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m0 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16m0 3a5 5 0 0 1 3.75 1.692a1 1 0 1 1-1.5 1.324a3 3 0 1 0 0 3.968a1 1 0 1 1 1.5 1.324A5 5 0 1 1 12 7"/></g></svg>  <div class="flex flex-col astro-sjxyoaq4"> <div class="font-medium text-foreground astro-sjxyoaq4">【Redis】用Docker-Compose搭建Redis主从复制</div> <div class="text-sm line-clamp-1 astro-sjxyoaq4">https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication</div> </div>  <div class="flex flex-row flex-wrap justify-start gap-x-5 gap-y-1 sm:gap-x-8 astro-sjxyoaq4"> <div class="flex gap-x-2 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Author</span> <span class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4">Michael Lee</span> </div> <div class="flex gap-x-2 sm:min-w-16 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Published at</span> <span class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4"> 2021年6月20日 </span> </div> <div class="flex gap-x-2 sm:flex-col astro-sjxyoaq4"> <span class="astro-sjxyoaq4">Copyright</span> <a class="text-sm text-foreground max-sm:place-self-center astro-sjxyoaq4" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">
+CC BY-NC-SA 4.0
+</a> </div> </div>  <div class="relative astro-sjxyoaq4"> <div class="flex flex-row gap-3 astro-sjxyoaq4"> <button id="copy-link" aria-label="Copy link" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M16.243 9.878a1 1 0 0 1 1.32-.083l.094.083L19.778 12a5.5 5.5 0 0 1-7.596 7.952L12 19.778l-2.121-2.121a1 1 0 0 1 1.32-1.498l.094.083l2.121 2.122a3.5 3.5 0 0 0 5.091-4.8l-.141-.15l-2.121-2.121a1 1 0 0 1 0-1.415M9.17 9.171a1 1 0 0 1 1.32-.083l.095.083l4.242 4.243a1 1 0 0 1-1.32 1.497l-.094-.083l-4.243-4.242a1 1 0 0 1 0-1.415m-4.95-4.95a5.5 5.5 0 0 1 7.597-.173l.182.174l2.121 2.12A1 1 0 0 1 12.8 7.84l-.094-.083l-2.121-2.121a3.5 3.5 0 0 0-5.091 4.8l.141.15l2.121 2.12a1 1 0 0 1-1.32 1.498l-.094-.083L4.222 12a5.5 5.5 0 0 1 0-7.778Z"/></g></svg> </button> <button id="get-qrcode" aria-label="Get QR code" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11 3a2 2 0 0 1 1.995 1.85L13 5v6a2 2 0 0 1-1.85 1.995L11 13H5a2 2 0 0 1-1.995-1.85L3 11V5a2 2 0 0 1 1.85-1.995L5 3zm0 2H5v6h6zM8.5 7a.5.5 0 0 1 .492.41L9 7.5v1a.5.5 0 0 1-.41.492L8.5 9h-1a.5.5 0 0 1-.492-.41L7 8.5v-1a.5.5 0 0 1 .41-.492L7.5 7zM21 5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm-4 0h2v2h-2zM7 15a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm0 2H5v2h2zm14 0a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm-4 0h2v2h-2zm-2-5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1m-2 4a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0z"/></g></svg> </button> <a href="http://service.weibo.com/share/share.php?url=https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication&amp;title=【Redis】用Docker-Compose搭建Redis主从复制&amp;pic=" target="_blank" id="share-weibo" aria-label="Share to weibo" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M13.12 5.815c.55.537.826 1.24.863 1.992c1.675-.502 3.045-.362 3.937.5c.848.82.937 1.967.617 2.964C19.9 11.961 21 13.058 21 14.715c0 1.93-1.256 3.526-2.962 4.586C16.318 20.371 14.004 21 11.5 21s-4.818-.63-6.538-1.699C3.256 18.241 2 16.646 2 14.715c0-1.762.842-3.589 2.05-5.156a14.6 14.6 0 0 1 4.723-3.954c1.635-.847 3.286-.828 4.347.21m-1.399 1.43c-.213-.21-.829-.485-2.028.136a12.6 12.6 0 0 0-4.06 3.4C4.576 12.154 4 13.558 4 14.715c0 .988.647 2.035 2.018 2.888C7.374 18.446 9.309 19 11.5 19c2.19 0 4.127-.554 5.482-1.397c1.371-.853 2.018-1.9 2.018-2.888c0-.711-.56-1.439-2.16-1.991a1 1 0 0 1-.473-1.546c.495-.66.355-1.248.163-1.433l-.048-.04l-.067-.042c-.337-.186-1.274-.368-3.335.661a1 1 0 0 1-1.347-1.33c.444-.92.225-1.517-.012-1.75ZM17 3c1.576 0 3.128.643 4.243 1.757A6.05 6.05 0 0 1 23 9a1 1 0 1 1-2 0c0-1.05-.429-2.086-1.172-2.828A4.04 4.04 0 0 0 17 5a1 1 0 1 1 0-2"/></g></svg> </a><a href="https://x.com/intent/tweet?text='【Redis】用Docker-Compose搭建Redis主从复制'&amp;url='https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication'&amp;via='Michael Lee'" target="_blank" id="share-x" aria-label="Share to x" class="group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5 astro-sjxyoaq4"> <svg aria-hidden="true" class="size-5 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M19.753 4.659a1 1 0 0 0-1.506-1.317l-5.11 5.84L8.8 3.4A1 1 0 0 0 8 3H4a1 1 0 0 0-.8 1.6l6.437 8.582l-5.39 6.16a1 1 0 0 0 1.506 1.317l5.11-5.841L15.2 20.6a1 1 0 0 0 .8.4h4a1 1 0 0 0 .8-1.6l-6.437-8.582l5.39-6.16ZM16.5 19L6 5h1.5L18 19z"/></g></svg> </a> </div> <div id="qrcode-container" class="absolute z-10 -mt-2 box-content max-h-0 max-w-44 overflow-hidden rounded-xl border bg-muted p-4 opacity-0 transition-all duration-300 ease-in-out astro-sjxyoaq4 astro-nafosdfo"></div> <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script> <script>(function(){const content = undefined;
+
+  const renderContent = content ?? window.location.href
+  // Load qrcode
+  function loadQRcode(qrcodeContainer) {
+    if (!qrcodeContainer) throw new Error('qrcode container not found')
+    if (qrcodeContainer.innerHTML !== '') return
+    new QRCode(qrcodeContainer, renderContent)
+  }
+  const qrcodeContainer = document.getElementById('qrcode-container')
+  if (!qrcodeContainer) throw new Error('qrcode container not found')
+  loadQRcode(qrcodeContainer)
+})();</script> </div> </div> <div class="mx-6 rounded-b-xl border border-t-0 px-3 pb-1.5 pt-1 sm:mx-8 sm:px-4 astro-sjxyoaq4"> <a href="/projects#sponsorship" class="flex items-center justify-between text-muted-foreground no-underline astro-sjxyoaq4" target="_blank"> <span class="astro-sjxyoaq4">Buy me a cup of coffee ☕.</span> <svg aria-hidden="true" class="box-content size-5 p-1 astro-sjxyoaq4 astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M17 2a3 3 0 0 1 3 3v12a1 1 0 0 1 .351 1.936l-8 3a1 1 0 0 1-.702 0l-8-3A1 1 0 0 1 4 17V5a3 3 0 0 1 3-3zm0 2H7a1 1 0 0 0-.993.883L6 5v12.682l6 2.25l6-2.25V5a1 1 0 0 0-.883-.993zm-5 1a1 1 0 0 1 .993.883L13 6v1h2a1 1 0 0 1 .117 1.993L15 9h-5a.5.5 0 0 0-.09.992L10 10h4a2.5 2.5 0 0 1 .164 4.995L14 15h-1v1a1 1 0 0 1-1.993.117L11 16v-1H9a1 1 0 0 1-.117-1.993L9 13h5a.5.5 0 0 0 .09-.992L14 12h-4a2.5 2.5 0 0 1-.164-4.995L10 7h1V6a1 1 0 0 1 1-1"/></g></svg> </a> </div>  <script type="module" src="/_astro/Copyright.astro_astro_type_script_index_0_lang.B_VQDGfL.js"></script> <div class="flex max-sm:flex-col sm:justify-between gap-2 mt-3 sm:mt-6"> <span class="min-w-0"> <a href="/blog/2021-06-21-set-up-redis-with-replication-and-sentinel-using-docker-compose" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 rotate-180 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> <p class="truncate font-medium transition-colors">【Redis】用Docker-Compose搭建Redis Sentinel</p> </a> </span> <span class="min-w-0"> <a href="/blog/2021-06-17-install-and-restore-gitlab-with-docker-compose" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex"> <p class="truncate font-medium transition-colors">【Docker】通过Docker-compose安装/备份/恢复Gitlab</p> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> </a> </span> </div> <script type="module" src="/_astro/Comment.astro_astro_type_script_index_0_lang.CPzagxLv.js"></script><style> #waline :global(.wl-meta) { display: none; } </style> </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-jxfdehre" id="action-buttons"> <button aria-label="Toggle sidebar" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 md:hidden sm:size-12 astro-scuu7fyy" id="sidebar-btn"> <svg aria-hidden="true" class="astro-scuu7fyy astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M4.5 17.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 18a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2zM4.5 10.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 11a1 1 0 0 1 .117 1.993L20 13H9a1 1 0 0 1-.117-1.993L9 11zM4.5 3.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 4a1 1 0 0 1 .117 1.993L20 6H9a1 1 0 0 1-.117-1.993L9 4z"/></g></svg> </button> <scroll-button class="astro-jxfdehre"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-jxfdehre" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-jxfdehre"> <span class="text astro-jxfdehre">10</span> <span class="text-xs astro-jxfdehre">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-jxfdehre astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  </div> <footer class="mx-auto mb-5 mt-16 w-full astro-dojmed5u"> <div class="border-t pt-5 astro-dojmed5u"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-dojmed5u"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-dojmed5u">   <div class="astro-dojmed5u"> © 2016 - 2026 Michael Lee  </div> <span class="astro-dojmed5u"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-dojmed5u">
+Astro
+</a>
+&
+<a href="https://github.com/cworld1/astro-theme-pure" target="_blank" class="astro-dojmed5u">
+Pure
+</a>
+theme powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-dojmed5u"> <a href="https://github.com/lipeng1667" rel="me" class="sl-flex astro-dojmed5u"> <span class="sr-only astro-dojmed5u">GitHub</span> <svg aria-hidden="true" class="astro-dojmed5u astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-dojmed5u"> <span class="sr-only astro-dojmed5u">RSS</span> <svg aria-hidden="true" class="astro-dojmed5u astro-hn7k2gay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div>  </body> </html> <script type="module">const d=document.getElementById("sidebar-btn"),e=document.getElementById("sidebar"),s=document.getElementById("sidebar-shade");s&&s.addEventListener("click",()=>{t()});function t(){e&&e.classList.contains("show")?(e.classList.remove("show"),s.style.display="none"):e&&(e.classList.add("show"),s.style.display="block")}d?.addEventListener("click",()=>{t()});</script> <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script> 
