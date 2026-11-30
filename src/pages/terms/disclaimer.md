@@ -1,10 +1,14 @@
 ---
 layout: '@/layouts/IndividualPage.astro'
 
-title: 'Disclaimer'
-description: 'Last updated: 2024-11-26'
-language: 'En'
+title: '免责声明'
+description: '技术笔记与实验配置的参考说明'
+language: 'Zh'
 back: '/terms'
 ---
 
-It may be recommended to generate policies from [PolicyMaker.io](https://policymaker.io).
+本站所有文章均为个人学习笔记、工程实践与日常随想记录，仅用于技术交流与参考：
+
+1. **时效性与环境差异**：技术方案、命令与配置均基于写作当时的软硬件环境整理，不同系统版本或生产架构可能存在差异，请在生产环境操作前先在测试环境验证并做好备份。
+2. **外部链接**：文章中包含的外部参考链接仅用于延伸阅读，本站不对第三方网站的内容准确性、可用性及安全性承担责任。
+3. **无商业关联**：文中提及的开源软件、工具或服务均基于个人使用体验，不构成任何商业背书。
