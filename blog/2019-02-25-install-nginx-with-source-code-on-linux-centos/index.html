@@ -51,7 +51,7 @@ $ tar -xzf nginx-1.14.2.tar.gz</p>
           this.classList.add(&#x27;copied&#x27;);
           setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
         "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
-<p>这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文<a href="/2017/03/20/oracle-silence-install-in-rhel/#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B">【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程</a>中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。</p>
+<p>这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文<a href="/blog/2017-03-20-oracle-silence-install-in-rhel#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B">【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程</a>中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。</p>
 <h2 id="用户和用户组">用户和用户组<a class="anchor" href="#用户和用户组">#</a></h2>
 <p>接下来我们需要创建nginx用户和组</p>
 <div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">$</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> groupadd</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ngxin</span></span>

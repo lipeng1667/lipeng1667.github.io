@@ -189,7 +189,7 @@ net.ipv4.ip_local_port_range = 1024 65000" onclick="
 <p>长连接超时时间，默认7200秒</p>
 <hr>
 <h4 id="netcoresomaxconn">net.core.somaxconn<a class="anchor" href="#netcoresomaxconn">#</a></h4>
-<p>其实就是决定了tcp全连接队列的backlog数，详细内容参见<a href="/2019/10/28/nginx-error-troubleshoot/">这篇博文</a>中的TCP连接队列</p>
+<p>其实就是决定了tcp全连接队列的backlog数，详细内容参见<a href="/blog/2019-10-28-nginx-error-troubleshoot">这篇博文</a>中的TCP连接队列</p>
 <hr>
 <p>这些值的配置，都可以有效地缩短tcp连接的超时时间，从而加快tcp的回收。</p>
 <h1 id="nginx配置">Nginx配置<a class="anchor" href="#nginx配置">#</a></h1>
@@ -580,7 +580,7 @@ proxy_set_header Connection &#x22;&#x22;;" onclick="
 <p>以上配置完成后，<code>systemctl reload nginx</code>重载nginx的配置信息。</p>
 <h1 id="致谢引用">致谢&#x26;引用<a class="anchor" href="#致谢引用">#</a></h1>
 <ul>
-<li><a href="/2019/10/28/nginx-error-troubleshoot/">【Nginx】记一次Nginx生产环境的Trouble Shooting过程</a></li>
+<li><a href="/blog/2019-10-28-nginx-error-troubleshoot">【Nginx】记一次Nginx生产环境的Trouble Shooting过程</a></li>
 <li><a href="http://www.just4coding.com/blog/2017/11/09/timewait/" rel="nofollow noopener noreferrer" target="_blank">TIME_WAIT状态实验分析<span style="user-select:none"> ↗</span></a> &#x3C;—强烈推荐这篇文章</li>
 <li><a href="https://lanjingling.github.io/2016/06/11/nginx-https-keepalived-youhua/" rel="nofollow noopener noreferrer" target="_blank">nginx优化——包括https、keepalive等<span style="user-select:none"> ↗</span></a></li>
 <li><a href="https://ma.ttias.be/enable-keepalive-connections-in-nginx-upstream-proxy-configurations/" rel="nofollow noopener noreferrer" target="_blank">Enable Keepalive connections in Nginx Upstream proxy configurations<span style="user-select:none"> ↗</span></a></li>

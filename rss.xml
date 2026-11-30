@@ -103,7 +103,7 @@ grep &apos;^server=[^/]&apos; /etc/dns-fallback/servers.conf
 &lt;li&gt;&lt;strong&gt;升级后复查钩子&lt;/strong&gt;：自定义转发保护脚本与备用 DNS 规则快照均通过服务启停脚本接入，每次升级相关组件后应重新核对钩子、动态监听端口并跑一遍上面的探针。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;保留分阶段回退快照&lt;/strong&gt;：在路由器 &lt;code&gt;/root/&lt;/code&gt; 下分别保留了转发层改造前与 DNS 改造前的独立恢复点，并配备 &lt;code&gt;--check&lt;/code&gt; 预检机制，避免跨阶段直接覆盖引发配置冲突。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;日志体积与权限收敛&lt;/strong&gt;：复核时发现核心服务日志级别仍为 &lt;code&gt;info&lt;/code&gt;，单个日志已达约 &lt;code&gt;296 MiB&lt;/code&gt;，且日志文件与含凭据的运行配置权限为 &lt;code&gt;0644&lt;/code&gt;。后续计划将日志级别调整为 &lt;code&gt;warning&lt;/code&gt; 并收紧敏感配置权限至 &lt;code&gt;0600&lt;/code&gt;。&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/></item><item><title>【Redis】用Docker-Compose搭建Redis Sentinel</title><link>https://lipeng1667.github.io/blog/2021-06-21-set-up-redis-with-replication-and-sentinel-using-docker-compose</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-21-set-up-redis-with-replication-and-sentinel-using-docker-compose</guid><description>在上一篇Blog，【Redis】用Docker-Compose搭建Redis主从复制中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。</description><pubDate>Mon, 21 Jun 2021 11:37:59 GMT</pubDate><content:encoded>&lt;p&gt;在上一篇Blog，&lt;a href=&quot;/2021/06/20/install-redis-with-docker-compose-and-configurate-as-raplication/&quot;&gt;【Redis】用Docker-Compose搭建Redis主从复制&lt;/a&gt;中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded></item><item><title>【Redis】用Docker-Compose搭建Redis Sentinel</title><link>https://lipeng1667.github.io/blog/2021-06-21-set-up-redis-with-replication-and-sentinel-using-docker-compose</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-21-set-up-redis-with-replication-and-sentinel-using-docker-compose</guid><description>在上一篇Blog，【Redis】用Docker-Compose搭建Redis主从复制中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。</description><pubDate>Mon, 21 Jun 2021 11:37:59 GMT</pubDate><content:encoded>&lt;p&gt;在上一篇Blog，&lt;a href=&quot;/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication&quot;&gt;【Redis】用Docker-Compose搭建Redis主从复制&lt;/a&gt;中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。&lt;/p&gt;
 &lt;h2&gt;系统环境&lt;/h2&gt;
 &lt;p&gt;按照惯例，还是列一下我们用到的系统环境和软件版本信息：&lt;/p&gt;
 &lt;ul&gt;
@@ -296,7 +296,7 @@ replica-announce-port 6379
 同理，需要告知其他节点当前节点的ip和端口，当然，实例中的&lt;code&gt;10.0.0.143&lt;/code&gt;是本人实验环境的ip地址，实际以个人不同环境为准&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2&gt;redis-slave节点配置&lt;/h2&gt;
-&lt;p&gt;从节点的配置和上一章节&lt;a href=&quot;/2021/06/20/install-redis-with-docker-compose-and-configurate-as-raplication/&quot;&gt;【Redis】用Docker-Compose搭建Redis主从复制&lt;/a&gt;的从节点配置保持一致不变就好了。&lt;/p&gt;
+&lt;p&gt;从节点的配置和上一章节&lt;a href=&quot;/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication&quot;&gt;【Redis】用Docker-Compose搭建Redis主从复制&lt;/a&gt;的从节点配置保持一致不变就好了。&lt;/p&gt;
 &lt;h2&gt;sentinel节点配置&lt;/h2&gt;
 &lt;p&gt;因为一共有3个sentinel，我们就以其中一个为例，其他两个类似就可以了。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;# Example sentinel.conf
@@ -680,7 +680,7 @@ master节点登录密码&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.codenong.com/cs106478941/&quot;&gt;Docker-compose搭建redis一主双从三哨兵&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.cnblogs.com/xishuai/p/redis-sentinel.html&quot;&gt;Redis Sentinel 高可用服务架构搭建&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.cnblogs.com/kismetv/p/9609938.html&quot;&gt;深入学习Redis（4）：哨兵&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2021-06-21T12:41:13.000Z</atom:updated></item><item><title>【Redis】用Docker-Compose搭建Redis主从复制</title><link>https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication</guid><description>写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁</description><pubDate>Sun, 20 Jun 2021 10:52:42 GMT</pubDate><content:encoded>&lt;p&gt;写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：&lt;strong&gt;懒&lt;/strong&gt;–程序员的&lt;em&gt;优良品格&lt;/em&gt;。大多数参数都在配置文件中配置完成，然后&lt;code&gt;docker-compose up&lt;/code&gt;一个命令，简洁而迅速，何乐而不为。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2021-06-21T12:41:13.000Z</atom:updated></item><item><title>【Redis】用Docker-Compose搭建Redis主从复制</title><link>https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication</guid><description>写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：懒–程序员的优良品格。大多数参数都在配置文件中配置完成，然后docker-compose up一个命令，简洁</description><pubDate>Sun, 20 Jun 2021 10:52:42 GMT</pubDate><content:encoded>&lt;p&gt;写这篇blog的原因是为了方便快捷地一键搭建redis主从复制，本身用docker搭建redis确实已经方便很多，不过如果要配置外挂的配置文件，外挂的volume路径，需要在命令行中输入很多参数，着实不是很方便，而主从复制一般都要3个实例，每次都单独设置的话。。。解释那么多，归到一个字还是：&lt;strong&gt;懒&lt;/strong&gt;–程序员的&lt;em&gt;优良品格&lt;/em&gt;。大多数参数都在配置文件中配置完成，然后&lt;code&gt;docker-compose up&lt;/code&gt;一个命令，简洁而迅速，何乐而不为。&lt;/p&gt;
 &lt;h2&gt;系统环境&lt;/h2&gt;
 &lt;p&gt;按照惯例，还是列一下我们用到的系统环境和软件版本信息：&lt;/p&gt;
 &lt;ul&gt;
@@ -821,7 +821,7 @@ logfile /data/redis.log
 &lt;li&gt;requirepass 123456&lt;br&gt;
 接入密码，这里我是为了本地测试，所以设置的弱密码，生产环境中，我们的redis接入密码需要配置成强密码&lt;/li&gt;
 &lt;li&gt;tcp-backlog 511&lt;br&gt;
-tcp连接队列，关于tcp全连接队列的介绍，参见我以前的一篇blog：&lt;a href=&quot;/2019/10/28/nginx-error-troubleshoot/#TCP%E8%BF%9E%E6%8E%A5%E9%98%9F%E5%88%97&quot;&gt;【Nginx】记一次Nginx生产环境的Trouble Shooting过程&lt;/a&gt;&lt;/li&gt;
+tcp连接队列，关于tcp全连接队列的介绍，参见我以前的一篇blog：&lt;a href=&quot;/blog/2019-10-28-nginx-error-troubleshoot#tcp%E8%BF%9E%E6%8E%A5%E9%98%9F%E5%88%97&quot;&gt;【Nginx】记一次Nginx生产环境的Trouble Shooting过程&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;daemonize no&lt;br&gt;
 我们的redis实例是通过docker启动的，所以这里必须配置为no&lt;/li&gt;
 &lt;li&gt;loglevel debug&lt;br&gt;
@@ -1380,7 +1380,7 @@ AOF方式的持久化文件&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.jianshu.com/p/1b6610b85f30&quot;&gt;Docker部署Redis主从复制模式&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.cnblogs.com/kismetv/p/9137897.html&quot;&gt;深入学习Redis（2）：持久化&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.cnblogs.com/kismetv/p/9236731.html&quot;&gt;深入学习Redis（3）：主从复制&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2021-06-21T03:39:42.000Z</atom:updated></item><item><title>【Docker】通过Docker-compose安装/备份/恢复Gitlab</title><link>https://lipeng1667.github.io/blog/2021-06-17-install-and-restore-gitlab-with-docker-compose</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-17-install-and-restore-gitlab-with-docker-compose</guid><description>git代码托管无疑是广大程序员们的福音，线上产品除了强大的Github，允许免费自建线上私有库的bitbucket，可以在本地搭建自有git服务的，首推gitlab了，这里就不打广告了，直接进入正题，这篇blog就详细介绍一下搭建gitlab服务，以及备份和恢复时遇到的一些问题以及解决的办法。</description><pubDate>Thu, 17 Jun 2021 03:11:21 GMT</pubDate><content:encoded>&lt;p&gt;git代码托管无疑是广大程序员们的福音，线上产品除了强大的Github，允许免费自建线上私有库的bitbucket，可以在本地搭建自有git服务的，首推gitlab了，这里就不打广告了，直接进入正题，这篇blog就详细介绍一下搭建gitlab服务，以及备份和恢复时遇到的一些问题以及解决的办法。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2021-06-21T03:39:42.000Z</atom:updated></item><item><title>【Docker】通过Docker-compose安装/备份/恢复Gitlab</title><link>https://lipeng1667.github.io/blog/2021-06-17-install-and-restore-gitlab-with-docker-compose</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2021-06-17-install-and-restore-gitlab-with-docker-compose</guid><description>git代码托管无疑是广大程序员们的福音，线上产品除了强大的Github，允许免费自建线上私有库的bitbucket，可以在本地搭建自有git服务的，首推gitlab了，这里就不打广告了，直接进入正题，这篇blog就详细介绍一下搭建gitlab服务，以及备份和恢复时遇到的一些问题以及解决的办法。</description><pubDate>Thu, 17 Jun 2021 03:11:21 GMT</pubDate><content:encoded>&lt;p&gt;git代码托管无疑是广大程序员们的福音，线上产品除了强大的Github，允许免费自建线上私有库的bitbucket，可以在本地搭建自有git服务的，首推gitlab了，这里就不打广告了，直接进入正题，这篇blog就详细介绍一下搭建gitlab服务，以及备份和恢复时遇到的一些问题以及解决的办法。&lt;/p&gt;
 &lt;h2&gt;系统环境&lt;/h2&gt;
 &lt;p&gt;按照惯例，还是列一下我们用到的系统环境和软件版本信息：&lt;/p&gt;
 &lt;ul&gt;
@@ -1542,7 +1542,7 @@ services:
 &lt;li&gt;&lt;a href=&quot;https://curder.gitbooks.io/blog/content/tools/docker/installing-gitlab-services-using-docker-compose.html&quot;&gt;使用Docker Compose方式安装Gitlab服务&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.jianshu.com/p/2217cfed29d7&quot;&gt;Docker Compose 配置文件详解&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/sameersbn/docker-gitlab/issues/1655&quot;&gt;restoring backup leads to error&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2021-06-17T04:33:57.000Z</atom:updated></item><item><title>【VPS】V2ray(VLess)+域名+TLS高阶搭建全过程</title><link>https://lipeng1667.github.io/blog/2020-12-17-vps-v2ray-vless-tls</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2020-12-17-vps-v2ray-vless-tls</guid><description>最近因为GFW升高了的原因，加上我的一个域名进入了黑名单(没错你没有看错，GFW会封域名了)，我就在不断地搭建VPS。。。期间总要翻找好几篇BLOG，索性我就自己记录一下全过程吧。 郑重声明   本篇博文仅用于个人学习和技术交流，不得用于任何商业相关行为；任何媒体、网站或个人未经本人授权不得转载、链接、转贴或以其他方式复制发布/发表。谢谢！</description><pubDate>Thu, 17 Dec 2020 02:21:34 GMT</pubDate><content:encoded>&lt;p&gt;最近因为GFW升高了的原因，加上我的一个域名进入了黑名单(没错你没有看错，GFW会封域名了)，我就在不断地搭建VPS。。。期间总要翻找好几篇BLOG，索性我就自己记录一下全过程吧。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2021-06-17T04:33:57.000Z</atom:updated></item><item><title>【VPS】V2ray(VLess)+域名+TLS高阶搭建全过程</title><link>https://lipeng1667.github.io/blog/2020-12-17-vps-v2ray-vless-tls</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2020-12-17-vps-v2ray-vless-tls</guid><description>最近因为GFW升高了的原因，加上我的一个域名进入了黑名单(没错你没有看错，GFW会封域名了)，我就在不断地搭建VPS。。。期间总要翻找好几篇BLOG，索性我就自己记录一下全过程吧。 郑重声明   本篇博文仅用于个人学习和技术交流，不得用于任何商业相关行为；任何媒体、网站或个人未经本人授权不得转载、链接、转贴或以其他方式复制发布/发表。谢谢！</description><pubDate>Thu, 17 Dec 2020 02:21:34 GMT</pubDate><content:encoded>&lt;p&gt;最近因为GFW升高了的原因，加上我的一个域名进入了黑名单(没错你没有看错，GFW会封域名了)，我就在不断地搭建VPS。。。期间总要翻找好几篇BLOG，索性我就自己记录一下全过程吧。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;郑重声明&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;本篇博文仅用于个人学习和技术交流，不得用于任何商业相关行为；任何媒体、网站或个人未经本人授权不得转载、链接、转贴或以其他方式复制发布/发表。谢谢！&lt;/p&gt;
@@ -1658,7 +1658,7 @@ services:
 &lt;ul&gt;
 &lt;li&gt;这里id你不能自己随便写，有的v2ray客户端支持随机生成&lt;/li&gt;
 &lt;li&gt;证书和秘钥需要上传至服务器，我是放到了&lt;code&gt;/app/tls&lt;/code&gt;目录下&lt;/li&gt;
-&lt;li&gt;port端口我是用的443，如果你用其他端口，需要相应打开防火墙的特定端口，如果不知道怎么操作，可以参见&lt;a href=&quot;/2019/01/03/firewall-on-rhel7/&quot;&gt;【Linux】Linux7中的防火墙 - Firewall&lt;/a&gt;这篇blog&lt;/li&gt;
+&lt;li&gt;port端口我是用的443，如果你用其他端口，需要相应打开防火墙的特定端口，如果不知道怎么操作，可以参见&lt;a href=&quot;/blog/2019-01-03-firewall-on-rhel7&quot;&gt;【Linux】Linux7中的防火墙 - Firewall&lt;/a&gt;这篇blog&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;接下来在命令行&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;$ systemctl start v2ray
@@ -1684,8 +1684,8 @@ services:
 &lt;li&gt;&lt;a href=&quot;https://gist.github.com/laispace/666dd7b27e9116faece6&quot;&gt;git设置代理&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://blog.sprov.xyz/2019/04/27/v2ray-wstls-or-http2tls-tutorial/&quot;&gt;v2ray 配置 ws + tls 或 http2 + tls 教程&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://blog.sprov.xyz/2019/02/04/bbr-tcp-faster/&quot;&gt;谷歌BBR – TCP加速工具&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2020-12-17T08:22:28.000Z</atom:updated></item><item><title>【Nginx】记一次Nginx生产环境的Trouble Shooting过程</title><link>https://lipeng1667.github.io/blog/2019-10-28-nginx-error-troubleshoot</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-10-28-nginx-error-troubleshoot</guid><description>最新生产环境的Nginx出了点问题，总是会波动性地出现请求无法下发的错误，客户投诉爆炸了都，仔细排查了下，最终终于找到了解决问题的办法，特此记录一下。</description><pubDate>Mon, 28 Oct 2019 09:57:16 GMT</pubDate><content:encoded>&lt;p&gt;最新生产环境的Nginx出了点问题，总是会波动性地出现请求无法下发的错误，客户投诉爆炸了都，仔细排查了下，最终终于找到了解决问题的办法，特此记录一下。&lt;/p&gt;
-&lt;p&gt;其实在之前的&lt;a href=&quot;/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt; 这篇文章中就已经对高并发的服务器及NGINX配置做了比较详细的介绍，但是还不完整，正好通过这次的trouble shooting过程，对高并发服务器的配置再一次进行了完善。笔者也会在随后更新一下之前的文章内容。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2020-12-17T08:22:28.000Z</atom:updated></item><item><title>【Nginx】记一次Nginx生产环境的Trouble Shooting过程</title><link>https://lipeng1667.github.io/blog/2019-10-28-nginx-error-troubleshoot</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-10-28-nginx-error-troubleshoot</guid><description>最新生产环境的Nginx出了点问题，总是会波动性地出现请求无法下发的错误，客户投诉爆炸了都，仔细排查了下，最终终于找到了解决问题的办法，特此记录一下。</description><pubDate>Mon, 28 Oct 2019 09:57:16 GMT</pubDate><content:encoded>&lt;p&gt;最新生产环境的Nginx出了点问题，总是会波动性地出现请求无法下发的错误，客户投诉爆炸了都，仔细排查了下，最终终于找到了解决问题的办法，特此记录一下。&lt;/p&gt;
+&lt;p&gt;其实在之前的&lt;a href=&quot;/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt; 这篇文章中就已经对高并发的服务器及NGINX配置做了比较详细的介绍，但是还不完整，正好通过这次的trouble shooting过程，对高并发服务器的配置再一次进行了完善。笔者也会在随后更新一下之前的文章内容。&lt;/p&gt;
 &lt;h1&gt;系统架构&lt;/h1&gt;
 &lt;p&gt;还是先来看一下系统架构，nginx在其中起到的作用就一个单纯的负载均衡，将前端发来的请求，均衡地分发到负载的节点上。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;+--------+  HTTP   +-------+  HTTP   +----------+
@@ -1725,7 +1725,7 @@ services:
 &lt;/ol&gt;
 &lt;h3&gt;连接关闭&lt;/h3&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20191103/3.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;上图介绍了在一个连接关闭时的全过程，图中已经画的非常详细了，这里就不做过多的介绍，关于TIME_WAIT的介绍在&lt;a href=&quot;/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt; 里面也有很详细的说明了。&lt;/p&gt;
+&lt;p&gt;上图介绍了在一个连接关闭时的全过程，图中已经画的非常详细了，这里就不做过多的介绍，关于TIME_WAIT的介绍在&lt;a href=&quot;/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt; 里面也有很详细的说明了。&lt;/p&gt;
 &lt;p&gt;仔细吃透TCP的连接建立和释放的过程，再看一看开篇的那张全状态集合图，基本就理解了TCP的各个状态及转换机制了。&lt;/p&gt;
 &lt;h2&gt;TCP队列溢出及丢弃&lt;/h2&gt;
 &lt;p&gt;回到我们分析问题的路上，既然TCP有两个队列，就存在溢出的可能，我们怎么确定是否队列有溢出呢？&lt;/p&gt;
@@ -1746,7 +1746,7 @@ $ ss -s
 &lt;li&gt;全连接队列的最大值取决于：min(backlog, /proc/sys/net/core/somaxconn)，在linux内核2.2版本以后，backlog参数控制的accept queue的大小,backlog是在socket创建的时候传入的,属于listen函数里的参数；somaxconn是内核的参数，默认是128&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;所以，我们的重点就在于调整全连接队列长度，backlog是由应用程序在创建监听时传入的，nginx这个值默认是511，至于java和C程序都可以通过相关函数来设置backlog值；而somaxconn是通过&lt;code&gt;net.core.somaxconn&lt;/code&gt;参数来设置的，默认是128。&lt;/p&gt;
-&lt;p&gt;来看一下经过系统调优和nginx参数优化(调优过程参见&lt;a href=&quot;/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/&quot;&gt;/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/&lt;/a&gt;)后的全连接队列数：&lt;/p&gt;
+&lt;p&gt;来看一下经过系统调优和nginx参数优化(调优过程参见&lt;a href=&quot;/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel&quot;&gt;/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel&lt;/a&gt;)后的全连接队列数：&lt;/p&gt;
 &lt;p&gt;执行下列语句(ss 参数说明： -l 显示监听 -n忽略主机名 -t仅显示tcp -4 ipv4协议)&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;$ ss -lnt -4
 &lt;/code&gt;&lt;/pre&gt;
@@ -1759,7 +1759,7 @@ $ ss -s
 那我们就换一个思路，为何nginx会认为没有可用的负载节点呢？明明负载节点好好的呢？ 于是笔者就详细检查了nginx的配置，终于找到了一条尝试的解决办法。&lt;/p&gt;
 &lt;p&gt;关于nginx的轮询机制这里也不做赘述，网上同样有很多”相似”的文章介绍。其中提到了，默认情况下，当一个节点出错时，nginx会将当前节点自动设置成down状态，及新的请求不会下发到当前节点，在一段时间后，重新上线该节点。&lt;/p&gt;
 &lt;p&gt;这样就和我们的现象很吻合了，当某个请求，导致了nginx的所有负载节点均返回了失败的结果，nginx将所有节点下线，所以新的请求就会没有负载可用，便返回错误；而过段时间后，节点尝试上线，业务恢复。&lt;/p&gt;
-&lt;p&gt;为了验证我们的想法，笔者通过在nginx的配置中，设置忽略负载节点错误&lt;code&gt;max_fail=0&lt;/code&gt;，业务运行正常，不在出现错误。详细的配置可以参见&lt;a href=&quot;/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt;最后的nginx配置部分。&lt;/p&gt;
+&lt;p&gt;为了验证我们的想法，笔者通过在nginx的配置中，设置忽略负载节点错误&lt;code&gt;max_fail=0&lt;/code&gt;，业务运行正常，不在出现错误。详细的配置可以参见&lt;a href=&quot;/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel&quot;&gt;【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置&lt;/a&gt;最后的nginx配置部分。&lt;/p&gt;
 &lt;h2&gt;nginx输入参数校验&lt;/h2&gt;
 &lt;p&gt;至于为何请求会导致负载节点返回错误，到现在还是个迷，只是知道周期性的nginx无可用节点是因为一个客户在晚上做模拟攻击测试，输入的参数中有很多sql注入和脚本攻击等代码，但是我们的负载节点本身已经做了防范，如果直接访问负载节点是没有问题的，但是不知为何nginx任务负载节点返回了错误信息。。。&lt;/p&gt;
 &lt;p&gt;所以我们就不得不设置nginx直接拦截掉这些非法的输入参数请求，在nginx配置的&lt;code&gt;server&lt;/code&gt;部分&lt;/p&gt;
@@ -1809,7 +1809,7 @@ $ ss -s
 &lt;li&gt;&lt;a href=&quot;http://www.just4coding.com/blog/2017/11/09/timewait/&quot;&gt;TIME_WAIT状态实验分析&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.jianshu.com/p/65ee5d12b6f2&quot;&gt;TCP的半连接队列与全连接队列&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://stackoverflow.com/questions/36594400/what-is-backlog-in-tcp-connections&quot;&gt;What is “backlog” in TCP connections?&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2021-06-20T11:05:01.000Z</atom:updated></item><item><title>【KeepAlived】keepalived 源码安装 + 主从高可用配置</title><link>https://lipeng1667.github.io/blog/2019-10-23-keepalived-nginx</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-10-23-keepalived-nginx</guid><description>这篇Blog拖了好久，导致我上一次部署keepalived的过程都忘记了。。。而且有一篇讲解配置文件的非常好的文章也不知为何404了，所以这次新下来的机器我再次走了一遍配置流程，然后趁热打铁记录一下从源码安装keepalived程序到配置主从的全过程</description><pubDate>Wed, 23 Oct 2019 13:15:42 GMT</pubDate><content:encoded>&lt;p&gt;这篇Blog拖了好久，导致我上一次部署keepalived的过程都忘记了。。。而且有一篇讲解配置文件的非常好的文章也不知为何404了，所以这次新下来的机器我再次走了一遍配置流程，然后趁热打铁记录一下从源码安装keepalived程序到配置主从的全过程&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2021-06-20T11:05:01.000Z</atom:updated></item><item><title>【KeepAlived】keepalived 源码安装 + 主从高可用配置</title><link>https://lipeng1667.github.io/blog/2019-10-23-keepalived-nginx</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-10-23-keepalived-nginx</guid><description>这篇Blog拖了好久，导致我上一次部署keepalived的过程都忘记了。。。而且有一篇讲解配置文件的非常好的文章也不知为何404了，所以这次新下来的机器我再次走了一遍配置流程，然后趁热打铁记录一下从源码安装keepalived程序到配置主从的全过程</description><pubDate>Wed, 23 Oct 2019 13:15:42 GMT</pubDate><content:encoded>&lt;p&gt;这篇Blog拖了好久，导致我上一次部署keepalived的过程都忘记了。。。而且有一篇讲解配置文件的非常好的文章也不知为何404了，所以这次新下来的机器我再次走了一遍配置流程，然后趁热打铁记录一下从源码安装keepalived程序到配置主从的全过程&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;p&gt;先记录下我的系统及应用环境：&lt;/p&gt;
 &lt;ul&gt;
@@ -1818,7 +1818,7 @@ $ ss -s
 &lt;li&gt;一些必要的依赖  gcc, openssl, openssl-devel, libnl, libnl-devel&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;可以使用&lt;code&gt;rpm -q gcc openssl openssl-devel libnl libnl-devel&lt;/code&gt;来验证是否相关依赖已经安装完成。如果未安装，可以使用rhel或者centOS的iso安装光盘做为yum本地源来安装。&lt;br&gt;
-关于yum本地源的使用，可以参见这篇&lt;a href=&quot;/2017/03/20/oracle-silence-install-in-rhel/#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B&quot;&gt;RedHat上静默安装Oracle 11g及初始化配置全过程&lt;/a&gt;文章中的相关内容。&lt;/p&gt;
+关于yum本地源的使用，可以参见这篇&lt;a href=&quot;/blog/2017-03-20-oracle-silence-install-in-rhel#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B&quot;&gt;RedHat上静默安装Oracle 11g及初始化配置全过程&lt;/a&gt;文章中的相关内容。&lt;/p&gt;
 &lt;h1&gt;源码安装&lt;/h1&gt;
 &lt;h2&gt;下载&lt;/h2&gt;
 &lt;p&gt;可以直接从官网下载源码，然后上传到服务器，官网的下载地址如下：&lt;a href=&quot;https://www.keepalived.org/download.html&quot;&gt;https://www.keepalived.org/download.html&lt;/a&gt;。&lt;/p&gt;
@@ -1999,7 +1999,7 @@ fi
 &lt;h1&gt;引用&amp;#x26;致谢&lt;/h1&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://blog.csdn.net/wyl9527/article/details/86616655&quot;&gt;keepalived源码编译安装&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置</title><link>https://lipeng1667.github.io/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel</guid><description>最近业务系统需要使用Nginx做负载均衡支撑起单机大概每天10亿次量级的请求，踩了一些坑之后，正好借此机会对系统的参数配置，网络协议，Nginx的配置等做了全面的梳理，特此记录一下。</description><pubDate>Mon, 05 Aug 2019 12:53:03 GMT</pubDate><content:encoded>&lt;p&gt;最近业务系统需要使用Nginx做负载均衡支撑起&lt;strong&gt;单机&lt;/strong&gt;大概每天10亿次量级的请求，踩了一些坑之后，正好借此机会对系统的参数配置，网络协议，Nginx的配置等做了全面的梳理，特此记录一下。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置</title><link>https://lipeng1667.github.io/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel</guid><description>最近业务系统需要使用Nginx做负载均衡支撑起单机大概每天10亿次量级的请求，踩了一些坑之后，正好借此机会对系统的参数配置，网络协议，Nginx的配置等做了全面的梳理，特此记录一下。</description><pubDate>Mon, 05 Aug 2019 12:53:03 GMT</pubDate><content:encoded>&lt;p&gt;最近业务系统需要使用Nginx做负载均衡支撑起&lt;strong&gt;单机&lt;/strong&gt;大概每天10亿次量级的请求，踩了一些坑之后，正好借此机会对系统的参数配置，网络协议，Nginx的配置等做了全面的梳理，特此记录一下。&lt;/p&gt;
 &lt;h1&gt;Linux系统配置&lt;/h1&gt;
 &lt;p&gt;要想支持这么大量级的请求，所以对Linux的一些参数要做出调整。&lt;/p&gt;
 &lt;h2&gt;文件打开数&lt;/h2&gt;
@@ -2112,7 +2112,7 @@ net.ipv4.ip_local_port_range = 1024 65000
 &lt;p&gt;长连接超时时间，默认7200秒&lt;/p&gt;
 &lt;hr&gt;
 &lt;h4&gt;net.core.somaxconn&lt;/h4&gt;
-&lt;p&gt;其实就是决定了tcp全连接队列的backlog数，详细内容参见&lt;a href=&quot;/2019/10/28/nginx-error-troubleshoot/&quot;&gt;这篇博文&lt;/a&gt;中的TCP连接队列&lt;/p&gt;
+&lt;p&gt;其实就是决定了tcp全连接队列的backlog数，详细内容参见&lt;a href=&quot;/blog/2019-10-28-nginx-error-troubleshoot&quot;&gt;这篇博文&lt;/a&gt;中的TCP连接队列&lt;/p&gt;
 &lt;hr&gt;
 &lt;p&gt;这些值的配置，都可以有效地缩短tcp连接的超时时间，从而加快tcp的回收。&lt;/p&gt;
 &lt;h1&gt;Nginx配置&lt;/h1&gt;
@@ -2320,7 +2320,7 @@ proxy_set_header Connection &quot;&quot;;
 &lt;p&gt;以上配置完成后，&lt;code&gt;systemctl reload nginx&lt;/code&gt;重载nginx的配置信息。&lt;/p&gt;
 &lt;h1&gt;致谢&amp;#x26;引用&lt;/h1&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;/2019/10/28/nginx-error-troubleshoot/&quot;&gt;【Nginx】记一次Nginx生产环境的Trouble Shooting过程&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;/blog/2019-10-28-nginx-error-troubleshoot&quot;&gt;【Nginx】记一次Nginx生产环境的Trouble Shooting过程&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.just4coding.com/blog/2017/11/09/timewait/&quot;&gt;TIME_WAIT状态实验分析&lt;/a&gt; &amp;#x3C;—强烈推荐这篇文章&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://lanjingling.github.io/2016/06/11/nginx-https-keepalived-youhua/&quot;&gt;nginx优化——包括https、keepalive等&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://ma.ttias.be/enable-keepalive-connections-in-nginx-upstream-proxy-configurations/&quot;&gt;Enable Keepalive connections in Nginx Upstream proxy configurations&lt;/a&gt;&lt;/li&gt;
@@ -2328,7 +2328,7 @@ proxy_set_header Connection &quot;&quot;;
 &lt;li&gt;&lt;a href=&quot;https://ma.ttias.be/nginx-cannot-assign-requested-address-for-upstream/&quot;&gt;Nginx: Cannot assign requested address for upstream&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://blog.csdn.net/google0802/article/details/73530683&quot;&gt;https://blog.csdn.net/google0802/article/details/73530683&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://my.oschina.net/u/1024767/blog/757465&quot;&gt;linux服务器大量TIME_WAIT状态问题&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【VSCode】VSCode入门介绍及使用技巧</title><link>https://lipeng1667.github.io/blog/2019-08-04-tips-for-vscode-in-mac</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-08-04-tips-for-vscode-in-mac</guid><description>摩尔定律依旧在发威，15年的MBP现在已经开始出现卡顿的情况了，尤其是外接了4K显示器后。之前笔者一直是用的Atom来完成代码和文档的编辑工作，后来确实发现Atom会相对卡一些，不知道是安装了太多插件还是什么原因，anyway，现在转到了最近比较火的VSCode上，试用了一段时间感觉挺好的，有一些更特有的配置，然后原先的个人定制化的需求也都可以满足，于是就切换到这里。所以，这篇文章也是对VSCod</description><pubDate>Sun, 04 Aug 2019 01:25:02 GMT</pubDate><content:encoded>&lt;p&gt;摩尔定律依旧在发威，15年的MBP现在已经开始出现卡顿的情况了，尤其是外接了4K显示器后。之前笔者一直是用的Atom来完成代码和文档的编辑工作，后来确实发现Atom会相对卡一些，不知道是安装了太多插件还是什么原因，anyway，现在转到了最近比较火的VSCode上，试用了一段时间感觉挺好的，有一些更特有的配置，然后原先的个人定制化的需求也都可以满足，于是就切换到这里。所以，这篇文章也是对VSCode的一些简要的介绍，以及一些配置项的设定。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【VSCode】VSCode入门介绍及使用技巧</title><link>https://lipeng1667.github.io/blog/2019-08-04-tips-for-vscode-in-mac</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-08-04-tips-for-vscode-in-mac</guid><description>摩尔定律依旧在发威，15年的MBP现在已经开始出现卡顿的情况了，尤其是外接了4K显示器后。之前笔者一直是用的Atom来完成代码和文档的编辑工作，后来确实发现Atom会相对卡一些，不知道是安装了太多插件还是什么原因，anyway，现在转到了最近比较火的VSCode上，试用了一段时间感觉挺好的，有一些更特有的配置，然后原先的个人定制化的需求也都可以满足，于是就切换到这里。所以，这篇文章也是对VSCod</description><pubDate>Sun, 04 Aug 2019 01:25:02 GMT</pubDate><content:encoded>&lt;p&gt;摩尔定律依旧在发威，15年的MBP现在已经开始出现卡顿的情况了，尤其是外接了4K显示器后。之前笔者一直是用的Atom来完成代码和文档的编辑工作，后来确实发现Atom会相对卡一些，不知道是安装了太多插件还是什么原因，anyway，现在转到了最近比较火的VSCode上，试用了一段时间感觉挺好的，有一些更特有的配置，然后原先的个人定制化的需求也都可以满足，于是就切换到这里。所以，这篇文章也是对VSCode的一些简要的介绍，以及一些配置项的设定。&lt;/p&gt;
 &lt;p&gt;先来一张我的最终成品图&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20190804/01.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;h1&gt;整体布局介绍&lt;/h1&gt;
@@ -2392,7 +2392,7 @@ Auto Import, C/C++, C++ intellisense, Color Highlight, File Utils, Git History, 
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20190804/11.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;注意空格那里的配置，选择&lt;code&gt;boundary&lt;/code&gt;表示只显示开头或结果的空格，如果是字母中间的空格，就隐去不显示，当然你也可以选择&lt;code&gt;all&lt;/code&gt;显示所有的空格，看个人习惯。&lt;/p&gt;
 &lt;hr&gt;
-&lt;p&gt;基本就这些吧，如果有新的使用tips，我会及时补充的。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Docker】在容器中安装使用Vim及Vim常用技巧</title><link>https://lipeng1667.github.io/blog/2019-07-18-install-vim-in-docker-container</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-07-18-install-vim-in-docker-container</guid><description>默认的docker中的container是没有任何文本编辑工具的，我们常用的vi, vim, nano等都没法使用，所以，本篇文章就介绍下如何在docker的container中安装和使用vim，以及一些常见的vim使用技巧。</description><pubDate>Thu, 18 Jul 2019 02:28:10 GMT</pubDate><content:encoded>&lt;p&gt;默认的docker中的container是没有任何文本编辑工具的，我们常用的vi, vim, nano等都没法使用，所以，本篇文章就介绍下如何在docker的container中安装和使用vim，以及一些常见的vim使用技巧。&lt;/p&gt;
+&lt;p&gt;基本就这些吧，如果有新的使用tips，我会及时补充的。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Docker】在容器中安装使用Vim及Vim常用技巧</title><link>https://lipeng1667.github.io/blog/2019-07-18-install-vim-in-docker-container</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-07-18-install-vim-in-docker-container</guid><description>默认的docker中的container是没有任何文本编辑工具的，我们常用的vi, vim, nano等都没法使用，所以，本篇文章就介绍下如何在docker的container中安装和使用vim，以及一些常见的vim使用技巧。</description><pubDate>Thu, 18 Jul 2019 02:28:10 GMT</pubDate><content:encoded>&lt;p&gt;默认的docker中的container是没有任何文本编辑工具的，我们常用的vi, vim, nano等都没法使用，所以，本篇文章就介绍下如何在docker的container中安装和使用vim，以及一些常见的vim使用技巧。&lt;/p&gt;
 &lt;h1&gt;vi/vim的安装&lt;/h1&gt;
 &lt;p&gt;vi就是简化版的vim，而且安装包只有1.4M，相比于nano的1.7M和vim的29.8M，真的是精简的很，而且常用的命令都可以使用，所以，推荐在container内部就使用vi(vim-tiny)就好了。&lt;/p&gt;
 &lt;p&gt;首先执行以下命令登录到container中&lt;/p&gt;
@@ -2445,7 +2445,7 @@ $ apt-get install vim-tiny
 &lt;p&gt;批量替换的命令比较常用，同样是按&lt;code&gt;ECS&lt;/code&gt;进入命令行模式，输入如下命令&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;:%s/aaa/bbb/g
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;aaa 就是文本中的内容； bbb就是要替换成的内容。 /g 表示全局替换&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Nginx】在RHEL/CentOS7系统中源码安装并配置Nginx</title><link>https://lipeng1667.github.io/blog/2019-02-25-install-nginx-with-source-code-on-linux-centos</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-02-25-install-nginx-with-source-code-on-linux-centos</guid><description>其实Nginx的安装非常简单，直接一行简单的命令yum install nginx就搞定了。但是很多时候，我们所处的生产环境可能还未通公网，这个时候，你就需要用源码来安装nginx了。其实源码安装nginx也不复杂，因为nginx不需要太多的依赖，但是想要实现yum安装后的各种配置，例如你可以使用systemctl status nginx这样的命令来查看nginx的运行情况，就需要进行一定的配置</description><pubDate>Mon, 25 Feb 2019 13:21:01 GMT</pubDate><content:encoded>&lt;p&gt;其实Nginx的安装非常简单，直接一行简单的命令&lt;code&gt;yum install nginx&lt;/code&gt;就搞定了。但是很多时候，我们所处的生产环境可能还未通公网，这个时候，你就需要用源码来安装nginx了。&lt;br&gt;
+&lt;p&gt;aaa 就是文本中的内容； bbb就是要替换成的内容。 /g 表示全局替换&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Nginx】在RHEL/CentOS7系统中源码安装并配置Nginx</title><link>https://lipeng1667.github.io/blog/2019-02-25-install-nginx-with-source-code-on-linux-centos</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-02-25-install-nginx-with-source-code-on-linux-centos</guid><description>其实Nginx的安装非常简单，直接一行简单的命令yum install nginx就搞定了。但是很多时候，我们所处的生产环境可能还未通公网，这个时候，你就需要用源码来安装nginx了。其实源码安装nginx也不复杂，因为nginx不需要太多的依赖，但是想要实现yum安装后的各种配置，例如你可以使用systemctl status nginx这样的命令来查看nginx的运行情况，就需要进行一定的配置</description><pubDate>Mon, 25 Feb 2019 13:21:01 GMT</pubDate><content:encoded>&lt;p&gt;其实Nginx的安装非常简单，直接一行简单的命令&lt;code&gt;yum install nginx&lt;/code&gt;就搞定了。但是很多时候，我们所处的生产环境可能还未通公网，这个时候，你就需要用源码来安装nginx了。&lt;br&gt;
 其实源码安装nginx也不复杂，因为nginx不需要太多的依赖，但是想要实现yum安装后的各种配置，例如你可以使用&lt;code&gt;systemctl status nginx&lt;/code&gt;这样的命令来查看nginx的运行情况，就需要进行一定的配置；关于yum和源码安装的区别，可以参见文章末尾的致谢和参考部分。&lt;br&gt;
 这篇教程就介绍一下如何用源码安装nginx并配置过后实现和yum安装一样的效果。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
@@ -2467,7 +2467,7 @@ $ tar -xzf nginx-1.14.2.tar.gz&lt;/p&gt;
 &lt;p&gt;因为我们要用nginx的c源码来打包编译，所以需要确保你的生产环境有如下的包已经安装好：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;$ rpm -q gcc pcre pcre-devel zlib zlib-devel openssl openssl-devel
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文&lt;a href=&quot;/2017/03/20/oracle-silence-install-in-rhel/#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B&quot;&gt;【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程&lt;/a&gt;中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。&lt;/p&gt;
+&lt;p&gt;这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文&lt;a href=&quot;/blog/2017-03-20-oracle-silence-install-in-rhel#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B&quot;&gt;【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程&lt;/a&gt;中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。&lt;/p&gt;
 &lt;h2&gt;用户和用户组&lt;/h2&gt;
 &lt;p&gt;接下来我们需要创建nginx用户和组&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;$ groupadd ngxin
@@ -2596,7 +2596,7 @@ WantedBy=multi-user.target
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://blog.csdn.net/qq_30353203/article/details/74640771&quot;&gt;nginx的yum 和 源码包 安装的区别&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.cnblogs.com/stulzq/p/9291223.html&quot;&gt;CentOS 7 源码编译安装 Nginx&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【月度总结】201901 新的一年</title><link>https://lipeng1667.github.io/blog/2019-02-13-monthly-summary-201901</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-02-13-monthly-summary-201901</guid><description>随着2018年的告别，加上最近真真切切地意识到已经人到中年了，确实要做出一些改变，说来也可笑，当我回过头在豆瓣主页上看我2018年初给自己定的全年计划时，竟然发现一条都没有实现。我就不找客观原因了，主观原因其实就是自己懒，确实是战术上的勤奋掩盖了战略上的懒惰。。。。所以回过神来，2019不能在这样了，那怎样？看行动，好吧。。。</description><pubDate>Wed, 13 Feb 2019 14:05:10 GMT</pubDate><content:encoded>&lt;p&gt;随着2018年的告别，加上最近真真切切地意识到已经人到中年了，确实要做出一些改变，说来也可笑，当我回过头在豆瓣主页上看我2018年初给自己定的全年计划时，竟然发现一条都没有实现。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【月度总结】201901 新的一年</title><link>https://lipeng1667.github.io/blog/2019-02-13-monthly-summary-201901</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-02-13-monthly-summary-201901</guid><description>随着2018年的告别，加上最近真真切切地意识到已经人到中年了，确实要做出一些改变，说来也可笑，当我回过头在豆瓣主页上看我2018年初给自己定的全年计划时，竟然发现一条都没有实现。我就不找客观原因了，主观原因其实就是自己懒，确实是战术上的勤奋掩盖了战略上的懒惰。。。。所以回过神来，2019不能在这样了，那怎样？看行动，好吧。。。</description><pubDate>Wed, 13 Feb 2019 14:05:10 GMT</pubDate><content:encoded>&lt;p&gt;随着2018年的告别，加上最近真真切切地意识到已经人到中年了，确实要做出一些改变，说来也可笑，当我回过头在豆瓣主页上看我2018年初给自己定的全年计划时，竟然发现一条都没有实现。&lt;br&gt;
 我就不找客观原因了，主观原因其实就是自己懒，确实是战术上的勤奋掩盖了战略上的懒惰。。。。所以回过神来，2019不能在这样了，那怎样？看行动，好吧。。。&lt;/p&gt;
 &lt;h1&gt;心路历程&lt;/h1&gt;
 &lt;p&gt;之前看狼人杀视频比较多，预言家发言都讲究“心路历程”，你要告诉大家你为什么验他，你的警徽流为什么留x号；心路历程饱满，你的发言才有说服力，才可能拿到别人的投票。那我就来说说的最近的心路历程。&lt;br&gt;
@@ -2660,7 +2660,7 @@ B明显是位于4楼的，蹲在2楼的我是很清楚这点的。有一次聊�
 &lt;p&gt;因为mac上的记录时间的软件不知道何故没有开机自启动，这个月以及2月的前半段都没有记录下来，所以手帐暂时推迟一下。&lt;br&gt;
 最近翻看自己以前写的每周一封的时间手帐，发现好多读过的书，都已经忘记的一干二净。所以不能一味地追求数量，也要温故而知新。&lt;/p&gt;
 &lt;hr&gt;
-&lt;p&gt;基本就这些，搞起！&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gitlab】GitBook+GitLab撰写发布技术文档-Part2:GitLab篇</title><link>https://lipeng1667.github.io/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook</guid><description>上一篇文章介绍了如果用 gitbook 写书，并且我们已经通过 gitbook build命令把书的内容打包成 HTML 格式发布到了_book文件夹中。接下来这篇文章将向大家介绍如何把写好的书发布到 gitlab 上。这里 gitlab 是我们自己搭建在公司内网中的，不过要用到的原理其实都是一样的，就是利用其 CI/CD 功能。关于 CI/CD 网上有很多详细的介绍，这里我就不不再重复啰嗦，如果</description><pubDate>Tue, 15 Jan 2019 09:03:26 GMT</pubDate><content:encoded>&lt;p&gt;上一篇文章介绍了如果用 gitbook 写书，并且我们已经通过 &lt;code&gt;gitbook build&lt;/code&gt;命令把书的内容打包成 HTML 格式发布到了&lt;code&gt;_book&lt;/code&gt;文件夹中。&lt;br&gt;
+&lt;p&gt;基本就这些，搞起！&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gitlab】GitBook+GitLab撰写发布技术文档-Part2:GitLab篇</title><link>https://lipeng1667.github.io/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook</guid><description>上一篇文章介绍了如果用 gitbook 写书，并且我们已经通过 gitbook build命令把书的内容打包成 HTML 格式发布到了_book文件夹中。接下来这篇文章将向大家介绍如何把写好的书发布到 gitlab 上。这里 gitlab 是我们自己搭建在公司内网中的，不过要用到的原理其实都是一样的，就是利用其 CI/CD 功能。关于 CI/CD 网上有很多详细的介绍，这里我就不不再重复啰嗦，如果</description><pubDate>Tue, 15 Jan 2019 09:03:26 GMT</pubDate><content:encoded>&lt;p&gt;上一篇文章介绍了如果用 gitbook 写书，并且我们已经通过 &lt;code&gt;gitbook build&lt;/code&gt;命令把书的内容打包成 HTML 格式发布到了&lt;code&gt;_book&lt;/code&gt;文件夹中。&lt;br&gt;
 接下来这篇文章将向大家介绍如何把写好的书发布到 gitlab 上。这里 gitlab 是我们自己搭建在公司内网中的，不过要用到的原理其实都是一样的，就是利用其 CI/CD 功能。&lt;br&gt;
 关于 CI/CD 网上有很多详细的介绍，这里我就不不再重复啰嗦，如果有想学习的可以参看文末的致谢&amp;#x26;引用部分。&lt;/p&gt;
 &lt;h1&gt;原理&lt;/h1&gt;
@@ -2747,7 +2747,7 @@ $ sudo gitlab-runner start&lt;/p&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.kenming.idv.tw/simple-create-gitbook_at_gitlab_steps/&quot;&gt;在 Gitlab 平台簡單創建 GitBook 電子書的步驟(https://www.kenming.idv.tw/simple-create-gitbook_at_gitlab_steps/)&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://getpublii.com/docs/host-static-website-gitlab-pages.html&quot;&gt;How to create a static website using GitLab Pages(https://getpublii.com/docs/host-static-website-gitlab-pages.html)&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://docs.gitlab.com/runner/install/linux-manually.html&quot;&gt;Install GitLab Runner manually on GNU/Linux(https://docs.gitlab.com/runner/install/linux-manually.html)&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gitbook】GitBook+GitLab撰写发布技术文档-Part1:GitBook篇</title><link>https://lipeng1667.github.io/blog/2019-01-15-how-to-write-techdoc-with-gitbook</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-15-how-to-write-techdoc-with-gitbook</guid><description>随着工作时间越来越久，项目越做越多，很多时候，手里面的技术文档都是零散的技术点。最近一直在着手把项目的技术开发文档(Technical Document)系统地整理一下。正好看到了非常棒的 GitBook 工具，又顺带研究了如何借助 Gitlab 的 CI/CD 功能实现自动部署。正好开个简短的教程，介绍一下 GitBook + GitLab怎样来撰写并发布文档。第一部分先来介绍一下 GitBoo</description><pubDate>Tue, 15 Jan 2019 09:02:48 GMT</pubDate><content:encoded>&lt;p&gt;随着工作时间越来越久，项目越做越多，很多时候，手里面的技术文档都是零散的技术点。最近一直在着手把项目的技术开发文档(Technical Document)系统地整理一下。正好看到了非常棒的 GitBook 工具，又顺带研究了如何借助 Gitlab 的 CI/CD 功能实现自动部署。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gitbook】GitBook+GitLab撰写发布技术文档-Part1:GitBook篇</title><link>https://lipeng1667.github.io/blog/2019-01-15-how-to-write-techdoc-with-gitbook</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-15-how-to-write-techdoc-with-gitbook</guid><description>随着工作时间越来越久，项目越做越多，很多时候，手里面的技术文档都是零散的技术点。最近一直在着手把项目的技术开发文档(Technical Document)系统地整理一下。正好看到了非常棒的 GitBook 工具，又顺带研究了如何借助 Gitlab 的 CI/CD 功能实现自动部署。正好开个简短的教程，介绍一下 GitBook + GitLab怎样来撰写并发布文档。第一部分先来介绍一下 GitBoo</description><pubDate>Tue, 15 Jan 2019 09:02:48 GMT</pubDate><content:encoded>&lt;p&gt;随着工作时间越来越久，项目越做越多，很多时候，手里面的技术文档都是零散的技术点。最近一直在着手把项目的技术开发文档(Technical Document)系统地整理一下。正好看到了非常棒的 GitBook 工具，又顺带研究了如何借助 Gitlab 的 CI/CD 功能实现自动部署。&lt;br&gt;
 正好开个简短的教程，介绍一下 &lt;code&gt;GitBook&lt;/code&gt; + &lt;code&gt;GitLab&lt;/code&gt;怎样来撰写并发布文档。&lt;br&gt;
 第一部分先来介绍一下 GitBook。&lt;/p&gt;
 &lt;h1&gt;系统环境&lt;/h1&gt;
@@ -2926,7 +2926,7 @@ Hello World!
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://gitbook.zhangjikai.com/&quot;&gt;Gitbook 简要介绍&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://yangjh.oschina.io/gitbook/&quot;&gt;GitBook 学习笔记&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【LNMP】linux7系统中搭建LNMP 环境全过程</title><link>https://lipeng1667.github.io/blog/2019-01-06-lnmp-on-rhel7</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-06-lnmp-on-rhel7</guid><description>在此前的文章中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。</description><pubDate>Sun, 06 Jan 2019 02:06:55 GMT</pubDate><content:encoded>&lt;p&gt;在此前的&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step/&quot;&gt;文章&lt;/a&gt;中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【LNMP】linux7系统中搭建LNMP 环境全过程</title><link>https://lipeng1667.github.io/blog/2019-01-06-lnmp-on-rhel7</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-06-lnmp-on-rhel7</guid><description>在此前的文章中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。</description><pubDate>Sun, 06 Jan 2019 02:06:55 GMT</pubDate><content:encoded>&lt;p&gt;在此前的&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;文章&lt;/a&gt;中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;p&gt;按照惯例，先列一下我们最终的操作系统和各软件版本&lt;/p&gt;
 &lt;ul&gt;
@@ -2999,7 +2999,7 @@ include /etc/nginx/conf.d/*.conf;
 如果我们需要在其他端口开启新的 web 服务，记得在&lt;code&gt;/etc/nginx/conf.d&lt;/code&gt;目录下新建 conf 文件并仿照默认的配置文件设置好端口和根目录就好了。&lt;br&gt;
 配置完成后记得重启 nginx 服务。&lt;br&gt;
 更多关于 nginx 负载均衡、反向代理等内容就不在这里做过多的介绍，回头有需要可以单独开文章做进一步详细介绍。&lt;br&gt;
-关于开放相关端口，在另一篇文章&lt;a href=&quot;/2019/01/03/firewall-on-rhel7/&quot;&gt;【LINUX】Linux7中的防火墙 - Firewall&lt;/a&gt;中做了更详细的介绍，我们可以通过 firewall 打开默认的80端口。&lt;/p&gt;
+关于开放相关端口，在另一篇文章&lt;a href=&quot;/blog/2019-01-03-firewall-on-rhel7&quot;&gt;【LINUX】Linux7中的防火墙 - Firewall&lt;/a&gt;中做了更详细的介绍，我们可以通过 firewall 打开默认的80端口。&lt;/p&gt;
 &lt;h1&gt;PHP7&lt;/h1&gt;
 &lt;h2&gt;安装&lt;/h2&gt;
 &lt;p&gt;PHP7 的安装同样需要两个额外的源，我们通过下面的命令安装：&lt;/p&gt;
@@ -3096,7 +3096,7 @@ local-infile=1                              # 允许导入 local file 中的数�
 &lt;li&gt;&lt;a href=&quot;https://blog.csdn.net/qq_30164225/article/details/80720020&quot;&gt;FastCGI模式下运行php7&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.tecmint.com/install-php-7-in-centos-7/&quot;&gt;How to Install PHP 7 in CentOS 7&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.if-not-true-then-false.com/2010/install-mysql-on-fedora-centos-red-hat-rhel/&quot;&gt;Install MySQL 8.0/5.7 on Fedora 29/28, CentOS/RHEL 7.5/6.10&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】Linux7中的防火墙 - Firewall</title><link>https://lipeng1667.github.io/blog/2019-01-03-firewall-on-rhel7</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-03-firewall-on-rhel7</guid><description>从 rhel7开始，系统推荐我们使用 firewall 来替代原先的 iptables，firewall 也是默认的 rhel 的防火墙配置。网上已经有很多文章介绍 firewall 和 iptables 的不同，这里就不再重复啰嗦。个人觉得firewall 有几个地方要更好一些：    firewall 预设了9个 zone，每个 zone 可以有个性化的规则，这样当你的服务器/个人电脑 处于不</description><pubDate>Thu, 03 Jan 2019 03:28:54 GMT</pubDate><content:encoded>&lt;p&gt;从 rhel7开始，系统推荐我们使用 firewall 来替代原先的 iptables，firewall 也是默认的 rhel 的防火墙配置。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】Linux7中的防火墙 - Firewall</title><link>https://lipeng1667.github.io/blog/2019-01-03-firewall-on-rhel7</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2019-01-03-firewall-on-rhel7</guid><description>从 rhel7开始，系统推荐我们使用 firewall 来替代原先的 iptables，firewall 也是默认的 rhel 的防火墙配置。网上已经有很多文章介绍 firewall 和 iptables 的不同，这里就不再重复啰嗦。个人觉得firewall 有几个地方要更好一些：    firewall 预设了9个 zone，每个 zone 可以有个性化的规则，这样当你的服务器/个人电脑 处于不</description><pubDate>Thu, 03 Jan 2019 03:28:54 GMT</pubDate><content:encoded>&lt;p&gt;从 rhel7开始，系统推荐我们使用 firewall 来替代原先的 iptables，firewall 也是默认的 rhel 的防火墙配置。&lt;br&gt;
 网上已经有很多文章介绍 firewall 和 iptables 的不同，这里就不再重复啰嗦。个人觉得firewall 有几个地方要更好一些：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;firewall 预设了9个 zone，每个 zone 可以有个性化的规则，这样当你的服务器/个人电脑 处于不同的环境下时，你就可以很方便的一键切换配置了。&lt;/li&gt;
@@ -3165,7 +3165,7 @@ $ firewall-cmd --reload                                             # 热重载�
 &lt;li&gt;&lt;a href=&quot;http://blog.51cto.com/xjsunjie/1902993&quot;&gt;细说firewalld和iptables&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://jaminzhang.github.io/linux/CentOS-Bash-command-completion-enhanced-tool-bash-completion/&quot;&gt;CentOS Bash 命令补全增强软件包 bash-completion&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.digitalocean.com/community/tutorials/how-to-set-up-a-firewall-using-firewalld-on-centos-7&quot;&gt;How To Set Up a Firewall Using FirewallD on CentOS 7&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【翻墙】搭建 SS 服务并开启锐速</title><link>https://lipeng1667.github.io/blog/2018-11-18-shadowsocks-libev-and-speedserver-install-to-fuxx-gfw</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2018-11-18-shadowsocks-libev-and-speedserver-install-to-fuxx-gfw</guid><description>因为 GFW 一直在封各大 VPS 的端口，所以我们的 SS 服务需要不断新搭建，这里就记录下搭建 SS 和开启 serverspeeder(锐速)的全过程。</description><pubDate>Sun, 18 Nov 2018 08:34:16 GMT</pubDate><content:encoded>&lt;p&gt;因为 GFW 一直在封各大 VPS 的端口，所以我们的 SS 服务需要不断新搭建，这里就记录下搭建 SS 和开启 serverspeeder(锐速)的全过程。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【翻墙】搭建 SS 服务并开启锐速</title><link>https://lipeng1667.github.io/blog/2018-11-18-shadowsocks-libev-and-speedserver-install-to-fuxx-gfw</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2018-11-18-shadowsocks-libev-and-speedserver-install-to-fuxx-gfw</guid><description>因为 GFW 一直在封各大 VPS 的端口，所以我们的 SS 服务需要不断新搭建，这里就记录下搭建 SS 和开启 serverspeeder(锐速)的全过程。</description><pubDate>Sun, 18 Nov 2018 08:34:16 GMT</pubDate><content:encoded>&lt;p&gt;因为 GFW 一直在封各大 VPS 的端口，所以我们的 SS 服务需要不断新搭建，这里就记录下搭建 SS 和开启 serverspeeder(锐速)的全过程。&lt;/p&gt;
 &lt;h1&gt;前提&lt;/h1&gt;
 &lt;ul&gt;
 &lt;li&gt;你已经购买了某个 VPS 的服务器&lt;/li&gt;
@@ -3202,7 +3202,7 @@ $ rpm -ivh http://soft.91yun.org/ISO/Linux/CentOS/kernel/kernel-2.6.32-504.3.3.e
 &lt;h1&gt;安装锐速 serverspeeder&lt;/h1&gt;
 &lt;p&gt;锐速的安装同样很简单，有现成的一键脚本，从&lt;a href=&quot;http://www.microwu.com/MichaelLee/serverspeeder-all.sh&quot;&gt;这里(serverspeed-all.sh)&lt;/a&gt;来下载并安装。&lt;/p&gt;
 &lt;hr&gt;
-&lt;p&gt;至此，服务器端的所有步骤都已经完成了，其他ss 相关的例如客户端或者配置的信息，网上很多文章都有介绍，这里就不再重复写了。如果问题，也可以给我邮件或者留言。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Oracle】PHP通过PDO访问oracle数据库</title><link>https://lipeng1667.github.io/blog/2017-09-01-php_pdo_connect_to_oracle</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-09-01-php_pdo_connect_to_oracle</guid><description>虽然LAMP中PHP和MySQL是标准配对，但是公司的项目是MySQL和Oracle分别作为运行库和详单库的，所以PHP连接oracle数据库也是必须要实现的。本篇文章就介绍下如果通过PDO连接到oracle数据库。</description><pubDate>Fri, 01 Sep 2017 07:10:35 GMT</pubDate><content:encoded>&lt;p&gt;虽然LAMP中PHP和MySQL是标准配对，但是公司的项目是MySQL和Oracle分别作为运行库和详单库的，所以PHP连接oracle数据库也是必须要实现的。本篇文章就介绍下如果通过PDO连接到oracle数据库。&lt;/p&gt;
+&lt;p&gt;至此，服务器端的所有步骤都已经完成了，其他ss 相关的例如客户端或者配置的信息，网上很多文章都有介绍，这里就不再重复写了。如果问题，也可以给我邮件或者留言。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Oracle】PHP通过PDO访问oracle数据库</title><link>https://lipeng1667.github.io/blog/2017-09-01-php_pdo_connect_to_oracle</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-09-01-php_pdo_connect_to_oracle</guid><description>虽然LAMP中PHP和MySQL是标准配对，但是公司的项目是MySQL和Oracle分别作为运行库和详单库的，所以PHP连接oracle数据库也是必须要实现的。本篇文章就介绍下如果通过PDO连接到oracle数据库。</description><pubDate>Fri, 01 Sep 2017 07:10:35 GMT</pubDate><content:encoded>&lt;p&gt;虽然LAMP中PHP和MySQL是标准配对，但是公司的项目是MySQL和Oracle分别作为运行库和详单库的，所以PHP连接oracle数据库也是必须要实现的。本篇文章就介绍下如果通过PDO连接到oracle数据库。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;p&gt;同样先说明下我使用到的环境：&lt;/p&gt;
 &lt;ul&gt;
@@ -3210,8 +3210,8 @@ $ rpm -ivh http://soft.91yun.org/ISO/Linux/CentOS/kernel/kernel-2.6.32-504.3.3.e
 &lt;li&gt;PHP5.6&lt;/li&gt;
 &lt;li&gt;Oracle11g&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;php5.6的搭建可以参照&lt;a href=&quot;/2017/03/02/yum-install-php56-on-rhel6/&quot;&gt;这里&lt;/a&gt;；&lt;br&gt;
-Oracle在linux环境下的安装可以参考&lt;a href=&quot;/2017/03/20/oracle-silence-install-in-rhel/&quot;&gt;这里&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;php5.6的搭建可以参照&lt;a href=&quot;/blog/2017-03-02-yum-install-php56-on-rhel6&quot;&gt;这里&lt;/a&gt;；&lt;br&gt;
+Oracle在linux环境下的安装可以参考&lt;a href=&quot;/blog/2017-03-20-oracle-silence-install-in-rhel&quot;&gt;这里&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;当然，你也可以不安装整个oracle，而只安装instant client来实现；如果是instant client的oracle连接步骤参见本篇博文最后的致谢部分。&lt;/p&gt;
 &lt;p&gt;在开始下面的步骤前，请务必确保以上的3个环境都正确配置可用。&lt;/p&gt;
 &lt;h1&gt;安装PDO_OCI&lt;/h1&gt;
@@ -3288,7 +3288,7 @@ phpinfo();
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;http://seanlook.com/2015/03/10/install-pdo-oci-oci8-phpext/&quot;&gt;php5.3连接oracle的客户端及pdo_oci模块安装&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://shiki.me/blog/installing-pdo_oci-and-oci8-php-extensions-on-centos-6-4-64bit&quot;&gt;Installing PDO_OCI and OCI8 PHP extensions on CentOS 6.4 64bit&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Apache】单台服务器上用Apache的VirtualHost搭建多个Web站点</title><link>https://lipeng1667.github.io/blog/2017-06-29-apache-virtualhost-multi-port</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-06-29-apache-virtualhost-multi-port</guid><description>本篇Blog记录一下如何在单台服务器上，利用apache的virtualhost(虚拟主机)来搭建多个不同的web站点，并且每个站点独立管理自己的session。</description><pubDate>Thu, 29 Jun 2017 02:44:47 GMT</pubDate><content:encoded>&lt;p&gt;本篇Blog记录一下如何在单台服务器上，利用apache的virtualhost(虚拟主机)来搭建多个不同的web站点，并且每个站点独立管理自己的session。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Apache】单台服务器上用Apache的VirtualHost搭建多个Web站点</title><link>https://lipeng1667.github.io/blog/2017-06-29-apache-virtualhost-multi-port</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-06-29-apache-virtualhost-multi-port</guid><description>本篇Blog记录一下如何在单台服务器上，利用apache的virtualhost(虚拟主机)来搭建多个不同的web站点，并且每个站点独立管理自己的session。</description><pubDate>Thu, 29 Jun 2017 02:44:47 GMT</pubDate><content:encoded>&lt;p&gt;本篇Blog记录一下如何在单台服务器上，利用apache的virtualhost(虚拟主机)来搭建多个不同的web站点，并且每个站点独立管理自己的session。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;p&gt;先说下我各项开发环境参数：&lt;/p&gt;
 &lt;ul&gt;
@@ -3382,7 +3382,7 @@ Listen 8080
 &amp;#x3C;/VirtualHost&gt;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;php_value中  session.save_path 其实就是php.ini文件中的session.save_path字段，这里我们其他值都使用默认的php.ini配置文件，唯独指定了session的文件存放路径，默认的php session文件是存储在 &lt;code&gt;/var/lib/php/session/&lt;/code&gt;文件夹中。&lt;/p&gt;
-&lt;p&gt;再试着去访问以下站点B，并且进行一些session的存取操作，回头到&lt;code&gt;/var/lib/php/session_B&lt;/code&gt;文件夹中，就会发现新的session文件了。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】SSH免密登录</title><link>https://lipeng1667.github.io/blog/2017-03-22-ssh-login-without-pass</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-22-ssh-login-without-pass</guid><description>随着虚拟机以及远程主机数量的增加，每次登陆时都需要输入密码也是一件挺麻烦的事，尤其是有的远程主机需要1-2层跳板机才能登录上去，实在是有些繁琐。还好我们有免密登录，这样可以省去我们很多麻烦。这篇博文就介绍下如何才能使用SSH的免密登录。</description><pubDate>Wed, 22 Mar 2017 07:41:32 GMT</pubDate><content:encoded>&lt;p&gt;随着虚拟机以及远程主机数量的增加，每次登陆时都需要输入密码也是一件挺麻烦的事，尤其是有的远程主机需要1-2层跳板机才能登录上去，实在是有些繁琐。还好我们有免密登录，这样可以省去我们很多麻烦。这篇博文就介绍下如何才能使用SSH的免密登录。&lt;/p&gt;
+&lt;p&gt;再试着去访问以下站点B，并且进行一些session的存取操作，回头到&lt;code&gt;/var/lib/php/session_B&lt;/code&gt;文件夹中，就会发现新的session文件了。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】SSH免密登录</title><link>https://lipeng1667.github.io/blog/2017-03-22-ssh-login-without-pass</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-22-ssh-login-without-pass</guid><description>随着虚拟机以及远程主机数量的增加，每次登陆时都需要输入密码也是一件挺麻烦的事，尤其是有的远程主机需要1-2层跳板机才能登录上去，实在是有些繁琐。还好我们有免密登录，这样可以省去我们很多麻烦。这篇博文就介绍下如何才能使用SSH的免密登录。</description><pubDate>Wed, 22 Mar 2017 07:41:32 GMT</pubDate><content:encoded>&lt;p&gt;随着虚拟机以及远程主机数量的增加，每次登陆时都需要输入密码也是一件挺麻烦的事，尤其是有的远程主机需要1-2层跳板机才能登录上去，实在是有些繁琐。还好我们有免密登录，这样可以省去我们很多麻烦。这篇博文就介绍下如何才能使用SSH的免密登录。&lt;/p&gt;
 &lt;p&gt;我们首先假设自己的机器为A (ip:&lt;code&gt;192.168.1.100&lt;/code&gt;)，而今天我们要尝试免密登录的服务器为B (ip:&lt;code&gt;192.168.1.101&lt;/code&gt;)。&lt;br&gt;
 正常的从A通过SSH登录到B的过程是：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;$ ssh root@192.168.1.101
@@ -3478,14 +3478,14 @@ $ chmod 600 authorized_keys
 &lt;li&gt;&lt;a href=&quot;http://snv.iteye.com/blog/1988273&quot;&gt;linux免密钥SSH登陆配置&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://os.51cto.com/art/201510/494375.htm&quot;&gt;如何实现Linux主机远程登录ssh免密码&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.ruanyifeng.com/blog/2011/12/ssh_remote_login.html&quot;&gt;SSH原理与运用（一）：远程登录&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程</title><link>https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel</guid><description>之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。</description><pubDate>Mon, 20 Mar 2017 06:40:00 GMT</pubDate><content:encoded>&lt;p&gt;之前我们给大家介绍了专门&lt;a href=&quot;/2016/12/29/redhat6-5-installation-mac-parallels/&quot;&gt;用于开发的超精简RedHat系统的安装过程&lt;/a&gt;。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程</title><link>https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-20-oracle-silence-install-in-rhel</guid><description>之前我们给大家介绍了专门用于开发的超精简RedHat系统的安装过程。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。</description><pubDate>Mon, 20 Mar 2017 06:40:00 GMT</pubDate><content:encoded>&lt;p&gt;之前我们给大家介绍了专门&lt;a href=&quot;/blog/2016-12-29-redhat6-5-installation-mac-parallels&quot;&gt;用于开发的超精简RedHat系统的安装过程&lt;/a&gt;。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;ul&gt;
 &lt;li&gt;RedHat6.7&lt;/li&gt;
 &lt;li&gt;Oracle 11g&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1&gt;安装包&lt;/h1&gt;
-&lt;p&gt;确保你的系统中已经成功下载有了oracle11g的zip包，如果你的linux系统已经安装成功了，那么你可能还需要rhel的iso镜像文件，因为在oralce的安装过程中，我们需要一些依赖。当然，如果你是按照我之前的&lt;a href=&quot;/2016/12/29/redhat6-5-installation-mac-parallels/&quot;&gt;那篇博文&lt;/a&gt;进行安装的，就没什么问题了。&lt;/p&gt;
+&lt;p&gt;确保你的系统中已经成功下载有了oracle11g的zip包，如果你的linux系统已经安装成功了，那么你可能还需要rhel的iso镜像文件，因为在oralce的安装过程中，我们需要一些依赖。当然，如果你是按照我之前的&lt;a href=&quot;/blog/2016-12-29-redhat6-5-installation-mac-parallels&quot;&gt;那篇博文&lt;/a&gt;进行安装的，就没什么问题了。&lt;/p&gt;
 &lt;p&gt;oracle 11g ：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Oracle.11gR2.Linux.x64_CD1.zip&lt;/li&gt;
@@ -3846,7 +3846,7 @@ grant resource,connect,create session to test
 &lt;h2&gt;取消用户密码180天有效期&lt;/h2&gt;
 &lt;p&gt;oracle11g之后的版本，默认的每个用户的密码有效期是 180天。  180天后，原先的密码就失效了。所以，偷懒的方法我们就把这个策略关闭就好了。&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-sql&quot;&gt;alter profile default limit PASSWORD_LIFE_TIME unlimited;
-&lt;/code&gt;&lt;/pre&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【PHP】在RedHat6上通过yum安装php5.6</title><link>https://lipeng1667.github.io/blog/2017-03-02-yum-install-php56-on-rhel6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-02-yum-install-php56-on-rhel6</guid><description>最近在研究一些php的framework，因为虽说已经搞了很长时间的php，写的代码虽说是自己按照MVC模式做了分类，总感觉和一些用户基数大的框架之间还是有很多差距的，代码结构也不是非常的合理。然后网上搜了搜php框架，似乎近几年Laravel的用户量最多，但是大致了解了下，感觉Laravel有点厚重了，而我想要的是一款轻量级的框架，毕竟目前的项目还没有到需要上那么大的框架。于是，Github上排</description><pubDate>Thu, 02 Mar 2017 03:54:58 GMT</pubDate><content:encoded>&lt;p&gt;最近在研究一些php的framework，因为虽说已经搞了很长时间的php，写的代码虽说是自己按照MVC模式做了分类，总感觉和一些用户基数大的框架之间还是有很多差距的，代码结构也不是非常的合理。然后网上搜了搜php框架，似乎近几年&lt;a href=&quot;https://laravel.com/&quot;&gt;Laravel&lt;/a&gt;的用户量最多，但是大致了解了下，感觉Laravel有点厚重了，而我想要的是一款轻量级的框架，毕竟目前的项目还没有到需要上那么大的框架。于是，Github上排名第3的&lt;a href=&quot;https://codeigniter.com/&quot;&gt;CodeIgniter&lt;/a&gt;就进入考察范围了。&lt;br&gt;
+&lt;/code&gt;&lt;/pre&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【PHP】在RedHat6上通过yum安装php5.6</title><link>https://lipeng1667.github.io/blog/2017-03-02-yum-install-php56-on-rhel6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-02-yum-install-php56-on-rhel6</guid><description>最近在研究一些php的framework，因为虽说已经搞了很长时间的php，写的代码虽说是自己按照MVC模式做了分类，总感觉和一些用户基数大的框架之间还是有很多差距的，代码结构也不是非常的合理。然后网上搜了搜php框架，似乎近几年Laravel的用户量最多，但是大致了解了下，感觉Laravel有点厚重了，而我想要的是一款轻量级的框架，毕竟目前的项目还没有到需要上那么大的框架。于是，Github上排</description><pubDate>Thu, 02 Mar 2017 03:54:58 GMT</pubDate><content:encoded>&lt;p&gt;最近在研究一些php的framework，因为虽说已经搞了很长时间的php，写的代码虽说是自己按照MVC模式做了分类，总感觉和一些用户基数大的框架之间还是有很多差距的，代码结构也不是非常的合理。然后网上搜了搜php框架，似乎近几年&lt;a href=&quot;https://laravel.com/&quot;&gt;Laravel&lt;/a&gt;的用户量最多，但是大致了解了下，感觉Laravel有点厚重了，而我想要的是一款轻量级的框架，毕竟目前的项目还没有到需要上那么大的框架。于是，Github上排名第3的&lt;a href=&quot;https://codeigniter.com/&quot;&gt;CodeIgniter&lt;/a&gt;就进入考察范围了。&lt;br&gt;
 关于CodeIgniter的使用过程，我会在后续抽空写一些文章，这篇文章主要介绍如何用yum安装php5.6。&lt;/p&gt;
 &lt;p&gt;之前一直用的一个yum源，里面的php还是5.3.3版本的，已经算是比较老的版本的，毕竟现在php已经进入7.0版本了，而相对比较稳定的，支持的比较好的，应该算是5.6了，所以才有了把php版本从5.3升级到5.6的想法。&lt;/p&gt;
 &lt;h1&gt;下载Webtatic源&lt;/h1&gt;
@@ -3929,7 +3929,7 @@ $ rpm -ivh epel-release-6-8.noarch.rpm
 &lt;li&gt;&lt;a href=&quot;http://www.techoism.com/how-to-upgrade-php-version-5-4-to-5-6-on-centosrhel/&quot;&gt;How to Upgrade PHP version 5.4 to 5.6 on CentOS/RHEL 6/7&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.tecmint.com/how-to-enable-epel-repository-for-rhel-centos-6-5/&quot;&gt;How to Enable EPEL Repository for RHEL/CentOS 7.x/6.x/5.x&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.linuxquestions.org/questions/linux-newbie-8/ho-to-remove-epel-release-6-8-noarch-4175488795/&quot;&gt;Ho to remove epel-release-6-8.noarch&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【MySql】存储过程执行失败--The total number of locks exceeds the lock table size</title><link>https://lipeng1667.github.io/blog/2017-03-01-mysql-innodb-buffer-pool-size</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-01-mysql-innodb-buffer-pool-size</guid><description>最近发现如果业务到达高峰期，凌晨执行的某项Job就会不执行；但是如果我手动去跑的话，发现又是正常的。后来通过google和stackoverflow找到了解决问题的办法，特此记录一下。</description><pubDate>Wed, 01 Mar 2017 06:09:01 GMT</pubDate><content:encoded>&lt;p&gt;最近发现如果业务到达高峰期，凌晨执行的某项Job就会不执行；但是如果我手动去跑的话，发现又是正常的。后来通过google和stackoverflow找到了解决问题的办法，特此记录一下。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【MySql】存储过程执行失败--The total number of locks exceeds the lock table size</title><link>https://lipeng1667.github.io/blog/2017-03-01-mysql-innodb-buffer-pool-size</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-03-01-mysql-innodb-buffer-pool-size</guid><description>最近发现如果业务到达高峰期，凌晨执行的某项Job就会不执行；但是如果我手动去跑的话，发现又是正常的。后来通过google和stackoverflow找到了解决问题的办法，特此记录一下。</description><pubDate>Wed, 01 Mar 2017 06:09:01 GMT</pubDate><content:encoded>&lt;p&gt;最近发现如果业务到达高峰期，凌晨执行的某项Job就会不执行；但是如果我手动去跑的话，发现又是正常的。后来通过google和stackoverflow找到了解决问题的办法，特此记录一下。&lt;/p&gt;
 &lt;h1&gt;查找问题&lt;/h1&gt;
 &lt;p&gt;出了问题，那自然是要找问题出在哪里。google上找一下mysql的log在什么地方：&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20170301/3.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
@@ -3976,7 +3976,7 @@ $ rpm -ivh epel-release-6-8.noarch.rpm
     FROM information_schema.global_status
     WHERE variable_name=&apos;Innodb_page_size&apos;) B;
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;得到的结果就是你的存储过程在过去的一段时间使用到的缓冲区的峰值大小，单位是&lt;code&gt;GB&lt;/code&gt;；然后你可以根据这个大小来决定你到底要分配多少内存过去了~：&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JS的异步执行操作--Promise用法</title><link>https://lipeng1667.github.io/blog/2017-02-27-promise-of-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-02-27-promise-of-js</guid><description>做了一段时间的WEB前后台开发，个人感觉，对于前端页面，异步操作带给用户的良好体验，真的挺重要的，页面不会卡在那里，也不需要重新加载，体验真的棒棒哒。所以，对于Ajax的使用就越来越多，也越来越重要。那有的时候，我们就会遇到一个操作需要等待另一个操作返回之后再决定如何操作的情况，就是一个Ajax需要依赖于前一个Ajax操作；但是JS又是单线程的，这个时候，Promise就登场了。这篇blog就详细</description><pubDate>Mon, 27 Feb 2017 06:07:42 GMT</pubDate><content:encoded>&lt;p&gt;做了一段时间的WEB前后台开发，个人感觉，对于前端页面，异步操作带给用户的良好体验，真的挺重要的，页面不会卡在那里，也不需要重新加载，体验真的棒棒哒。所以，对于Ajax的使用就越来越多，也越来越重要。&lt;br&gt;
+&lt;p&gt;得到的结果就是你的存储过程在过去的一段时间使用到的缓冲区的峰值大小，单位是&lt;code&gt;GB&lt;/code&gt;；然后你可以根据这个大小来决定你到底要分配多少内存过去了~：&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JS的异步执行操作--Promise用法</title><link>https://lipeng1667.github.io/blog/2017-02-27-promise-of-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-02-27-promise-of-js</guid><description>做了一段时间的WEB前后台开发，个人感觉，对于前端页面，异步操作带给用户的良好体验，真的挺重要的，页面不会卡在那里，也不需要重新加载，体验真的棒棒哒。所以，对于Ajax的使用就越来越多，也越来越重要。那有的时候，我们就会遇到一个操作需要等待另一个操作返回之后再决定如何操作的情况，就是一个Ajax需要依赖于前一个Ajax操作；但是JS又是单线程的，这个时候，Promise就登场了。这篇blog就详细</description><pubDate>Mon, 27 Feb 2017 06:07:42 GMT</pubDate><content:encoded>&lt;p&gt;做了一段时间的WEB前后台开发，个人感觉，对于前端页面，异步操作带给用户的良好体验，真的挺重要的，页面不会卡在那里，也不需要重新加载，体验真的棒棒哒。所以，对于Ajax的使用就越来越多，也越来越重要。&lt;br&gt;
 那有的时候，我们就会遇到一个操作需要等待另一个操作返回之后再决定如何操作的情况，就是一个Ajax需要依赖于前一个Ajax操作；但是JS又是单线程的，这个时候，Promise就登场了。这篇blog就详细来讲解下如何使用Promise完成异步操作的。&lt;/p&gt;
 &lt;h1&gt;遇到问题&lt;/h1&gt;
 &lt;p&gt;最近项目中遇到一个问题，用户可以通过某个页面新建了一个对象（比如一个公司）；同时，页面中可以选择填写与这个将要新建对象的一些相关属性（比如公司默认的管理员用户）；那对于后端来说，需要先在数据库中生成一条公司的记录，而其他属性可能是存在另外一张表（用户表）中，当我们得知该条公司生成成功之后(拿到ID)，再根据ID生成和其对应的其他信息。&lt;/p&gt;
@@ -4080,14 +4080,14 @@ promise对象内部是一个接收2个参数的匿名函数，这两个参数分
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;http://javascript.ruanyifeng.com/advanced/promise.html&quot;&gt;Promise对象&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.html-js.com/article/Learn-JavaScript-every-day-to-understand-what-JavaScript-Promises&quot;&gt;理解什么是JavaScript Promises&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gerrit】Gerrit工作流程及使用手册</title><link>https://lipeng1667.github.io/blog/2017-01-18-gerrit-guide</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-18-gerrit-guide</guid><description>Update at 2019-08-04    今天偶然看了下图片的流量，发现这篇讲Gerrit的流量好高，果然一看这篇blog的阅读量已经好几万了。为了不误导大家，我还是做下更新：本人已经很久不使用Gerrit了，现在用GitLab，界面非常美观，使用方法也很简单，而且也能满足之前的代码审核的要求。所以大家也都转去GitLab吧。关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介</description><pubDate>Wed, 18 Jan 2017 01:55:41 GMT</pubDate><content:encoded>&lt;p&gt;Update at 2019-08-04&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gerrit】Gerrit工作流程及使用手册</title><link>https://lipeng1667.github.io/blog/2017-01-18-gerrit-guide</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-18-gerrit-guide</guid><description>Update at 2019-08-04    今天偶然看了下图片的流量，发现这篇讲Gerrit的流量好高，果然一看这篇blog的阅读量已经好几万了。为了不误导大家，我还是做下更新：本人已经很久不使用Gerrit了，现在用GitLab，界面非常美观，使用方法也很简单，而且也能满足之前的代码审核的要求。所以大家也都转去GitLab吧。关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介</description><pubDate>Wed, 18 Jan 2017 01:55:41 GMT</pubDate><content:encoded>&lt;p&gt;Update at 2019-08-04&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;今天偶然看了下图片的流量，发现这篇讲Gerrit的流量好高，果然一看这篇blog的阅读量已经好几万了。为了不误导大家，我还是做下更新：&lt;br&gt;
 本人已经很久不使用Gerrit了，现在用&lt;strong&gt;GitLab&lt;/strong&gt;，界面非常美观，使用方法也很简单，而且也能满足之前的代码审核的要求。所以大家也都转去GitLab吧。&lt;br&gt;
-关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介绍，我这里有一篇GitBook和GitLab搭建使用的文章，如果要使用GitLab的CI功能，可以参考一下&lt;a href=&quot;/2019/01/15/public-doc-with-gitlab-ci-writing-with-gitbook/&quot;&gt;/2019/01/15/public-doc-with-gitlab-ci-writing-with-gitbook/&lt;/a&gt;&lt;/p&gt;
+关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介绍，我这里有一篇GitBook和GitLab搭建使用的文章，如果要使用GitLab的CI功能，可以参考一下&lt;a href=&quot;/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook&quot;&gt;/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook&lt;/a&gt;&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
-&lt;p&gt;&lt;a href=&quot;/2017/01/17/build-gerrit-with-nginx/&quot;&gt;上一篇文章&lt;/a&gt;中，我们介绍了如何安装和正确配置gerrit，相对于gerrit的使用，它的安装真的算简单的了。&lt;br&gt;
+&lt;p&gt;&lt;a href=&quot;/blog/2017-01-17-build-gerrit-with-nginx&quot;&gt;上一篇文章&lt;/a&gt;中，我们介绍了如何安装和正确配置gerrit，相对于gerrit的使用，它的安装真的算简单的了。&lt;br&gt;
 gerrit的流程、权限控制其实对于初次接触的同学们来说，确实有点复杂。我希望这篇文章过后，我们能对gerrit的流程有一个大致的了解。&lt;br&gt;
 这篇文章将用一个真实的例子，演示一下gerrit的管理员，普通项目成员是如何协同完成项目管理工作的。&lt;/p&gt;
 &lt;p&gt;这篇文章首先会大致讲解下gerrit的工作流程；然后介绍管理员的相关配置工作，包括设置SSH密钥验证，添加新成员；接下来会用一个示例演示普通成员push一个commit之后，代码审核员是如何进行审核的；最后介绍一下如何使用sourceTree上传代码到gerrit服务器。&lt;/p&gt;
@@ -4130,7 +4130,7 @@ gerrit还有自动测试的功能，和主线有冲突或者测试不通过的�
 &lt;p&gt;这里是当前账号的配置，你可以在这里把full-name填写完全，这样右上角也会同步更新你刚设置好的名称。&lt;/p&gt;
 &lt;p&gt;注意这里的Preferred Email有两种设置方法：&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;如果你的邮件服务器配置完成了(不清楚如何配置的同学请参见&lt;a href=&quot;/2017/01/17/build-gerrit-with-nginx/&quot;&gt;上一篇文章&lt;/a&gt;)，可以点击&lt;code&gt;Register New Email&lt;/code&gt;，你就会收到一封确认邮件，确认之后就能设置好了。&lt;/li&gt;
+&lt;li&gt;如果你的邮件服务器配置完成了(不清楚如何配置的同学请参见&lt;a href=&quot;/blog/2017-01-17-build-gerrit-with-nginx&quot;&gt;上一篇文章&lt;/a&gt;)，可以点击&lt;code&gt;Register New Email&lt;/code&gt;，你就会收到一封确认邮件，确认之后就能设置好了。&lt;/li&gt;
 &lt;li&gt;通过SSH在命令行中进行配置，通过命令行进行配置是最方便快捷，也是最优先推荐的方法。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;不过因为SSH命令行的方式需要配置SSH公钥，所以我们这里先留空，一会通过命令行来配置。&lt;/p&gt;
@@ -4366,7 +4366,7 @@ $ git config user.email test3@microwu.com
 &lt;li&gt;&lt;a href=&quot;http://stackoverflow.com/questions/9917645/push-to-gerrit-using-sourcetree&quot;&gt;Push to gerrit using SourceTree&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.cnblogs.com/hyb1/archive/2013/04/25/3041989.html&quot;&gt;Gerrit使用说明&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://stackoverflow.com/questions/31609988/gerrit-email-notification-for-push-to-master-branch&quot;&gt;Gerrit email notification for push to master branch&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gerrit】Linux + Gerrit + Nginx + gitweb安装全过程</title><link>https://lipeng1667.github.io/blog/2017-01-17-build-gerrit-with-nginx</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-17-build-gerrit-with-nginx</guid><description>最近公司的项目打算启用gerrit做为代码审核的工具，最近3天彻底研究了下gerrit的安装配置过程，这里做个记录，期间很多细节都一一记录下来，以便之后有同学需要用到。这篇博文先介绍下gerrit的安装过程，然后之后还准备写一篇文章，介绍如何利用gerrit和sourceTree进行协同工作，换句话说，就是gerrit的详细工作流程。</description><pubDate>Tue, 17 Jan 2017 06:43:49 GMT</pubDate><content:encoded>&lt;p&gt;最近公司的项目打算启用gerrit做为代码审核的工具，最近3天彻底研究了下gerrit的安装配置过程，这里做个记录，期间很多细节都一一记录下来，以便之后有同学需要用到。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Gerrit】Linux + Gerrit + Nginx + gitweb安装全过程</title><link>https://lipeng1667.github.io/blog/2017-01-17-build-gerrit-with-nginx</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-17-build-gerrit-with-nginx</guid><description>最近公司的项目打算启用gerrit做为代码审核的工具，最近3天彻底研究了下gerrit的安装配置过程，这里做个记录，期间很多细节都一一记录下来，以便之后有同学需要用到。这篇博文先介绍下gerrit的安装过程，然后之后还准备写一篇文章，介绍如何利用gerrit和sourceTree进行协同工作，换句话说，就是gerrit的详细工作流程。</description><pubDate>Tue, 17 Jan 2017 06:43:49 GMT</pubDate><content:encoded>&lt;p&gt;最近公司的项目打算启用gerrit做为代码审核的工具，最近3天彻底研究了下gerrit的安装配置过程，这里做个记录，期间很多细节都一一记录下来，以便之后有同学需要用到。&lt;br&gt;
 这篇博文先介绍下gerrit的安装过程，然后之后还准备写一篇文章，介绍如何利用gerrit和sourceTree进行协同工作，换句话说，就是gerrit的详细工作流程。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
 &lt;p&gt;先记录下我的开发环境以及要正确安装gerrit需要用到的工具：&lt;/p&gt;
@@ -4697,7 +4697,7 @@ Alias /gitweb &quot;/var/www/git&quot;
 &lt;li&gt;&lt;a href=&quot;http://blog.csdn.net/benkaoya/article/details/8680886&quot;&gt;烤鸭的gerrit使用总结&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.tuicode.com/article/5625189429df802c2c69d9d2&quot;&gt;Git服务器之Gerrit的搭建及第一次使用注意事项&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://stackoverflow.com/questions/23798023/centos-how-to-uninstall-gerrit-server-from-centos-release-6-4&quot;&gt;CentOS: How to uninstall gerrit server from CentOS release 6.4&lt;/a&gt;&lt;/li&gt;
-&lt;/ol&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】WebView加载HTTPS页面以及正确加载淘宝客连接</title><link>https://lipeng1667.github.io/blog/2017-01-03-android-webview-https-and-taobaoke</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-03-android-webview-https-and-taobaoke</guid><description>越来越多的Web页面采用了更为安全的HTTPs方式，移动端的同样。虽然Apple早先宣布的2017年1月1日全面执行HTTPs的策略被推迟了，但是该来的还是要来的，我相信未来越来越多的页面会采用HTTPs的方式。而Android的WebView在加载HTTPs页面时，如果不经过一些设置，可能出现页面不能加载，或者页面上的某些资源显示不出来等问题。本篇文章就来看一看如何才能正确地加载Https页面。</description><pubDate>Tue, 03 Jan 2017 07:10:14 GMT</pubDate><content:encoded>&lt;p&gt;越来越多的Web页面采用了更为安全的HTTPs方式，移动端的同样。虽然Apple早先宣布的2017年1月1日全面执行HTTPs的策略被推迟了，但是该来的还是要来的，我相信未来越来越多的页面会采用HTTPs的方式。而Android的WebView在加载HTTPs页面时，如果不经过一些设置，可能出现页面不能加载，或者页面上的某些资源显示不出来等问题。&lt;br&gt;
+&lt;/ol&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】WebView加载HTTPS页面以及正确加载淘宝客连接</title><link>https://lipeng1667.github.io/blog/2017-01-03-android-webview-https-and-taobaoke</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2017-01-03-android-webview-https-and-taobaoke</guid><description>越来越多的Web页面采用了更为安全的HTTPs方式，移动端的同样。虽然Apple早先宣布的2017年1月1日全面执行HTTPs的策略被推迟了，但是该来的还是要来的，我相信未来越来越多的页面会采用HTTPs的方式。而Android的WebView在加载HTTPs页面时，如果不经过一些设置，可能出现页面不能加载，或者页面上的某些资源显示不出来等问题。本篇文章就来看一看如何才能正确地加载Https页面。</description><pubDate>Tue, 03 Jan 2017 07:10:14 GMT</pubDate><content:encoded>&lt;p&gt;越来越多的Web页面采用了更为安全的HTTPs方式，移动端的同样。虽然Apple早先宣布的2017年1月1日全面执行HTTPs的策略被推迟了，但是该来的还是要来的，我相信未来越来越多的页面会采用HTTPs的方式。而Android的WebView在加载HTTPs页面时，如果不经过一些设置，可能出现页面不能加载，或者页面上的某些资源显示不出来等问题。&lt;br&gt;
 本篇文章就来看一看如何才能正确地加载Https页面。同时，对于淘宝客的链接(s.click.taobao.com)，这里也来记录下如果才能正确显示。&lt;/p&gt;
 &lt;h1&gt;配置HTTPs&lt;/h1&gt;
 &lt;p&gt;正确配置HTTPs需要设置两个地方：重写WebViewClient的OnReceiveSslError方法，以及WebView的settings&lt;/p&gt;
@@ -4841,7 +4841,7 @@ private boolean checkUrlValid(String aUrl) {
     return result;
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;这样处理之后，你的WebView应该就能正确加载大部分的Https页面了。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】手动配置网络设置静态IP地址 + Parallels中Mac和Linux虚拟机共享文件夹</title><link>https://lipeng1667.github.io/blog/2016-12-30-network-config-and-parallels-share-folder-in-terminal</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-30-network-config-and-parallels-share-folder-in-terminal</guid><description>上篇博文我们已经安装好了Redhat6.5的虚拟机，接下来我们开始手动配置静态IP地址 + 命令行实现Parallels共享文件夹！！！</description><pubDate>Fri, 30 Dec 2016 00:38:52 GMT</pubDate><content:encoded>&lt;p&gt;上篇博文我们已经安装好了Redhat6.5的虚拟机，接下来我们开始手动配置静态IP地址 + 命令行实现Parallels共享文件夹！！！&lt;/p&gt;
+&lt;p&gt;这样处理之后，你的WebView应该就能正确加载大部分的Https页面了。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】手动配置网络设置静态IP地址 + Parallels中Mac和Linux虚拟机共享文件夹</title><link>https://lipeng1667.github.io/blog/2016-12-30-network-config-and-parallels-share-folder-in-terminal</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-30-network-config-and-parallels-share-folder-in-terminal</guid><description>上篇博文我们已经安装好了Redhat6.5的虚拟机，接下来我们开始手动配置静态IP地址 + 命令行实现Parallels共享文件夹！！！</description><pubDate>Fri, 30 Dec 2016 00:38:52 GMT</pubDate><content:encoded>&lt;p&gt;上篇博文我们已经安装好了Redhat6.5的虚拟机，接下来我们开始手动配置静态IP地址 + 命令行实现Parallels共享文件夹！！！&lt;/p&gt;
 &lt;h1&gt;手动配置网络&lt;/h1&gt;
 &lt;p&gt;接着上一节，安装完成之后，重启系统，然后输入用户名和密码，进入全新的RedHat6.5系统&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20161229/34.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
@@ -4917,7 +4917,7 @@ mount -o exec /dev/sr0 /media/cdrom
 &lt;p&gt;这两个目录就是我们之前在Parallels设置中的Sharing选项下的对应，我们可以通过点击图中黄色框内的&lt;strong&gt;Custom Folders&lt;/strong&gt;来设定我们自己的目录。&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20161229/55.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;hr&gt;
-&lt;p&gt;以上，就是Linux手动配置网络环境和设置Parallels的方法全过程。有问题欢迎留言，一起研究~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】超详细教程！RedHat6.5安装全过程</title><link>https://lipeng1667.github.io/blog/2016-12-29-redhat6-5-installation-mac-parallels</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-29-redhat6-5-installation-mac-parallels</guid><description>史上超详细在Mac上用Parallels安装RedHat虚拟机全过程记录！！一步一步傻瓜式教程，看过一遍 包会！！如果不会？？再看一遍。。。本篇文章将会安装一个自定义的，主要用于开发的，没有桌面程序的RedHat6.5系统~ 提醒：本篇博文含有大量图片，爪机党慎入！！好了，就让我们进入正题吧！！</description><pubDate>Thu, 29 Dec 2016 07:16:16 GMT</pubDate><content:encoded>&lt;p&gt;史上超详细在Mac上用Parallels安装RedHat虚拟机全过程记录！！一步一步傻瓜式教程，看过一遍 包会！！如果不会？？再看一遍。。。&lt;br&gt;
+&lt;p&gt;以上，就是Linux手动配置网络环境和设置Parallels的方法全过程。有问题欢迎留言，一起研究~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Linux】超详细教程！RedHat6.5安装全过程</title><link>https://lipeng1667.github.io/blog/2016-12-29-redhat6-5-installation-mac-parallels</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-29-redhat6-5-installation-mac-parallels</guid><description>史上超详细在Mac上用Parallels安装RedHat虚拟机全过程记录！！一步一步傻瓜式教程，看过一遍 包会！！如果不会？？再看一遍。。。本篇文章将会安装一个自定义的，主要用于开发的，没有桌面程序的RedHat6.5系统~ 提醒：本篇博文含有大量图片，爪机党慎入！！好了，就让我们进入正题吧！！</description><pubDate>Thu, 29 Dec 2016 07:16:16 GMT</pubDate><content:encoded>&lt;p&gt;史上超详细在Mac上用Parallels安装RedHat虚拟机全过程记录！！一步一步傻瓜式教程，看过一遍 包会！！如果不会？？再看一遍。。。&lt;br&gt;
 本篇文章将会安装一个&lt;strong&gt;自定义的&lt;/strong&gt;，主要用于&lt;strong&gt;开发&lt;/strong&gt;的，&lt;strong&gt;没有&lt;/strong&gt;桌面程序的RedHat6.5系统~&lt;/p&gt;
 &lt;p&gt;提醒：本篇博文含有大量图片，爪机党慎入！！&lt;br&gt;
 好了，就让我们进入正题吧！！&lt;/p&gt;
@@ -5023,8 +5023,8 @@ mount -o exec /dev/sr0 /media/cdrom
 &lt;p&gt;其余的都按照默认就好了。&lt;/p&gt;
 &lt;p&gt;看到这个画面，基本上配置过程就完成了，我们接下来就进入安装流程，大概5，6分钟，就OK了。&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20161229/32.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;到这里，全部的安装过程就完成了，但是我们的网络还没有配置，另外Parallels的共享文件件功能还无法使用，这两部分的内容，我们放在下一篇文章完成。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JavaScript中的立即执行函数表达式(IIFE)</title><link>https://lipeng1667.github.io/blog/2016-12-20-iife-in-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-20-iife-in-js</guid><description>立即执行函数表达式(Immediately-Invoked Function Expression)， 还有其他的名字：自执行匿名函数(self-executing anonymous function)。 接触到这个IIFE，最早就是为了解决闭包时造成的问题。 还记得我们上一篇Blog, JavaScript中的闭包(closure)中的例子么?</description><pubDate>Tue, 20 Dec 2016 08:13:48 GMT</pubDate><content:encoded>&lt;p&gt;立即执行函数表达式(Immediately-Invoked Function Expression)， 还有其他的名字：自执行匿名函数(self-executing anonymous function)。 接触到这个IIFE，最早就是为了解决闭包时造成的问题。&lt;/p&gt;
-&lt;p&gt;还记得我们上一篇Blog, &lt;a href=&quot;/2016/12/20/closure-in-js/&quot;&gt;JavaScript中的闭包(closure)&lt;/a&gt;中的例子么?&lt;/p&gt;
+&lt;p&gt;到这里，全部的安装过程就完成了，但是我们的网络还没有配置，另外Parallels的共享文件件功能还无法使用，这两部分的内容，我们放在下一篇文章完成。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JavaScript中的立即执行函数表达式(IIFE)</title><link>https://lipeng1667.github.io/blog/2016-12-20-iife-in-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-20-iife-in-js</guid><description>立即执行函数表达式(Immediately-Invoked Function Expression)， 还有其他的名字：自执行匿名函数(self-executing anonymous function)。 接触到这个IIFE，最早就是为了解决闭包时造成的问题。 还记得我们上一篇Blog, JavaScript中的闭包(closure)中的例子么?</description><pubDate>Tue, 20 Dec 2016 08:13:48 GMT</pubDate><content:encoded>&lt;p&gt;立即执行函数表达式(Immediately-Invoked Function Expression)， 还有其他的名字：自执行匿名函数(self-executing anonymous function)。 接触到这个IIFE，最早就是为了解决闭包时造成的问题。&lt;/p&gt;
+&lt;p&gt;还记得我们上一篇Blog, &lt;a href=&quot;/blog/2016-12-20-closure-in-js&quot;&gt;JavaScript中的闭包(closure)&lt;/a&gt;中的例子么?&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-javascript&quot;&gt;function buildList(list) {
     var result = [];
     for (var i = 0; i &amp;#x3C; list.length; i++) {
@@ -5045,7 +5045,7 @@ function testList() {
 testList() //logs &quot;item2 undefined&quot; 3 times
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;这个示例最终会输出3遍&lt;code&gt;item2 undefined&lt;/code&gt;。&lt;br&gt;
-我想，我们已经理解了这个问题是如何造成的对吧，如果你还不理解，强烈建议读一遍之前&lt;a href=&quot;/2016/12/20/closure-in-js/&quot;&gt;blog&lt;/a&gt;中的所有例子。&lt;/p&gt;
+我想，我们已经理解了这个问题是如何造成的对吧，如果你还不理解，强烈建议读一遍之前&lt;a href=&quot;/blog/2016-12-20-closure-in-js&quot;&gt;blog&lt;/a&gt;中的所有例子。&lt;/p&gt;
 &lt;p&gt;那么这篇blog我们就来研究下如何解决这个问题。&lt;/p&gt;
 &lt;h1&gt;函数声明和函数表达式&lt;/h1&gt;
 &lt;p&gt;我们首先需要理解这两个概念：&lt;/p&gt;
@@ -5168,7 +5168,7 @@ buildList([1,2,3]);
 &lt;li&gt;&lt;a href=&quot;http://weizhifeng.net/immediately-invoked-function-expression.html&quot;&gt;JavaScript中的立即执行函数表达式&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.cnblogs.com/wawahaha/p/4865574.html&quot;&gt;IIFE-js中(function(){…})()立即执行函数写法理解&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://javascript.ruanyifeng.com/grammar/function.html#toc24&quot;&gt;立即调用的函数表达式（IIFE）&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JavaScript中的闭包(closure)</title><link>https://lipeng1667.github.io/blog/2016-12-20-closure-in-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-20-closure-in-js</guid><description>之前在写JS的时候，遇到过在循环中使用匿名函数时，程序运行的结果并不是按照我们想象的循环依次进行，当时随便在网上查了查，然后照着用IIFE方式解决了，但是一直没有去深入研究内部的原因。今天总算清闲下来，从JS中的闭包，一直到IIFE都细细理了一遍，这篇博文先总结下闭包的用法。文中部分内容引用了其他页面，会在最后统一引用说明。</description><pubDate>Tue, 20 Dec 2016 05:49:15 GMT</pubDate><content:encoded>&lt;p&gt;之前在写JS的时候，遇到过在循环中使用匿名函数时，程序运行的结果并不是按照我们想象的循环依次进行，当时随便在网上查了查，然后照着用IIFE方式解决了，但是一直没有去深入研究内部的原因。今天总算清闲下来，从JS中的闭包，一直到IIFE都细细理了一遍，这篇博文先总结下闭包的用法。文中部分内容引用了其他页面，会在最后统一引用说明。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【WEB开发】JavaScript中的闭包(closure)</title><link>https://lipeng1667.github.io/blog/2016-12-20-closure-in-js</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-12-20-closure-in-js</guid><description>之前在写JS的时候，遇到过在循环中使用匿名函数时，程序运行的结果并不是按照我们想象的循环依次进行，当时随便在网上查了查，然后照着用IIFE方式解决了，但是一直没有去深入研究内部的原因。今天总算清闲下来，从JS中的闭包，一直到IIFE都细细理了一遍，这篇博文先总结下闭包的用法。文中部分内容引用了其他页面，会在最后统一引用说明。</description><pubDate>Tue, 20 Dec 2016 05:49:15 GMT</pubDate><content:encoded>&lt;p&gt;之前在写JS的时候，遇到过在循环中使用匿名函数时，程序运行的结果并不是按照我们想象的循环依次进行，当时随便在网上查了查，然后照着用IIFE方式解决了，但是一直没有去深入研究内部的原因。今天总算清闲下来，从JS中的闭包，一直到IIFE都细细理了一遍，这篇博文先总结下闭包的用法。文中部分内容引用了其他页面，会在最后统一引用说明。&lt;/p&gt;
 &lt;h1&gt;引言&lt;/h1&gt;
 &lt;p&gt;我们先来看一下我出现问题的代码，因为我的代码和项目结合较高，用下面的这段代码作为替代，我出现的问题和这里面是一样的：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-javascript&quot;&gt;function buildList(list) {
@@ -5287,7 +5287,7 @@ result.push(pointer);
 item1 2
 item2 3
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;我们会在下一篇博客，&lt;a href=&quot;/2016/12/20/IIFE-in-js/&quot;&gt;JavaScript中的IIFE&lt;/a&gt; 中进行解答，我们继续来看闭包还有那些需要注意的地方。&lt;/p&gt;
+&lt;p&gt;我们会在下一篇博客，&lt;a href=&quot;/blog/2016-12-20-iife-in-js&quot;&gt;JavaScript中的IIFE&lt;/a&gt; 中进行解答，我们继续来看闭包还有那些需要注意的地方。&lt;/p&gt;
 &lt;h3&gt;Example 4&lt;/h3&gt;
 &lt;pre&gt;&lt;code class=&quot;language-javascript&quot;&gt;function sayAlice() {
     var say = function() { console.log(alice); }
@@ -5360,7 +5360,7 @@ fn2(2); // num: 8; anArray: 1,2,3,6,8; ref.someVar: 5;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;http://stackoverflow.com/questions/111102/how-do-javascript-closures-work?page=1&amp;#x26;tab=active#tab-top&quot;&gt;How do JavaScript closures work?&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.ruanyifeng.com/blog/2009/08/learning_javascript_closures.html&quot;&gt;学习Javascript闭包（Closure）&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Blog】设置Hexo使用多说代替Disqus</title><link>https://lipeng1667.github.io/blog/2016-11-24-take-place-of-disqus-with-duoshuo</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-11-24-take-place-of-disqus-with-duoshuo</guid><description>好久没有更博，看了下自己的博客，访问人数还算可以，考虑到之前CSDN上的一众Blog还偶尔会有人留言提问题，转到GitHub之后，使用的Disqus因为GFW的原因，没法使用，所以最终还是决定使用在国内比较稳定的多说好了，这样如果有童鞋有问题，也可以直接在文章下面留言，方便大家讨论。那这边blog就记录下如何从Disqus转到多说。</description><pubDate>Thu, 24 Nov 2016 07:13:45 GMT</pubDate><content:encoded>&lt;p&gt;好久没有更博，看了下自己的博客，访问人数还算可以，考虑到之前CSDN上的一众Blog还偶尔会有人留言提问题，转到GitHub之后，使用的Disqus因为GFW的原因，没法使用，所以最终还是决定使用在国内比较稳定的多说好了，这样如果有童鞋有问题，也可以直接在文章下面留言，方便大家讨论。那这边blog就记录下如何从Disqus转到多说。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Blog】设置Hexo使用多说代替Disqus</title><link>https://lipeng1667.github.io/blog/2016-11-24-take-place-of-disqus-with-duoshuo</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-11-24-take-place-of-disqus-with-duoshuo</guid><description>好久没有更博，看了下自己的博客，访问人数还算可以，考虑到之前CSDN上的一众Blog还偶尔会有人留言提问题，转到GitHub之后，使用的Disqus因为GFW的原因，没法使用，所以最终还是决定使用在国内比较稳定的多说好了，这样如果有童鞋有问题，也可以直接在文章下面留言，方便大家讨论。那这边blog就记录下如何从Disqus转到多说。</description><pubDate>Thu, 24 Nov 2016 07:13:45 GMT</pubDate><content:encoded>&lt;p&gt;好久没有更博，看了下自己的博客，访问人数还算可以，考虑到之前CSDN上的一众Blog还偶尔会有人留言提问题，转到GitHub之后，使用的Disqus因为GFW的原因，没法使用，所以最终还是决定使用在国内比较稳定的多说好了，这样如果有童鞋有问题，也可以直接在文章下面留言，方便大家讨论。那这边blog就记录下如何从Disqus转到多说。&lt;/p&gt;
 &lt;h1&gt;前提&lt;/h1&gt;
 &lt;p&gt;我这里博客是用&lt;code&gt;hexo&lt;/code&gt;搭建的，使用的主题是&lt;code&gt;jacman&lt;/code&gt;。&lt;/p&gt;
 &lt;h1&gt;注册多说&lt;/h1&gt;
@@ -5438,12 +5438,12 @@ fn2(2); // num: 8; anArray: 1,2,3,6,8; ref.someVar: 5;
 &lt;/ul&gt;
 &lt;hr&gt;
 &lt;p&gt;到这里，所有的步骤都完成了，可以在命令行中输入&lt;code&gt;hexo s&lt;/code&gt;先在本地看一下自己的多说系统是否已经搭建成功了~&lt;br&gt;
-有问题欢迎留言，大家一起讨论~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【开源】一步一步教你在bintray上分享自己的开源库</title><link>https://lipeng1667.github.io/blog/2016-09-23-how-to-share-your-library</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-23-how-to-share-your-library</guid><description>之前在Github上引入别人的开源库，有一种非常简单的方法，如果你是用Gradle打包，那么直接在你的工程build.gradle中添加入下面的内容就可以实现了: 123dependencies &amp;#123;    compile &apos;com.microwu.ptrwebviewlibray:ptrwebview:1.0.0&apos;&amp;#125; 那其实这样格式的开源库都是上传到了bintray上面，然后在</description><pubDate>Fri, 23 Sep 2016 07:42:26 GMT</pubDate><content:encoded>&lt;p&gt;之前在Github上引入别人的开源库，有一种非常简单的方法，如果你是用Gradle打包，那么直接在你的工程build.gradle中添加入下面的内容就可以实现了:&lt;/p&gt;
+有问题欢迎留言，大家一起讨论~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【开源】一步一步教你在bintray上分享自己的开源库</title><link>https://lipeng1667.github.io/blog/2016-09-23-how-to-share-your-library</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-23-how-to-share-your-library</guid><description>之前在Github上引入别人的开源库，有一种非常简单的方法，如果你是用Gradle打包，那么直接在你的工程build.gradle中添加入下面的内容就可以实现了: 123dependencies &amp;#123;    compile &apos;com.microwu.ptrwebviewlibray:ptrwebview:1.0.0&apos;&amp;#125; 那其实这样格式的开源库都是上传到了bintray上面，然后在</description><pubDate>Fri, 23 Sep 2016 07:42:26 GMT</pubDate><content:encoded>&lt;p&gt;之前在Github上引入别人的开源库，有一种非常简单的方法，如果你是用Gradle打包，那么直接在你的工程build.gradle中添加入下面的内容就可以实现了:&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-groovy&quot;&gt;dependencies {
     compile &apos;com.microwu.ptrwebviewlibray:ptrwebview:1.0.0&apos;
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;那其实这样格式的开源库都是上传到了&lt;a href=&quot;https://bintray.com/&quot;&gt;bintray&lt;/a&gt;上面，然后在分享给大家的。正好最近想着把自己写的一个&lt;a href=&quot;/2016/09/12/android-webview-pull-to-refresh/&quot;&gt;下拉刷新WebView&lt;/a&gt;给开源了，于是就研究了下如何共享。&lt;/p&gt;
+&lt;p&gt;那其实这样格式的开源库都是上传到了&lt;a href=&quot;https://bintray.com/&quot;&gt;bintray&lt;/a&gt;上面，然后在分享给大家的。正好最近想着把自己写的一个&lt;a href=&quot;/blog/2016-09-12-android-webview-pull-to-refresh&quot;&gt;下拉刷新WebView&lt;/a&gt;给开源了，于是就研究了下如何共享。&lt;/p&gt;
 &lt;p&gt;这篇博文就详细记录下从建立开源库到最终分享到bintray网站上的全过程。&lt;br&gt;
 首先感谢&lt;a href=&quot;http://blog.csdn.net/hejjunlin/article/details/52452220&quot;&gt;这篇博文：手把手图文并茂教你发布Android开源库&lt;/a&gt;，绝大多数步骤都是按照这篇文章来的，不过我自己完善了一下步骤，同时有几个地方需要特别注意下，一起来看吧。&lt;/p&gt;
 &lt;h1&gt;开发环境&lt;/h1&gt;
@@ -5650,7 +5650,7 @@ key = properties.getProperty(&quot;bintray.apikey&quot;)
 &lt;p&gt;下面的步骤我还没有尝试，不过原理上讲应该是没有问题的。&lt;br&gt;
 就是我们最开始上传的都是1.0.0版本的开源库，如果你的库进行了升级，到了1.0.1版本，怎么做呢？&lt;/p&gt;
 &lt;p&gt;就是在本地的build.gradle文件中修改一下版本号名称，然后进行同样的 &lt;code&gt;gradlew install&lt;/code&gt;、 &lt;code&gt;gradlew bintrayUpload&lt;/code&gt;，然后在Bintray页面上重新上传到jCenter中就ok了！&lt;/p&gt;
-&lt;p&gt;有任何问题，欢迎大家留言讨论~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】WebView下拉刷新功能源码解析</title><link>https://lipeng1667.github.io/blog/2016-09-12-android-webview-pull-to-refresh</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-12-android-webview-pull-to-refresh</guid><description>之前项目中需要用到下拉刷新功能，虽然Android在SwipeRefreshLayout中集成了下拉刷新的功能，但是看起来并不那么舒服；加上我一贯不喜欢用第三方的库来完成本来可以自己实现的功能，所以，就自己开始研究，如何才能不借助任何工具，实现下拉刷新呢？</description><pubDate>Mon, 12 Sep 2016 08:49:30 GMT</pubDate><content:encoded>&lt;p&gt;之前项目中需要用到下拉刷新功能，虽然Android在SwipeRefreshLayout中集成了下拉刷新的功能，但是看起来并不那么舒服；加上我一贯不喜欢用第三方的库来完成本来可以自己实现的功能，所以，就自己开始研究，如何才能不借助任何工具，实现下拉刷新呢？&lt;/p&gt;
+&lt;p&gt;有任何问题，欢迎大家留言讨论~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】WebView下拉刷新功能源码解析</title><link>https://lipeng1667.github.io/blog/2016-09-12-android-webview-pull-to-refresh</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-12-android-webview-pull-to-refresh</guid><description>之前项目中需要用到下拉刷新功能，虽然Android在SwipeRefreshLayout中集成了下拉刷新的功能，但是看起来并不那么舒服；加上我一贯不喜欢用第三方的库来完成本来可以自己实现的功能，所以，就自己开始研究，如何才能不借助任何工具，实现下拉刷新呢？</description><pubDate>Mon, 12 Sep 2016 08:49:30 GMT</pubDate><content:encoded>&lt;p&gt;之前项目中需要用到下拉刷新功能，虽然Android在SwipeRefreshLayout中集成了下拉刷新的功能，但是看起来并不那么舒服；加上我一贯不喜欢用第三方的库来完成本来可以自己实现的功能，所以，就自己开始研究，如何才能不借助任何工具，实现下拉刷新呢？&lt;/p&gt;
 &lt;p&gt;网上还是有不少布道者给出了解决方案，然后我就仿照着这篇Blog：&lt;a href=&quot;http://blog.csdn.net/guolin_blog/article/details/9255575&quot;&gt;Android下拉刷新完全解析，教你如何一分钟实现下拉刷新功能&lt;/a&gt; ，实现了给WebView加上下拉刷新的功能。先来看一下最终的效果图：&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160923/00.gif&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;大致的实现原理可以参见原作者的博文。原作者是实现ListView的下拉刷新，我也是仔细阅读了作者的源码，读懂了他的实现原理，然后加以精华和修改，完成了自己的功能实现。因为之前的功能和我们自己的项目耦合性太高，所以我特地花了2天时间，把下拉webview的功能分离出来，形成了一个单独的库，已经上传到&lt;a href=&quot;https://github.com/lipeng1667/PullToRefreshWebView&quot;&gt;我的Github&lt;/a&gt;, 感兴趣的同学可以直接使用，同时欢迎Star和Fork，我也会不断完善相关的功能。&lt;/p&gt;
@@ -5658,7 +5658,9 @@ key = properties.getProperty(&quot;bintray.apikey&quot;)
 因为源码比较长，而且后续还会不断更新，所以我就不在这里贴出来了，大家可以参照&lt;a href=&quot;https://github.com/lipeng1667/PullToRefreshWebView/blob/master/ptrwebview/src/main/java/com/microwu/ptrwebview/PullToRefreshWebView.java&quot;&gt;这里&lt;/a&gt;并照着帖子来研究下。&lt;/p&gt;
 &lt;h2&gt;结构&lt;/h2&gt;
 &lt;p&gt;这里盗一张图，其实这里的结构和郭林的Blog中的是一样的，都是隐藏在主题之上的，不过他的主体是ListView，而我这里是WebView而已。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;http://img.blog.csdn.net/20130706113543125?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2lueXU4OTA4MDc=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/Center&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;（注：原 CSDN 外部配图已失效）&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
 &lt;p&gt;这里附上XML布局文件：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-xml&quot;&gt;&amp;#x3C;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
 &amp;#x3C;RelativeLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
@@ -5965,7 +5967,7 @@ key = properties.getProperty(&quot;bintray.apikey&quot;)
 &lt;h2&gt;如何使用&lt;/h2&gt;
 &lt;p&gt;关于源码的介绍基本就这些了，如果有不同的可以在页面下留言，详细的中文注释的源码可以去读一读&lt;a href=&quot;http://blog.csdn.net/guolin_blog/article/details/9255575&quot;&gt;郭林的Blog&lt;/a&gt;。&lt;/p&gt;
 &lt;p&gt;关于如何使用我的库，我会在&lt;a href=&quot;https://github.com/lipeng1667/PullToRefreshWebView&quot;&gt;GitHub的页面&lt;/a&gt;中进行详细的说明，有兴趣的同学欢迎Star和Fork，再次感谢。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;我的Github页面：&lt;a href=&quot;https://github.com/lipeng1667/PullToRefreshWebView&quot;&gt;https://github.com/lipeng1667/PullToRefreshWebView&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.28--2016.09.03 &amp; 《重新定义公司》读书笔记（二）</title><link>https://lipeng1667.github.io/blog/2016-09-04-weekly-summary-20160828-20160903</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-04-weekly-summary-20160828-20160903</guid><description>这周全部读完了《重新定义公司》，接着把下半篇的读书笔记补充完整吧。</description><pubDate>Sun, 04 Sep 2016 06:21:26 GMT</pubDate><content:encoded>&lt;p&gt;这周全部读完了《重新定义公司》，接着把下半篇的读书笔记补充完整吧。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;我的Github页面：&lt;a href=&quot;https://github.com/lipeng1667/PullToRefreshWebView&quot;&gt;https://github.com/lipeng1667/PullToRefreshWebView&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.28--2016.09.03 &amp; 《重新定义公司》读书笔记（二）</title><link>https://lipeng1667.github.io/blog/2016-09-04-weekly-summary-20160828-20160903</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-09-04-weekly-summary-20160828-20160903</guid><description>这周全部读完了《重新定义公司》，接着把下半篇的读书笔记补充完整吧。</description><pubDate>Sun, 04 Sep 2016 06:21:26 GMT</pubDate><content:encoded>&lt;p&gt;这周全部读完了《重新定义公司》，接着把下半篇的读书笔记补充完整吧。&lt;/p&gt;
 &lt;h1&gt;读书笔记&lt;/h1&gt;
 &lt;h2&gt;决策：共识的真正含义&lt;/h2&gt;
 &lt;p&gt;这章节的开篇，google就站在它们的角度上，为我们揭示了2010年，google离开中国的前因后果。至于其中的原因是否真的如他所说，我也真的不得而知，毕竟斯诺登事件也狠狠地戳了google一下。&lt;/p&gt;
@@ -6016,7 +6018,7 @@ key = properties.getProperty(&quot;bintray.apikey&quot;)
 &lt;p&gt;所以，遇到困难不要怕，告诉自己：“比这个更大的困难我都克服过，这点问题又算什么！”&lt;/p&gt;
 &lt;h1&gt;一周时间手账&lt;/h1&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160904/1.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;尴尬，这周时间基本上和上周没什么变化。。。。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.21--2016.08.27 &amp; 《重新定义公司》读书笔记（一）</title><link>https://lipeng1667.github.io/blog/2016-08-28-weekly-summary-20160821-20160827</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-28-weekly-summary-20160821-20160827</guid><description>虽说一些理念和方法在中国的互联网大环境中会水土不服，但对初创团队的小天地依旧含金量十足，强烈推荐给各位CEO，CTO，CHO。另外，关于极客们的很多故事都非常有趣，还有当年google离开中国的一些内幕。。。总之，5星推荐。 这是我某天早上在地铁中读《重新定义公司》这本书时的感悟，随之把它发在了朋友圈。的确，这本书让我们更进一步了解Google，这个当今互联网时代最强企业是如何起步、管理和运作的。</description><pubDate>Sun, 28 Aug 2016 08:11:53 GMT</pubDate><content:encoded>&lt;p&gt;虽说一些理念和方法在中国的互联网大环境中会水土不服，但对初创团队的小天地依旧含金量十足，强烈推荐给各位CEO，CTO，CHO。另外，关于极客们的很多故事都非常有趣，还有当年google离开中国的一些内幕。。。总之，5星推荐。&lt;/p&gt;
+&lt;p&gt;尴尬，这周时间基本上和上周没什么变化。。。。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.21--2016.08.27 &amp; 《重新定义公司》读书笔记（一）</title><link>https://lipeng1667.github.io/blog/2016-08-28-weekly-summary-20160821-20160827</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-28-weekly-summary-20160821-20160827</guid><description>虽说一些理念和方法在中国的互联网大环境中会水土不服，但对初创团队的小天地依旧含金量十足，强烈推荐给各位CEO，CTO，CHO。另外，关于极客们的很多故事都非常有趣，还有当年google离开中国的一些内幕。。。总之，5星推荐。 这是我某天早上在地铁中读《重新定义公司》这本书时的感悟，随之把它发在了朋友圈。的确，这本书让我们更进一步了解Google，这个当今互联网时代最强企业是如何起步、管理和运作的。</description><pubDate>Sun, 28 Aug 2016 08:11:53 GMT</pubDate><content:encoded>&lt;p&gt;虽说一些理念和方法在中国的互联网大环境中会水土不服，但对初创团队的小天地依旧含金量十足，强烈推荐给各位CEO，CTO，CHO。另外，关于极客们的很多故事都非常有趣，还有当年google离开中国的一些内幕。。。总之，5星推荐。&lt;/p&gt;
 &lt;p&gt;这是我某天早上在地铁中读《重新定义公司》这本书时的感悟，随之把它发在了朋友圈。的确，这本书让我们更进一步了解Google，这个当今互联网时代最强企业是如何起步、管理和运作的。这周基本上读了有一半，估计下周可以把另一半读完，所以就分为两期来分别记录下读这本书中的感悟吧。&lt;/p&gt;
 &lt;h1&gt;《重新定义公司》读书笔记（一）&lt;/h1&gt;
 &lt;h2&gt;前言部分&lt;/h2&gt;
@@ -6130,7 +6132,7 @@ google的原则： 用基于技术洞见的创新方式解决重大难题，优�
 &lt;h1&gt;一周时间手账&lt;/h1&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160828/1.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;这周时间比上周来说少了整整10个小时，这样看来，和每周40小时的高强度工作比起来，其实工作强度也真的没有多么高。原因可能是因为我们的boss有半周的时间都不在，然后自己就松懈了下来。&lt;br&gt;
-现在思维方式还没有转变，好像还是在为别人打工一样，其实，应该转变思维了，为自己工作，为热爱工作！！&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.14--2016.08.20 &amp; 意志力 读书笔记</title><link>https://lipeng1667.github.io/blog/2016-08-22-weekly-summary-20160814-20160820</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-22-weekly-summary-20160814-20160820</guid><description>本周读完了《意志力是训练出来》，看到豆瓣上有评论说又是一本鸡汤书，不过在人生遇到挫折，感到前途没有那么光明的时候，喝一碗暖暖的鸡汤，告诉自己“I CAN Do IT”，然后再次精神饱满斗志昂扬地继续奋斗，又有什么坏处呢？？何况，这本书里面有些方法还是值得一试的，何况你想要做好的事情，都刚好在你的舒适范围之外。</description><pubDate>Mon, 22 Aug 2016 11:43:59 GMT</pubDate><content:encoded>&lt;p&gt;本周读完了《意志力是训练出来》，看到豆瓣上有评论说又是一本鸡汤书，不过在人生遇到挫折，感到前途没有那么光明的时候，喝一碗暖暖的鸡汤，告诉自己“I CAN Do IT”，然后再次精神饱满斗志昂扬地继续奋斗，又有什么坏处呢？？何况，这本书里面有些方法还是值得一试的，何况&lt;code&gt;你想要做好的事情，都刚好在你的舒适范围之外&lt;/code&gt;。&lt;/p&gt;
+现在思维方式还没有转变，好像还是在为别人打工一样，其实，应该转变思维了，为自己工作，为热爱工作！！&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.14--2016.08.20 &amp; 意志力 读书笔记</title><link>https://lipeng1667.github.io/blog/2016-08-22-weekly-summary-20160814-20160820</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-22-weekly-summary-20160814-20160820</guid><description>本周读完了《意志力是训练出来》，看到豆瓣上有评论说又是一本鸡汤书，不过在人生遇到挫折，感到前途没有那么光明的时候，喝一碗暖暖的鸡汤，告诉自己“I CAN Do IT”，然后再次精神饱满斗志昂扬地继续奋斗，又有什么坏处呢？？何况，这本书里面有些方法还是值得一试的，何况你想要做好的事情，都刚好在你的舒适范围之外。</description><pubDate>Mon, 22 Aug 2016 11:43:59 GMT</pubDate><content:encoded>&lt;p&gt;本周读完了《意志力是训练出来》，看到豆瓣上有评论说又是一本鸡汤书，不过在人生遇到挫折，感到前途没有那么光明的时候，喝一碗暖暖的鸡汤，告诉自己“I CAN Do IT”，然后再次精神饱满斗志昂扬地继续奋斗，又有什么坏处呢？？何况，这本书里面有些方法还是值得一试的，何况&lt;code&gt;你想要做好的事情，都刚好在你的舒适范围之外&lt;/code&gt;。&lt;/p&gt;
 &lt;h1&gt;《意志力》读书笔记&lt;/h1&gt;
 &lt;blockquote&gt;
 &lt;p&gt;那种后悔的滋味真的让人难受，既然如此，你会愿意在未来的某一天，后悔今天没有坚持完成的事情吗？很多时候，“坏的情况”往往比“好的情况”更能够激发人的意志力。&lt;/p&gt;
@@ -6179,7 +6181,7 @@ google的原则： 用基于技术洞见的创新方式解决重大难题，优�
 &lt;p&gt;是的，合适的人才+足够远大的梦想，改变世界，你也可以！&lt;/p&gt;
 &lt;h1&gt;一周时间手账&lt;/h1&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160822/1.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;本周因为工作量的关系，所以总的时间终于达到了40个小时的标准。 36+5小时地铁读书时间。希望能继续按照这个节奏努力下去。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.07--2016.08.13 &amp; 增长黑客 读书笔记（下）</title><link>https://lipeng1667.github.io/blog/2016-08-15-weekly-summary-20160807-20160814</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-15-weekly-summary-20160807-20160814</guid><description>我们接着把这周读完的《增长黑客》中比较有意思和有启发的部分摘录下来作为读书笔记。</description><pubDate>Mon, 15 Aug 2016 09:25:02 GMT</pubDate><content:encoded>&lt;p&gt;我们接着把这周读完的《增长黑客》中比较有意思和有启发的部分摘录下来作为读书笔记。&lt;/p&gt;
+&lt;p&gt;本周因为工作量的关系，所以总的时间终于达到了40个小时的标准。 36+5小时地铁读书时间。希望能继续按照这个节奏努力下去。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.08.07--2016.08.13 &amp; 增长黑客 读书笔记（下）</title><link>https://lipeng1667.github.io/blog/2016-08-15-weekly-summary-20160807-20160814</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-15-weekly-summary-20160807-20160814</guid><description>我们接着把这周读完的《增长黑客》中比较有意思和有启发的部分摘录下来作为读书笔记。</description><pubDate>Mon, 15 Aug 2016 09:25:02 GMT</pubDate><content:encoded>&lt;p&gt;我们接着把这周读完的《增长黑客》中比较有意思和有启发的部分摘录下来作为读书笔记。&lt;/p&gt;
 &lt;h1&gt;增长黑客 读书笔记（下）&lt;/h1&gt;
 &lt;h2&gt;提高留存&lt;/h2&gt;
 &lt;blockquote&gt;
@@ -6220,7 +6222,7 @@ google的原则： 用基于技术洞见的创新方式解决重大难题，优�
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160815/1.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;上周因为周六空闲了一整天，所以总体时间较上周比少了6个小时。&lt;br&gt;
 Productivity 的时间大概是30*0.64+5 = 24.2个小时。&lt;br&gt;
-本周开始阅读《意志力是锻炼出来的》，不是很厚的一本书，预计一周可以读完。希望读完之后，能学到一些好用的意志力锻炼办法。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.07.31--2016.08.06 &amp; 增长黑客 读书笔记（上）</title><link>https://lipeng1667.github.io/blog/2016-08-08-weekly-summary-20160731-20160806</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-08-weekly-summary-20160731-20160806</guid><description>本周开始读创业公司的用户与收入增长秘籍 ： GROWTHER HACKER，翻译成中文就是增长黑客。大概预估了下，每天地铁上下班一共1个小时，像《增长黑客》这种300p左右的书籍，基本上两周就可以读完，而且在地铁上看书真的是一种非常有效的消磨时间的方法。其实这本书名只是借助“增长黑客”这个噱头，真正的核心是在讲创业公司如何才能将自己的产品迅速推广继而不断运营壮大用户数量。不过growth hack</description><pubDate>Mon, 08 Aug 2016 11:12:41 GMT</pubDate><content:encoded>&lt;p&gt;本周开始读&lt;strong&gt;创业公司的用户与收入增长秘籍&lt;/strong&gt; ： GROWTHER HACKER，翻译成中文就是增长黑客。&lt;br&gt;
+本周开始阅读《意志力是锻炼出来的》，不是很厚的一本书，预计一周可以读完。希望读完之后，能学到一些好用的意志力锻炼办法。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.07.31--2016.08.06 &amp; 增长黑客 读书笔记（上）</title><link>https://lipeng1667.github.io/blog/2016-08-08-weekly-summary-20160731-20160806</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-08-weekly-summary-20160731-20160806</guid><description>本周开始读创业公司的用户与收入增长秘籍 ： GROWTHER HACKER，翻译成中文就是增长黑客。大概预估了下，每天地铁上下班一共1个小时，像《增长黑客》这种300p左右的书籍，基本上两周就可以读完，而且在地铁上看书真的是一种非常有效的消磨时间的方法。其实这本书名只是借助“增长黑客”这个噱头，真正的核心是在讲创业公司如何才能将自己的产品迅速推广继而不断运营壮大用户数量。不过growth hack</description><pubDate>Mon, 08 Aug 2016 11:12:41 GMT</pubDate><content:encoded>&lt;p&gt;本周开始读&lt;strong&gt;创业公司的用户与收入增长秘籍&lt;/strong&gt; ： GROWTHER HACKER，翻译成中文就是增长黑客。&lt;br&gt;
 大概预估了下，每天地铁上下班一共1个小时，像《增长黑客》这种300p左右的书籍，基本上两周就可以读完，而且在地铁上看书真的是一种非常有效的消磨时间的方法。&lt;br&gt;
 其实这本书名只是借助“增长黑客”这个噱头，真正的核心是在讲创业公司如何才能将自己的产品迅速推广继而不断运营壮大用户数量。不过&lt;code&gt;growth hacker&lt;/code&gt;确实是硅谷最近几年提出的概念，其实我读下来的理解，就是把具备Geek精神的产品运营、市场人员。所谓的增长黑客，掌握了一般市场和运营人员没有的开发能力，能够借助自己积累的开发能力，无论是网页抓包，还是大数据分析，这些与众不同的能力让他们具备了特殊的视野和眼光，能够迅速地寻找到拓宽市场，迅速是的用户数量增长的方法。这就是增长黑客在创业公司中的定位。&lt;/p&gt;
 &lt;h1&gt;《增长黑客》读书笔记（上）&lt;/h1&gt;
@@ -6271,7 +6273,7 @@ Productivity 的时间大概是30*0.64+5 = 24.2个小时。&lt;br&gt;
 &lt;hr&gt;
 &lt;h1&gt;本周总结&lt;/h1&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160808/1.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;这周明显学习和工作的时间要比上周多了很多，36*73% + 5小时的地铁读书时间 = 31.28小时，虽然离40个小时还有一段距离，但是较上周有了不少进步。希望能保持下去~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】 WebView内存泄漏优化之路</title><link>https://lipeng1667.github.io/blog/2016-08-06-memory-optimisation-for-webview-in-android</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-06-memory-optimisation-for-webview-in-android</guid><description>这几年H5的快速发展，使得Hybrid混合开发越来越流行，而webview也成为了开发中必备的元素。但是我们知道WebView在加载页面时，会占用非常大的内存，无论是iOS还是Android系统上，加载一个Web页面一般需要用到100M左右，而如果我们不及时清理WebView的内存，那最后可能会随着内存消耗的不断增加而发生OOM(Out Of Memory)导致程序崩溃。那今天我就总结一下前一阵子</description><pubDate>Sat, 06 Aug 2016 00:12:26 GMT</pubDate><content:encoded>&lt;p&gt;这几年H5的快速发展，使得Hybrid混合开发越来越流行，而webview也成为了开发中必备的元素。但是我们知道WebView在加载页面时，会占用非常大的内存，无论是iOS还是Android系统上，加载一个Web页面一般需要用到100M左右，而如果我们不及时清理WebView的内存，那最后可能会随着内存消耗的不断增加而发生OOM(Out Of Memory)导致程序崩溃。那今天我就总结一下前一阵子在开发中解决WebView内存消耗过大问题吧，当然，这个过程也是参考了很多前人的经验总结，我会照例在文章的末尾列出来表示感谢。&lt;br&gt;
+&lt;p&gt;这周明显学习和工作的时间要比上周多了很多，36*73% + 5小时的地铁读书时间 = 31.28小时，虽然离40个小时还有一段距离，但是较上周有了不少进步。希望能保持下去~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】 WebView内存泄漏优化之路</title><link>https://lipeng1667.github.io/blog/2016-08-06-memory-optimisation-for-webview-in-android</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-06-memory-optimisation-for-webview-in-android</guid><description>这几年H5的快速发展，使得Hybrid混合开发越来越流行，而webview也成为了开发中必备的元素。但是我们知道WebView在加载页面时，会占用非常大的内存，无论是iOS还是Android系统上，加载一个Web页面一般需要用到100M左右，而如果我们不及时清理WebView的内存，那最后可能会随着内存消耗的不断增加而发生OOM(Out Of Memory)导致程序崩溃。那今天我就总结一下前一阵子</description><pubDate>Sat, 06 Aug 2016 00:12:26 GMT</pubDate><content:encoded>&lt;p&gt;这几年H5的快速发展，使得Hybrid混合开发越来越流行，而webview也成为了开发中必备的元素。但是我们知道WebView在加载页面时，会占用非常大的内存，无论是iOS还是Android系统上，加载一个Web页面一般需要用到100M左右，而如果我们不及时清理WebView的内存，那最后可能会随着内存消耗的不断增加而发生OOM(Out Of Memory)导致程序崩溃。那今天我就总结一下前一阵子在开发中解决WebView内存消耗过大问题吧，当然，这个过程也是参考了很多前人的经验总结，我会照例在文章的末尾列出来表示感谢。&lt;br&gt;
 这里先交代下关于查看程序的内存消耗，笔者每次都是在程序运行起来以后，通过手机上的系统工具来查看每个应用实时消耗内存的大小。因为AndroidStudio的Monitor中的内存消耗并没有记录WebView，而手机上工具显示的一定是准确有效的，所以，不要说我看AndroidStudio里面的内存并没有增加啊就误以为你的内存控制策略真的有效。&lt;br&gt;
 好了，我们来看一下一个有效的WebView内存控制策略是如何的。&lt;/p&gt;
 &lt;h1&gt;用代码New一个WebView而不是在XML中静态写入&lt;/h1&gt;
@@ -6339,10 +6341,10 @@ public void clearWebViewResource() {
 &lt;li&gt;&lt;a href=&quot;https://drakeet.me/android-leaks&quot;&gt;Android 内存泄漏案例和解析&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://www.jianshu.com/p/0049e9b344b0&quot;&gt;利用 LeakCanary 来检查 Android 内存泄漏&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://coolpers.github.io/webview/memory/leak/2015/07/16/android-5.1-webview-memory-leak.html&quot;&gt;Android 5.1 Webview 内存泄漏新场景&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>远程连接MySQL以及PHPStorm远程开发你的php项目</title><link>https://lipeng1667.github.io/blog/2016-08-05-connect_remote_mysql_and_config_phpstorm_for_your_php_project</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-05-connect_remote_mysql_and_config_phpstorm_for_your_php_project</guid><description>在上一篇博文中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。</description><pubDate>Fri, 05 Aug 2016 02:04:00 GMT</pubDate><content:encoded>&lt;p&gt;在&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。&lt;/p&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>远程连接MySQL以及PHPStorm远程开发你的php项目</title><link>https://lipeng1667.github.io/blog/2016-08-05-connect_remote_mysql_and_config_phpstorm_for_your_php_project</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-05-connect_remote_mysql_and_config_phpstorm_for_your_php_project</guid><description>在上一篇博文中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。</description><pubDate>Fri, 05 Aug 2016 02:04:00 GMT</pubDate><content:encoded>&lt;p&gt;在&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。&lt;/p&gt;
 &lt;p&gt;我的开发环境是MAC，所以我这篇博文里面的相关方法都是在macOS环境下的，不过如果你习惯在win上面用命令行的话，我相信问题不大。&lt;/p&gt;
 &lt;h1&gt;远程连接mysql&lt;/h1&gt;
-&lt;p&gt;前提是你已经新建好了一个可以在任意IP地址连接数据库的用户，如果不清楚如何创建，请参考我的&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中关于MySQL的部分。&lt;/p&gt;
+&lt;p&gt;前提是你已经新建好了一个可以在任意IP地址连接数据库的用户，如果不清楚如何创建，请参考我的&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中关于MySQL的部分。&lt;/p&gt;
 &lt;h2&gt;下载mysql&lt;/h2&gt;
 &lt;p&gt;MacOS系统本身是不带mysql的，所以我们需要去官网上下载一下。&lt;br&gt;
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160805/11.webp&quot; alt=&quot;&quot;&gt;&lt;br&gt;
@@ -6356,7 +6358,7 @@ public void clearWebViewResource() {
 &lt;p&gt;注：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;如果不设置别名的话，每次需要使用完整的路径才能在命令行中使用mysql&lt;/li&gt;
-&lt;li&gt;如果对我的主题感兴趣，可以参见我的&lt;a href=&quot;/2016/04/01/%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8Mac/&quot;&gt;这篇博文&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;如果对我的主题感兴趣，可以参见我的&lt;a href=&quot;/blog/2016-04-01-%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8mac&quot;&gt;这篇博文&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;如果你没有安装zsh，可以直接修改&lt;code&gt;~/.bash_profile&lt;/code&gt;文件，如果没有这个文件的话，直接新建一个好了&lt;/li&gt;
 &lt;li&gt;如果你是在&lt;code&gt;.zshrc&lt;/code&gt; 中添加了别名，记得最后要 &lt;code&gt;source ~/.zshrc&lt;/code&gt;一下；如果是在 &lt;code&gt;bash_profile&lt;/code&gt;中，则&lt;code&gt;source ~/.bash_profile&lt;/code&gt;&lt;/li&gt;
 &lt;/ul&gt;
@@ -6371,7 +6373,7 @@ public void clearWebViewResource() {
 &lt;/ul&gt;
 &lt;p&gt;输入密码就可以远程访问我们的mysql了&lt;br&gt;
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160805/13.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-&lt;p&gt;这里有一个特别有意思的地方，我们可以看到在命令行中远程接入数据库，是要我们输入密码的，但是后面我们通过php连接的时候，却会发现很奇怪的现象，这个现象的原因在我的&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中有详细描述，我们还是直接来看一下好了，不过不要急，我们先来搭建好phpstorm的环境。&lt;/p&gt;
+&lt;p&gt;这里有一个特别有意思的地方，我们可以看到在命令行中远程接入数据库，是要我们输入密码的，但是后面我们通过php连接的时候，却会发现很奇怪的现象，这个现象的原因在我的&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中有详细描述，我们还是直接来看一下好了，不过不要急，我们先来搭建好phpstorm的环境。&lt;/p&gt;
 &lt;h1&gt;搭建PhpStorm开发环境&lt;/h1&gt;
 &lt;p&gt;&lt;a href=&quot;http://www.jetbrains.com/phpstorm/&quot;&gt;PhpStorm&lt;/a&gt;也是JetBrains旗下非常好用的一款软件，当然也是要收费的，不过Mac用户可以通过这个&lt;a href=&quot;http://xclient.info/s/php-storm.html&quot;&gt;网站&lt;/a&gt;上下载PhpStorm，你懂的~&lt;/p&gt;
 &lt;h2&gt;连接mysql数据库&lt;/h2&gt;
@@ -6405,7 +6407,7 @@ public void clearWebViewResource() {
 &lt;/ul&gt;
 &lt;p&gt;在这个窗口执行相关数据的操作语句，就显得比较直观了~&lt;/p&gt;
 &lt;h2&gt;远程开发PHP&lt;/h2&gt;
-&lt;p&gt;如果&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中大家按照步骤建立了完整的LAMP环境，也在&lt;code&gt;/var/www/html&lt;/code&gt;中测试了我们放进去的第一个php文件，那么我们就看如何利用phpstorm进行远程开发吧，也就是我们可以在我们自己本机的电脑上进行线下的开发，等到测试没有问题了之后，直接部署到线上。&lt;/p&gt;
+&lt;p&gt;如果&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;上一篇博文&lt;/a&gt;中大家按照步骤建立了完整的LAMP环境，也在&lt;code&gt;/var/www/html&lt;/code&gt;中测试了我们放进去的第一个php文件，那么我们就看如何利用phpstorm进行远程开发吧，也就是我们可以在我们自己本机的电脑上进行线下的开发，等到测试没有问题了之后，直接部署到线上。&lt;/p&gt;
 &lt;h3&gt;创建工程&lt;/h3&gt;
 &lt;p&gt;点击顶部菜单栏中的 &lt;code&gt;File --&gt; New Project from Existing Files...&lt;/code&gt;&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160805/19.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
@@ -6431,7 +6433,7 @@ public void clearWebViewResource() {
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160805/25.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;基本上整个环境就部署好了，我们可以试着新建一些php文件，然后编辑之后，点击Cmd+S，就会自动把文件上传到远端了，然后我们在相应的页面上就能看到我们刚部署上去的php文件了。&lt;/p&gt;
 &lt;h3&gt;在php文件中连接数据&lt;/h3&gt;
-&lt;p&gt;之前留了个悬念给大家，就是我们在php文件中连接我们的数据库，因为php文件和mysql数据库是在一个主机上的，所以相当于在localhost上面登录，而如果你之前添加的那个可以在任意ip地址登录的那个用户，在localhost上没有被赋予权限（因为我们近添加了&lt;code&gt;%&lt;/code&gt;而没有添加&lt;code&gt;localhost&lt;/code&gt;）详情参见&lt;a href=&quot;/2016/08/04/Build_LAMP_Environment_Step-by-step&quot;&gt;上一篇博文&lt;/a&gt;，就会登录失败。&lt;/p&gt;
+&lt;p&gt;之前留了个悬念给大家，就是我们在php文件中连接我们的数据库，因为php文件和mysql数据库是在一个主机上的，所以相当于在localhost上面登录，而如果你之前添加的那个可以在任意ip地址登录的那个用户，在localhost上没有被赋予权限（因为我们近添加了&lt;code&gt;%&lt;/code&gt;而没有添加&lt;code&gt;localhost&lt;/code&gt;）详情参见&lt;a href=&quot;/blog/2016-08-04-build_lamp_environment_step-by-step&quot;&gt;上一篇博文&lt;/a&gt;，就会登录失败。&lt;/p&gt;
 &lt;p&gt;所以在你的php文件中，密码&lt;strong&gt;必须&lt;/strong&gt;是null，才能登录成功。 当然如果你新建的其他用户只能在&lt;code&gt;localhost&lt;/code&gt;通过密码登录，就真的需要输入秘密了。&lt;/p&gt;
 &lt;p&gt;来看下我的php登录mysql的源码吧：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-php&quot;&gt;&amp;#x3C;?php
@@ -6458,7 +6460,7 @@ if ($conn-&gt;connect_error) {
 &lt;li&gt;&lt;a href=&quot;http://www.cnblogs.com/shaoyikai/p/4381642.html&quot;&gt;如何用phpstorm编辑远程项目&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.jetbrains.com/help/phpstorm/2016.1/configuring-remote-php-interpreters.html&quot;&gt;Configuring Remote PHP Interpreters&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://stackoverflow.com/questions/5131931/connecting-to-mysql-from-the-command-line&quot;&gt;connecting to MySQL from the command line&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【LAMP】搭建LAMP系统及相关配置</title><link>https://lipeng1667.github.io/blog/2016-08-04-build_lamp_environment_step-by-step</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-04-build_lamp_environment_step-by-step</guid><description>不得不说云服务做的越来越好以后，搭建LAMP(Linux+Apache+MySQL+PHP)环境变得越来越方便了。这篇博文就记录一下在阿里云的主机上搭建LAMP环境的全过程，当然，整个过程也是参考了很多前人的经验，在文章最后我会全部贴出来以示感谢。先列出来各个版本：  Linux  直接在阿里云上买的主机，用的CentOS 6.5版本，而且已经帮我们装好了yum，我们后面的安装都通过yum很方便的</description><pubDate>Thu, 04 Aug 2016 10:48:02 GMT</pubDate><content:encoded>&lt;p&gt;不得不说云服务做的越来越好以后，搭建LAMP(Linux+Apache+MySQL+PHP)环境变得越来越方便了。这篇博文就记录一下在阿里云的主机上搭建LAMP环境的全过程，当然，整个过程也是参考了很多前人的经验，在文章最后我会全部贴出来以示感谢。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【LAMP】搭建LAMP系统及相关配置</title><link>https://lipeng1667.github.io/blog/2016-08-04-build_lamp_environment_step-by-step</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-04-build_lamp_environment_step-by-step</guid><description>不得不说云服务做的越来越好以后，搭建LAMP(Linux+Apache+MySQL+PHP)环境变得越来越方便了。这篇博文就记录一下在阿里云的主机上搭建LAMP环境的全过程，当然，整个过程也是参考了很多前人的经验，在文章最后我会全部贴出来以示感谢。先列出来各个版本：  Linux  直接在阿里云上买的主机，用的CentOS 6.5版本，而且已经帮我们装好了yum，我们后面的安装都通过yum很方便的</description><pubDate>Thu, 04 Aug 2016 10:48:02 GMT</pubDate><content:encoded>&lt;p&gt;不得不说云服务做的越来越好以后，搭建LAMP(Linux+Apache+MySQL+PHP)环境变得越来越方便了。这篇博文就记录一下在阿里云的主机上搭建LAMP环境的全过程，当然，整个过程也是参考了很多前人的经验，在文章最后我会全部贴出来以示感谢。&lt;br&gt;
 先列出来各个版本：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Linux&lt;br&gt;
@@ -6664,7 +6666,7 @@ phpinfo();
 &lt;li&gt;&lt;a href=&quot;http://www.cnblogs.com/donqiang/articles/2057972.html&quot;&gt;修改及查看mysql数据库的字符集&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://blog.sina.com.cn/s/blog_7f09a7160101n9dk.html&quot;&gt;MySQL用户账号管理（添加、删除、限制、设置密码、远程访问）&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;http://seawavecau.iteye.com/blog/282345&quot;&gt;MySql用户创建、授权以及删除&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.07.24--2016.07.31 &amp; 硅谷之谜 读书笔记</title><link>https://lipeng1667.github.io/blog/2016-08-01-%E4%B8%80%E5%91%A8%E6%80%BB%E7%BB%9320160724--20160731--%E7%A1%85%E8%B0%B7%E4%B9%8B%E8%B0%9C-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-01-%E4%B8%80%E5%91%A8%E6%80%BB%E7%BB%9320160724--20160731--%E7%A1%85%E8%B0%B7%E4%B9%8B%E8%B0%9C-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0</guid><description>真的是好久没有写周总结了，其实到了新工作以后，是要比以前忙很多，但是要说没有时间挤出来写总结，那倒一定不是真话。好吧，就不会自己的懒惰找借口了，2016年已经过了一大半了，还是从现在开始继续坚持把总结写下去来的更加实在一点。上周把吴军博士的《硅谷之谜》读完了，确实能感觉到要想复制一个硅谷真的太难了，不过，成为一个硅谷的公司，倒没有那么难，吴军博士也详细分析了硅谷之所以成为硅谷的原因，里面很多观点真</description><pubDate>Mon, 01 Aug 2016 02:18:51 GMT</pubDate><content:encoded>&lt;p&gt;真的是好久没有写周总结了，其实到了新工作以后，是要比以前忙很多，但是要说没有时间挤出来写总结，那倒一定不是真话。好吧，就不会自己的懒惰找借口了，2016年已经过了一大半了，还是从现在开始继续坚持把总结写下去来的更加实在一点。&lt;br&gt;
+&lt;/ul&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【一周总结】2016.07.24--2016.07.31 &amp; 硅谷之谜 读书笔记</title><link>https://lipeng1667.github.io/blog/2016-08-01-%E4%B8%80%E5%91%A8%E6%80%BB%E7%BB%9320160724--20160731--%E7%A1%85%E8%B0%B7%E4%B9%8B%E8%B0%9C-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-08-01-%E4%B8%80%E5%91%A8%E6%80%BB%E7%BB%9320160724--20160731--%E7%A1%85%E8%B0%B7%E4%B9%8B%E8%B0%9C-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0</guid><description>真的是好久没有写周总结了，其实到了新工作以后，是要比以前忙很多，但是要说没有时间挤出来写总结，那倒一定不是真话。好吧，就不会自己的懒惰找借口了，2016年已经过了一大半了，还是从现在开始继续坚持把总结写下去来的更加实在一点。上周把吴军博士的《硅谷之谜》读完了，确实能感觉到要想复制一个硅谷真的太难了，不过，成为一个硅谷的公司，倒没有那么难，吴军博士也详细分析了硅谷之所以成为硅谷的原因，里面很多观点真</description><pubDate>Mon, 01 Aug 2016 02:18:51 GMT</pubDate><content:encoded>&lt;p&gt;真的是好久没有写周总结了，其实到了新工作以后，是要比以前忙很多，但是要说没有时间挤出来写总结，那倒一定不是真话。好吧，就不会自己的懒惰找借口了，2016年已经过了一大半了，还是从现在开始继续坚持把总结写下去来的更加实在一点。&lt;br&gt;
 上周把吴军博士的《硅谷之谜》读完了，确实能感觉到要想复制一个硅谷真的太难了，不过，成为一个硅谷的公司，倒没有那么难，吴军博士也详细分析了硅谷之所以成为硅谷的原因，里面很多观点真的很有启发性；同时，吴军博士的文笔依旧是理工科那种严谨和富于逻辑性，非常合我的口味。那这篇博文就记录下我在书中的一些随想吧。&lt;/p&gt;
 &lt;h1&gt;《硅谷之谜》读书笔记&lt;/h1&gt;
 &lt;h2&gt;硅谷的奥秘（上）&lt;/h2&gt;
@@ -6737,7 +6739,7 @@ phpinfo();
 &lt;p&gt;随着RescueTime接管了我的Mac之后，一周的时间开销变得很简单。&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160801/1.webp&quot; alt=&quot;本周时间开销&quot;&gt;&lt;/p&gt;
 &lt;p&gt;当然要加上每天1个小时的读书时间，但是32*0.62=19.8小时的时间开销和之前计划的每周40小时学习、阅读时间来说还相去甚远。&lt;br&gt;
-另外之前为什么停止写总结是因为每周除了贴上RescueTime的开销后，没什么别的可以写的内容了，为什么？因为书读的少了，自然写不出来什么内容，所以，每天地铁上1个小时的时间要充分利用起来！&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】项目中引入第三方分享库Mob</title><link>https://lipeng1667.github.io/blog/2016-07-29-android%E9%A1%B9%E7%9B%AE%E4%B8%AD%E5%BC%95%E5%85%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%88%86%E4%BA%AB%E5%BA%93mob</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-07-29-android%E9%A1%B9%E7%9B%AE%E4%B8%AD%E5%BC%95%E5%85%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%88%86%E4%BA%AB%E5%BA%93mob</guid><description>社交网络的发展让众多热点和项目能呈现病毒式的传播，因此目前移动APP中的分享功能就显得举足轻重，而各大社交平台例如Fackbook，Twitter，微信，微博，QQ等，都提供了自己的第三方开发者平台，方便应用能接入自己的平台。与此同时也给开发者带来的一定的影响：如此众多的社交平台，如果每一个都要在代码中自己实现，工作量会非常大，因为，作为国内做的较好的分享集成库Mob就成为众多开发者的选择。这里我</description><pubDate>Fri, 29 Jul 2016 02:59:14 GMT</pubDate><content:encoded>&lt;p&gt;社交网络的发展让众多热点和项目能呈现病毒式的传播，因此目前移动APP中的分享功能就显得举足轻重，而各大社交平台例如Fackbook，Twitter，微信，微博，QQ等，都提供了自己的第三方开发者平台，方便应用能接入自己的平台。与此同时也给开发者带来的一定的影响：如此众多的社交平台，如果每一个都要在代码中自己实现，工作量会非常大，因为，作为国内做的较好的分享集成库Mob就成为众多开发者的选择。&lt;br&gt;
+另外之前为什么停止写总结是因为每周除了贴上RescueTime的开销后，没什么别的可以写的内容了，为什么？因为书读的少了，自然写不出来什么内容，所以，每天地铁上1个小时的时间要充分利用起来！&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】项目中引入第三方分享库Mob</title><link>https://lipeng1667.github.io/blog/2016-07-29-android%E9%A1%B9%E7%9B%AE%E4%B8%AD%E5%BC%95%E5%85%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%88%86%E4%BA%AB%E5%BA%93mob</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-07-29-android%E9%A1%B9%E7%9B%AE%E4%B8%AD%E5%BC%95%E5%85%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%88%86%E4%BA%AB%E5%BA%93mob</guid><description>社交网络的发展让众多热点和项目能呈现病毒式的传播，因此目前移动APP中的分享功能就显得举足轻重，而各大社交平台例如Fackbook，Twitter，微信，微博，QQ等，都提供了自己的第三方开发者平台，方便应用能接入自己的平台。与此同时也给开发者带来的一定的影响：如此众多的社交平台，如果每一个都要在代码中自己实现，工作量会非常大，因为，作为国内做的较好的分享集成库Mob就成为众多开发者的选择。这里我</description><pubDate>Fri, 29 Jul 2016 02:59:14 GMT</pubDate><content:encoded>&lt;p&gt;社交网络的发展让众多热点和项目能呈现病毒式的传播，因此目前移动APP中的分享功能就显得举足轻重，而各大社交平台例如Fackbook，Twitter，微信，微博，QQ等，都提供了自己的第三方开发者平台，方便应用能接入自己的平台。与此同时也给开发者带来的一定的影响：如此众多的社交平台，如果每一个都要在代码中自己实现，工作量会非常大，因为，作为国内做的较好的分享集成库Mob就成为众多开发者的选择。&lt;br&gt;
 这里我就介绍下如何在Android Studio中引入Mob库。&lt;/p&gt;
 &lt;p&gt;写在前面:&lt;br&gt;
 关于如何到各大社交平台上申请APP id的过程大同小异且并不复杂，本篇博文就不再详细介绍，可以参考&lt;a href=&quot;http://www.cnblogs.com/smyhvae/p/4585340.html&quot;&gt;这篇文章&lt;/a&gt;，我本人最开始也是根据里面的步骤一步一步来的。这里我重点说一下其中最重要的环节：&lt;strong&gt;导入SDK&lt;/strong&gt;。&lt;/p&gt;
@@ -6792,7 +6794,7 @@ phpinfo();
 &lt;p&gt;把 &lt;code&gt;ShareSDK for Android/Libs/MainLibs/libs&lt;/code&gt;目录下的所有jar文件，拷贝至 &lt;code&gt;sharesdk/libs&lt;/code&gt;文件夹中。&lt;br&gt;
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160729/09.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;经过这3步，我们的第三方库就成功导入了。接下来的步骤，继续参见&lt;a href=&quot;http://wiki.mob.com/Android_%E5%BF%AB%E9%80%9F%E9%9B%86%E6%88%90%E6%8C%87%E5%8D%97/&quot;&gt;Mob官网&lt;/a&gt; 或者 &lt;a href=&quot;http://www.cnblogs.com/smyhvae/p/4585340.html&quot;&gt;这篇文章&lt;/a&gt;中的步骤。&lt;/p&gt;
-&lt;p&gt;有任何疑问，欢迎在下面留言。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】Handler Class Should be Static or Leaks Occur 警告原因及处理</title><link>https://lipeng1667.github.io/blog/2016-06-23-androidhandler-class-should-be-static-or-leaks-occur-%E8%AD%A6%E5%91%8A%E5%8E%9F%E5%9B%A0%E5%8F%8A%E5%A4%84%E7%90%86</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-06-23-androidhandler-class-should-be-static-or-leaks-occur-%E8%AD%A6%E5%91%8A%E5%8E%9F%E5%9B%A0%E5%8F%8A%E5%A4%84%E7%90%86</guid><description>最近开始优化以前程序中的代码，目标是消除掉所有的警告。然后今天就碰到了使用Handler时的一条警告信息： This Handler class should be static or leaks might occur下面我们来详细分析一下这条警告的由来及相应的解决办法。</description><pubDate>Thu, 23 Jun 2016 12:17:44 GMT</pubDate><content:encoded>&lt;p&gt;最近开始优化以前程序中的代码，目标是消除掉所有的警告。然后今天就碰到了使用Handler时的一条警告信息：&lt;/p&gt;
+&lt;p&gt;有任何疑问，欢迎在下面留言。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】Handler Class Should be Static or Leaks Occur 警告原因及处理</title><link>https://lipeng1667.github.io/blog/2016-06-23-androidhandler-class-should-be-static-or-leaks-occur-%E8%AD%A6%E5%91%8A%E5%8E%9F%E5%9B%A0%E5%8F%8A%E5%A4%84%E7%90%86</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-06-23-androidhandler-class-should-be-static-or-leaks-occur-%E8%AD%A6%E5%91%8A%E5%8E%9F%E5%9B%A0%E5%8F%8A%E5%A4%84%E7%90%86</guid><description>最近开始优化以前程序中的代码，目标是消除掉所有的警告。然后今天就碰到了使用Handler时的一条警告信息： This Handler class should be static or leaks might occur下面我们来详细分析一下这条警告的由来及相应的解决办法。</description><pubDate>Thu, 23 Jun 2016 12:17:44 GMT</pubDate><content:encoded>&lt;p&gt;最近开始优化以前程序中的代码，目标是消除掉所有的警告。然后今天就碰到了使用Handler时的一条警告信息：&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;This Handler class should be static or leaks might occur&lt;/code&gt;&lt;br&gt;
 下面我们来详细分析一下这条警告的由来及相应的解决办法。&lt;/p&gt;
 &lt;p&gt;通常我们习惯于在UI主线程中直接这样使用一个Handler类：&lt;/p&gt;
@@ -6891,7 +6893,7 @@ phpinfo();
         }        
     }
 }
-&lt;/code&gt;&lt;/pre&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【MAC】程序员如何优雅地使用Mac</title><link>https://lipeng1667.github.io/blog/2016-04-01-%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8mac</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-04-01-%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8mac</guid><description>知乎上有一篇帖子，名字叫做程序员如何优雅地使用Mac， 原帖请戳这里。正好最近我也刚把新到的Mac本从头开始整理了一遍我使用到的非常不错的软件安装及配置方法。下面就依次详细记录一下。</description><pubDate>Fri, 01 Apr 2016 11:58:10 GMT</pubDate><content:encoded>&lt;p&gt;知乎上有一篇帖子，名字叫做&lt;em&gt;程序员如何优雅地使用Mac&lt;/em&gt;， 原帖请戳&lt;a href=&quot;https://www.zhihu.com/question/20873070&quot;&gt;这里&lt;/a&gt;。&lt;br&gt;
+&lt;/code&gt;&lt;/pre&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【MAC】程序员如何优雅地使用Mac</title><link>https://lipeng1667.github.io/blog/2016-04-01-%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8mac</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-04-01-%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8mac</guid><description>知乎上有一篇帖子，名字叫做程序员如何优雅地使用Mac， 原帖请戳这里。正好最近我也刚把新到的Mac本从头开始整理了一遍我使用到的非常不错的软件安装及配置方法。下面就依次详细记录一下。</description><pubDate>Fri, 01 Apr 2016 11:58:10 GMT</pubDate><content:encoded>&lt;p&gt;知乎上有一篇帖子，名字叫做&lt;em&gt;程序员如何优雅地使用Mac&lt;/em&gt;， 原帖请戳&lt;a href=&quot;https://www.zhihu.com/question/20873070&quot;&gt;这里&lt;/a&gt;。&lt;br&gt;
 正好最近我也刚把新到的Mac本从头开始整理了一遍我使用到的非常不错的软件安装及配置方法。下面就依次详细记录一下。&lt;/p&gt;
 &lt;h1&gt;XtraFinder&lt;/h1&gt;
 &lt;p&gt;话说Mac系统自带的Finder总是感觉少点什么，除了剪切，就是在不同的文件夹下面粘贴文件比较麻烦，你不得不同时打开好几个Finder文件夹来进行文件的复制或者剪切操作。有了XtraFinder就方便多了。&lt;br&gt;
@@ -6932,7 +6934,7 @@ XtraFinder 下载地址：&lt;a href=&quot;http://pan.baidu.com/s/1mhZ7nyo&quot;
 &lt;li&gt;完成上一步后，再次回到步骤2中的界面，试着点击左下角的+号，是不是发现已经可以添加workflows了？那么最后就只需要把你找到的workflows拖到左侧的栏目中就完成添加了！&lt;/li&gt;
 &lt;/ol&gt;
 &lt;h1&gt;Brew&lt;/h1&gt;
-&lt;p&gt;在我的上一篇Blog &lt;a href=&quot;/2016/03/31/%E3%80%90Blog%E3%80%91Hexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BABlog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95/&quot;&gt;Hexo搭建个人Blog全过程记录&lt;/a&gt; 中，开篇就介绍了Brew的安装。&lt;br&gt;
+&lt;p&gt;在我的上一篇Blog &lt;a href=&quot;/blog/2016-03-31-bloghexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BAblog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95&quot;&gt;Hexo搭建个人Blog全过程记录&lt;/a&gt; 中，开篇就介绍了Brew的安装。&lt;br&gt;
 同样Brew也是个神器，很多小工具可以通过很简单的&lt;code&gt;brew install xxx&lt;/code&gt;和&lt;code&gt;brew uninstall xxx&lt;/code&gt;完成安装和卸载。&lt;br&gt;
 安装过程也同样非常简单：&lt;br&gt;
 在命令行中敲下下面的代码然后回车就好了。&lt;/p&gt;
@@ -7001,7 +7003,7 @@ Dash在App Store中有免费下载。这里就不多做介绍了，需要下载�
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160403/13.webp&quot; alt=&quot;&quot;&gt;&lt;br&gt;
 安装地址如下：&lt;a href=&quot;http://pan.baidu.com/s/1hs1zIBy&quot;&gt;http://pan.baidu.com/s/1hs1zIBy&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;好了，到这里基本上我这里的东西都贡献完了，以后发现有更好的再随时往里面添加把。&lt;br&gt;
-如果有问题，欢迎在文章下面留言。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Blog】Hexo搭建个人Blog全过程记录</title><link>https://lipeng1667.github.io/blog/2016-03-31-bloghexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BAblog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-31-bloghexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BAblog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95</guid><description>自动使用Hexo搭建Blog之后，觉得写Blog更加有动力了。之前的配置弄完就弄好了，这次新的Mac到手后，重新整理了下搭建Hexo的步骤，所有用到的东西都记录下，一是防自己忘记，二是给其他想用Hexo搭建博客的童鞋们指点个道路。</description><pubDate>Thu, 31 Mar 2016 13:11:39 GMT</pubDate><content:encoded>&lt;p&gt;自动使用Hexo搭建Blog之后，觉得写Blog更加有动力了。之前的配置弄完就弄好了，这次新的Mac到手后，重新整理了下搭建Hexo的步骤，所有用到的东西都记录下，一是防自己忘记，二是给其他想用Hexo搭建博客的童鞋们指点个道路。&lt;/p&gt;
+如果有问题，欢迎在文章下面留言。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Blog】Hexo搭建个人Blog全过程记录</title><link>https://lipeng1667.github.io/blog/2016-03-31-bloghexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BAblog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-31-bloghexo%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BAblog%E5%85%A8%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95</guid><description>自动使用Hexo搭建Blog之后，觉得写Blog更加有动力了。之前的配置弄完就弄好了，这次新的Mac到手后，重新整理了下搭建Hexo的步骤，所有用到的东西都记录下，一是防自己忘记，二是给其他想用Hexo搭建博客的童鞋们指点个道路。</description><pubDate>Thu, 31 Mar 2016 13:11:39 GMT</pubDate><content:encoded>&lt;p&gt;自动使用Hexo搭建Blog之后，觉得写Blog更加有动力了。之前的配置弄完就弄好了，这次新的Mac到手后，重新整理了下搭建Hexo的步骤，所有用到的东西都记录下，一是防自己忘记，二是给其他想用Hexo搭建博客的童鞋们指点个道路。&lt;/p&gt;
 &lt;h1&gt;安装Brew&lt;/h1&gt;
 &lt;p&gt;Brew（又叫Homebrew）是一个很有用的工具，&lt;a href=&quot;http://brew.sh/&quot;&gt;官网&lt;/a&gt;中有这么一句话：&lt;br&gt;
 &lt;code&gt;Homebrew installs the stuff you need that Apple didn’t.&lt;/code&gt;&lt;br&gt;
@@ -7009,8 +7011,10 @@ Dash在App Store中有免费下载。这里就不多做介绍了，需要下载�
 打开终端，输入下面的代码：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;/usr/bin/ruby -e &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)&quot;
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;安装的过程如下，中间可能让你输入root的密码，完成后就安装好了。&lt;br&gt;
-&lt;img src=&quot;http://www.microwu.com/MichaelLee/20160401/1.png&quot; alt=&quot;1&quot;&gt;&lt;/p&gt;
+&lt;p&gt;安装的过程如下，中间可能让你输入root的密码，完成后就安装好了。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;（注：原外部配图 &lt;code&gt;1.png&lt;/code&gt; 已失效）&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
 &lt;h1&gt;安装wget(optional)&lt;/h1&gt;
 &lt;p&gt;注：&lt;br&gt;
 如果选择用wget下载node就继续，如果直接从官网下载安装Node直接跳过此步骤进入下一步。不过wget确实比较强大，建议大家还是顺手安装了吧，后面很多下载都可以抛弃curl了，直接用wget。&lt;/p&gt;
@@ -7018,11 +7022,13 @@ Dash在App Store中有免费下载。这里就不多做介绍了，需要下载�
 Mac自带了curl，但是wget显然比自带的功能要强大。如果我们成功安装了Brew，那么wget的安装方法也非常简单，因为在brew的官网上面就赫然在列wget的安装语句：&lt;/p&gt;
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;brew install wget
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;安装过程如下，稍等片刻就安装完成了。&lt;br&gt;
-&lt;img src=&quot;http://www.microwu.com/MichaelLee/20160401/2.png&quot; alt=&quot;2&quot;&gt;&lt;/p&gt;
+&lt;p&gt;安装过程如下，稍等片刻就安装完成了。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;（注：原外部配图 &lt;code&gt;2.png&lt;/code&gt; 已失效）&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
 &lt;h1&gt;安装Node.js&lt;/h1&gt;
 &lt;p&gt;因为Hexo是依赖于Node的，所以我们需要先安装Node.js&lt;br&gt;
-从官网 (&lt;a href=&quot;https://nodejs.org/en/&quot;&gt;https://nodejs.org/en/)[https://nodejs.org/en/]&lt;/a&gt;[https://nodejs.org/en/]) 上面直接下载就好了，然后一路next下去。&lt;/p&gt;
+从官网 (&lt;a href=&quot;https://nodejs.org/en/&quot;&gt;https://nodejs.org/en/&lt;/a&gt;) 上面直接下载就好了，然后一路next下去。&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160404/5.webp&quot; alt=&quot;5&quot;&gt;&lt;br&gt;
 我是安装的4.4.2版本。&lt;/p&gt;
 &lt;h1&gt;安装hexo&lt;/h1&gt;
@@ -7030,7 +7036,9 @@ Mac自带了curl，但是wget显然比自带的功能要强大。如果我们成
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;npm install -g hexo
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;因为如果不在root用户下会报错误：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;http://www.microwu.com/MichaelLee/20160401/4.png&quot; alt=&quot;4&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;（注：原外部配图 &lt;code&gt;4.png&lt;/code&gt; 已失效）&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
 &lt;p&gt;如果你的程序成功的完成了完成了安装，那么就ok了。我的是因为之前node安装过程中出了些小问题，最后实在没办法，只好求助官网，从官网上下载直接安装node。&lt;/p&gt;
 &lt;p&gt;下载hexo的过程可能会比较慢，猜测是因为GFW的原因，耐心等待一下&lt;/p&gt;
 &lt;p&gt;在命令行中输入 &lt;code&gt;hexo -v&lt;/code&gt;就可以看到安装的hexo的版本信息。&lt;/p&gt;
@@ -7071,7 +7079,7 @@ npm install hexo --save
 &lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;hexo s -g
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;发现很完美地恢复了之前的所有blog内容!&lt;/p&gt;
-&lt;p&gt;整个过程让我想起了宋丹丹和赵本山的小品：第一步把冰箱门打开，第二步把大象放进去，第三步把冰箱门关上。。。。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Python】脚本实现批量删除所有文件中的注释</title><link>https://lipeng1667.github.io/blog/2016-03-24-python%E8%84%9A%E6%9C%AC%E5%AE%9E%E7%8E%B0%E6%89%B9%E9%87%8F%E5%88%A0%E9%99%A4%E6%89%80%E6%9C%89%E6%96%87%E4%BB%B6%E4%B8%AD%E7%9A%84%E6%B3%A8%E9%87%8A</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-24-python%E8%84%9A%E6%9C%AC%E5%AE%9E%E7%8E%B0%E6%89%B9%E9%87%8F%E5%88%A0%E9%99%A4%E6%89%80%E6%9C%89%E6%96%87%E4%BB%B6%E4%B8%AD%E7%9A%84%E6%B3%A8%E9%87%8A</guid><description>为什么会有这个需求？呃，不知道众程序猿们有没有听过这么一个笑话，大意说从前有个很努力的程序员，每天不断地优化服务器上的代码，但是因为工作量看起来没有那么大，而被不懂代码的上司认为工作不积极，于是该程序员直接把所有注释全部删除，然后离职了。。。</description><pubDate>Thu, 24 Mar 2016 14:53:13 GMT</pubDate><content:encoded>&lt;p&gt;为什么会有这个需求？&lt;br&gt;
+&lt;p&gt;整个过程让我想起了宋丹丹和赵本山的小品：第一步把冰箱门打开，第二步把大象放进去，第三步把冰箱门关上。。。。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Python】脚本实现批量删除所有文件中的注释</title><link>https://lipeng1667.github.io/blog/2016-03-24-python%E8%84%9A%E6%9C%AC%E5%AE%9E%E7%8E%B0%E6%89%B9%E9%87%8F%E5%88%A0%E9%99%A4%E6%89%80%E6%9C%89%E6%96%87%E4%BB%B6%E4%B8%AD%E7%9A%84%E6%B3%A8%E9%87%8A</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-24-python%E8%84%9A%E6%9C%AC%E5%AE%9E%E7%8E%B0%E6%89%B9%E9%87%8F%E5%88%A0%E9%99%A4%E6%89%80%E6%9C%89%E6%96%87%E4%BB%B6%E4%B8%AD%E7%9A%84%E6%B3%A8%E9%87%8A</guid><description>为什么会有这个需求？呃，不知道众程序猿们有没有听过这么一个笑话，大意说从前有个很努力的程序员，每天不断地优化服务器上的代码，但是因为工作量看起来没有那么大，而被不懂代码的上司认为工作不积极，于是该程序员直接把所有注释全部删除，然后离职了。。。</description><pubDate>Thu, 24 Mar 2016 14:53:13 GMT</pubDate><content:encoded>&lt;p&gt;为什么会有这个需求？&lt;br&gt;
 呃，不知道众程序猿们有没有听过这么一个笑话，大意说从前有个很努力的程序员，每天不断地优化服务器上的代码，但是因为工作量看起来没有那么大，而被不懂代码的上司认为工作不积极，于是该程序员直接把所有注释全部删除，然后离职了。。。&lt;/p&gt;
 &lt;p&gt;我就是膜拜一下这个前辈，然后就顺便想研究下如果全部删除注释，该怎么借助脚本实现。作为码农，一定不能勤奋了，原本可能花2个小时手动删除就能完事的任务一定要花一整天去研究怎么来写这个脚本达到批量删除的目的。&lt;/p&gt;
 &lt;p&gt;这段代码就是这样来的。。。&lt;/p&gt;
@@ -7204,7 +7212,7 @@ trim_dir(top_dir)
 &lt;p&gt;一定要备份一下你的原文件！&lt;br&gt;
 一定要备份一下你的原文件！&lt;br&gt;
 一定要备份一下你的原文件！&lt;/p&gt;
-&lt;p&gt;别怪我重要的事情没有说3遍。如果有问题了，就自己改下脚本的逻辑，每个人的注释习惯不一样。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【iOS】火星坐标和地球坐标的转换</title><link>https://lipeng1667.github.io/blog/2016-03-24-ios%E7%81%AB%E6%98%9F%E5%9D%90%E6%A0%87%E5%92%8C%E5%9C%B0%E7%90%83%E5%9D%90%E6%A0%87%E7%9A%84%E8%BD%AC%E6%8D%A2</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-24-ios%E7%81%AB%E6%98%9F%E5%9D%90%E6%A0%87%E5%92%8C%E5%9C%B0%E7%90%83%E5%9D%90%E6%A0%87%E7%9A%84%E8%BD%AC%E6%8D%A2</guid><description>不知道大家有没有遇到过这样的情况，在APP上开启定位，会发现自己所在的位置和地图上会有一定的偏差，前2年的时候这个问题特别严重，记得快的打车（那会儿还没有和滴滴合并）的坐标也会出现这种问题。我之所以记录这个是发现不少记录运动轨迹的应用（例如乐心），包括一大票水土不服的国外优秀运动APP不少还有这个问题。 为什么会出现这样的情况呢？</description><pubDate>Thu, 24 Mar 2016 14:17:10 GMT</pubDate><content:encoded>&lt;p&gt;不知道大家有没有遇到过这样的情况，在APP上开启定位，会发现自己所在的位置和地图上会有一定的偏差，前2年的时候这个问题特别严重，记得快的打车（那会儿还没有和滴滴合并）的坐标也会出现这种问题。我之所以记录这个是发现不少记录运动轨迹的应用（例如乐心），包括一大票水土不服的国外优秀运动APP不少还有这个问题。&lt;/p&gt;
+&lt;p&gt;别怪我重要的事情没有说3遍。如果有问题了，就自己改下脚本的逻辑，每个人的注释习惯不一样。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【iOS】火星坐标和地球坐标的转换</title><link>https://lipeng1667.github.io/blog/2016-03-24-ios%E7%81%AB%E6%98%9F%E5%9D%90%E6%A0%87%E5%92%8C%E5%9C%B0%E7%90%83%E5%9D%90%E6%A0%87%E7%9A%84%E8%BD%AC%E6%8D%A2</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-24-ios%E7%81%AB%E6%98%9F%E5%9D%90%E6%A0%87%E5%92%8C%E5%9C%B0%E7%90%83%E5%9D%90%E6%A0%87%E7%9A%84%E8%BD%AC%E6%8D%A2</guid><description>不知道大家有没有遇到过这样的情况，在APP上开启定位，会发现自己所在的位置和地图上会有一定的偏差，前2年的时候这个问题特别严重，记得快的打车（那会儿还没有和滴滴合并）的坐标也会出现这种问题。我之所以记录这个是发现不少记录运动轨迹的应用（例如乐心），包括一大票水土不服的国外优秀运动APP不少还有这个问题。 为什么会出现这样的情况呢？</description><pubDate>Thu, 24 Mar 2016 14:17:10 GMT</pubDate><content:encoded>&lt;p&gt;不知道大家有没有遇到过这样的情况，在APP上开启定位，会发现自己所在的位置和地图上会有一定的偏差，前2年的时候这个问题特别严重，记得快的打车（那会儿还没有和滴滴合并）的坐标也会出现这种问题。我之所以记录这个是发现不少记录运动轨迹的应用（例如乐心），包括一大票水土不服的国外优秀运动APP不少还有这个问题。&lt;/p&gt;
 &lt;p&gt;为什么会出现这样的情况呢？&lt;/p&gt;
 &lt;h1&gt;火星坐标&lt;/h1&gt;
 &lt;p&gt;我们先来认识一个只有在我大天朝才会出现的词：&lt;strong&gt;火星坐标&lt;/strong&gt;&lt;br&gt;
@@ -7295,7 +7303,7 @@ trim_dir(top_dir)
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;亲测这套代码在iOS上面是可以完美转换地球坐标到火星坐标。&lt;br&gt;
 因为年代久远还是用objective-c写的，不过在swift中使用也没有问题吧。&lt;br&gt;
-我刚想起来博客地址迁移，没有把在Swift中使用objective-c编写的库的方法迁移过来。回头把那篇文章迁移过来，然后再更新下链接吧~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】AsyncTask类实现轻量级的异步操作</title><link>https://lipeng1667.github.io/blog/2016-03-23-androidasynctask%E7%B1%BB%E5%AE%9E%E7%8E%B0%E8%BD%BB%E9%87%8F%E7%BA%A7%E7%9A%84%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-23-androidasynctask%E7%B1%BB%E5%AE%9E%E7%8E%B0%E8%BD%BB%E9%87%8F%E7%BA%A7%E7%9A%84%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C</guid><description>实际开发过程中，我们难免会遇到需要异步操作的场景: 例如用户下载升级文件，要让用户能够看到下载进度，同时完成后能点击安装，那下载的过程就是在另一个线程中完成，同时进度的显示则是要实时通知到UI主线程中的。类似这样的轻量级的异步操作还有很多，那Android就给我们提供了一个方便的类AsyncTask来实现。</description><pubDate>Wed, 23 Mar 2016 01:29:42 GMT</pubDate><content:encoded>&lt;p&gt;实际开发过程中，我们难免会遇到需要异步操作的场景:&lt;/p&gt;
+我刚想起来博客地址迁移，没有把在Swift中使用objective-c编写的库的方法迁移过来。回头把那篇文章迁移过来，然后再更新下链接吧~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】AsyncTask类实现轻量级的异步操作</title><link>https://lipeng1667.github.io/blog/2016-03-23-androidasynctask%E7%B1%BB%E5%AE%9E%E7%8E%B0%E8%BD%BB%E9%87%8F%E7%BA%A7%E7%9A%84%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-03-23-androidasynctask%E7%B1%BB%E5%AE%9E%E7%8E%B0%E8%BD%BB%E9%87%8F%E7%BA%A7%E7%9A%84%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C</guid><description>实际开发过程中，我们难免会遇到需要异步操作的场景: 例如用户下载升级文件，要让用户能够看到下载进度，同时完成后能点击安装，那下载的过程就是在另一个线程中完成，同时进度的显示则是要实时通知到UI主线程中的。类似这样的轻量级的异步操作还有很多，那Android就给我们提供了一个方便的类AsyncTask来实现。</description><pubDate>Wed, 23 Mar 2016 01:29:42 GMT</pubDate><content:encoded>&lt;p&gt;实际开发过程中，我们难免会遇到需要异步操作的场景:&lt;/p&gt;
 &lt;p&gt;例如用户下载升级文件，要让用户能够看到下载进度，同时完成后能点击安装，那下载的过程就是在另一个线程中完成，同时进度的显示则是要实时通知到UI主线程中的。&lt;br&gt;
 类似这样的轻量级的异步操作还有很多，那Android就给我们提供了一个方便的类&lt;code&gt;AsyncTask&lt;/code&gt;来实现。&lt;/p&gt;
 &lt;p&gt;照旧先上代码&lt;/p&gt;
@@ -7411,7 +7419,7 @@ trim_dir(top_dir)
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;onProgressUpdate 和 onPostExecute&lt;/h2&gt;
 &lt;p&gt;这两个方法也能从字面上理解出来，一个是进度的更新，一个是完成之后的更新。这里就不再展开罗列了。&lt;br&gt;
-进度的更新我们可以做一个进度条，显示下载的进度；完成之后的动作比如说是否提示用户安装等等。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】设置全局变量的两种方法</title><link>https://lipeng1667.github.io/blog/2016-02-14-android%E8%AE%BE%E7%BD%AE%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E6%B3%95</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-14-android%E8%AE%BE%E7%BD%AE%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E6%B3%95</guid><description>说到全局变量，可能在教科书里面都不建议我们使用，但是在实际开发过程中，会发现全局变量其实带来了很大的便捷性。虽然Android在不同的Activity切换时可以把要传递的值传到Intent里面（iOS中也有类似的方法），但是当我们应用的页面很多，逻辑渐渐复杂了之后，全局变量就带来了非常大的便利。</description><pubDate>Sun, 14 Feb 2016 02:39:07 GMT</pubDate><content:encoded>&lt;p&gt;说到全局变量，可能在教科书里面都不建议我们使用，但是在实际开发过程中，会发现全局变量其实带来了很大的便捷性。虽然Android在不同的Activity切换时可以把要传递的值传到Intent里面（iOS中也有类似的方法），但是当我们应用的页面很多，逻辑渐渐复杂了之后，全局变量就带来了非常大的便利。&lt;/p&gt;
+进度的更新我们可以做一个进度条，显示下载的进度；完成之后的动作比如说是否提示用户安装等等。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】设置全局变量的两种方法</title><link>https://lipeng1667.github.io/blog/2016-02-14-android%E8%AE%BE%E7%BD%AE%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E6%B3%95</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-14-android%E8%AE%BE%E7%BD%AE%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E6%B3%95</guid><description>说到全局变量，可能在教科书里面都不建议我们使用，但是在实际开发过程中，会发现全局变量其实带来了很大的便捷性。虽然Android在不同的Activity切换时可以把要传递的值传到Intent里面（iOS中也有类似的方法），但是当我们应用的页面很多，逻辑渐渐复杂了之后，全局变量就带来了非常大的便利。</description><pubDate>Sun, 14 Feb 2016 02:39:07 GMT</pubDate><content:encoded>&lt;p&gt;说到全局变量，可能在教科书里面都不建议我们使用，但是在实际开发过程中，会发现全局变量其实带来了很大的便捷性。虽然Android在不同的Activity切换时可以把要传递的值传到Intent里面（iOS中也有类似的方法），但是当我们应用的页面很多，逻辑渐渐复杂了之后，全局变量就带来了非常大的便利。&lt;/p&gt;
 &lt;p&gt;我个人总结了之后，把全局变量分成了两大类：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;程序生命周期之外的全局变量
@@ -7495,7 +7503,7 @@ public class CommonVariables extends Application {
         android:theme=&quot;@style/AppTheme&quot; &gt;
         ...
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;添加&lt;code&gt;android:name=&quot;.Utils.CommonVariables&quot;&lt;/code&gt;属性&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】自定义BaseActivity类统计程序切入后台时间</title><link>https://lipeng1667.github.io/blog/2016-02-11-android%E8%87%AA%E5%AE%9A%E4%B9%89baseactivity%E7%B1%BB%E7%BB%9F%E8%AE%A1%E7%A8%8B%E5%BA%8F%E5%88%87%E5%85%A5%E5%90%8E%E5%8F%B0%E6%97%B6%E9%97%B4</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-11-android%E8%87%AA%E5%AE%9A%E4%B9%89baseactivity%E7%B1%BB%E7%BB%9F%E8%AE%A1%E7%A8%8B%E5%BA%8F%E5%88%87%E5%85%A5%E5%90%8E%E5%8F%B0%E6%97%B6%E9%97%B4</guid><description>我们在使用应用程序的时候，会遇到这样的需求：当程序被切换到后台运行（按Home键）一段比较长的时间，重现召唤到前台的时候，可能需要重新登录或者重新显示广告页面，表示我们的应用已经长时间处于非活动状态，相当于重新进行了一次重启应用的过程。本篇Blog就来介绍下如果自定义一个BaseActivity，程序的所有Activity均继承自这个自定义的BaseActivity，当应用切换到后台时，启动一个本</description><pubDate>Thu, 11 Feb 2016 08:26:34 GMT</pubDate><content:encoded>&lt;p&gt;我们在使用应用程序的时候，会遇到这样的需求：当程序被切换到后台运行（按Home键）一段比较长的时间，重现召唤到前台的时候，可能需要重新登录或者重新显示广告页面，表示我们的应用已经长时间处于非活动状态，相当于重新进行了一次重启应用的过程。&lt;br&gt;
+&lt;p&gt;添加&lt;code&gt;android:name=&quot;.Utils.CommonVariables&quot;&lt;/code&gt;属性&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】自定义BaseActivity类统计程序切入后台时间</title><link>https://lipeng1667.github.io/blog/2016-02-11-android%E8%87%AA%E5%AE%9A%E4%B9%89baseactivity%E7%B1%BB%E7%BB%9F%E8%AE%A1%E7%A8%8B%E5%BA%8F%E5%88%87%E5%85%A5%E5%90%8E%E5%8F%B0%E6%97%B6%E9%97%B4</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-11-android%E8%87%AA%E5%AE%9A%E4%B9%89baseactivity%E7%B1%BB%E7%BB%9F%E8%AE%A1%E7%A8%8B%E5%BA%8F%E5%88%87%E5%85%A5%E5%90%8E%E5%8F%B0%E6%97%B6%E9%97%B4</guid><description>我们在使用应用程序的时候，会遇到这样的需求：当程序被切换到后台运行（按Home键）一段比较长的时间，重现召唤到前台的时候，可能需要重新登录或者重新显示广告页面，表示我们的应用已经长时间处于非活动状态，相当于重新进行了一次重启应用的过程。本篇Blog就来介绍下如果自定义一个BaseActivity，程序的所有Activity均继承自这个自定义的BaseActivity，当应用切换到后台时，启动一个本</description><pubDate>Thu, 11 Feb 2016 08:26:34 GMT</pubDate><content:encoded>&lt;p&gt;我们在使用应用程序的时候，会遇到这样的需求：当程序被切换到后台运行（按Home键）一段比较长的时间，重现召唤到前台的时候，可能需要重新登录或者重新显示广告页面，表示我们的应用已经长时间处于非活动状态，相当于重新进行了一次重启应用的过程。&lt;br&gt;
 本篇Blog就来介绍下如果自定义一个BaseActivity，程序的所有Activity均继承自这个自定义的BaseActivity，当应用切换到后台时，启动一个本地服务，记录应用切换到后台的时间。&lt;/p&gt;
 &lt;h1&gt;自定义BaseActivity类&lt;/h1&gt;
 &lt;p&gt;我们直接来看自定义的BaseActivity类的源代码。&lt;/p&gt;
@@ -7731,7 +7739,7 @@ public class ClockService extends Service {
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;基本到这里，该介绍的关键点都讲到了。之后的程序中，所有的Activity都继承自我们自定义的&lt;code&gt;BaseActivity&lt;/code&gt;类，这样程序无论在任何一个页面点击Home键切换到后台，超过我们设定的阈值后，重新切回前台就可以执行我们设定的重新登录的动作，无论是重新登录还是显示广告页面等等。&lt;br&gt;
 最后在说一点Tips：&lt;br&gt;
-为了大家阅读方便，很多应该当地定义的常量值我都用数字直接写了，例如超时的阈值10秒；每1000豪秒发送的广播间隔等。规范的写法应该是在一个单独的常量类中讲这些值设定好。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Python学习之路1】字符串的换行/引入其他py文件</title><link>https://lipeng1667.github.io/blog/2016-02-05-python%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E6%8D%A2%E8%A1%8C-%E5%BC%95%E5%85%A5%E5%85%B6%E4%BB%96py%E6%96%87%E4%BB%B6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-05-python%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E6%8D%A2%E8%A1%8C-%E5%BC%95%E5%85%A5%E5%85%B6%E4%BB%96py%E6%96%87%E4%BB%B6</guid><description>这一系列blog用来记录python学习过程中积累的知识点吧。个人感觉在IT行业，最快地掌握知识点的方法就是用到实际中去，比如依托于一个项目，比如自己真正地去搞一个东西，在这个过程中的学习是非常高效而且记忆深刻的。后面准备把自己用python写的爬北邮人论坛的过程总结一下，今天就先介绍两个零碎的知识点：字符串的换行和引入其他py文件。 注意：我使用的python版本是3.5</description><pubDate>Fri, 05 Feb 2016 05:00:55 GMT</pubDate><content:encoded>&lt;p&gt;这一系列blog用来记录python学习过程中积累的知识点吧。个人感觉在IT行业，最快地掌握知识点的方法就是用到实际中去，比如依托于一个项目，比如自己真正地去搞一个东西，在这个过程中的学习是非常高效而且记忆深刻的。后面准备把自己用python写的爬北邮人论坛的过程总结一下，今天就先介绍两个零碎的知识点：字符串的换行和引入其他py文件。&lt;/p&gt;
+为了大家阅读方便，很多应该当地定义的常量值我都用数字直接写了，例如超时的阈值10秒；每1000豪秒发送的广播间隔等。规范的写法应该是在一个单独的常量类中讲这些值设定好。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Python学习之路1】字符串的换行/引入其他py文件</title><link>https://lipeng1667.github.io/blog/2016-02-05-python%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E6%8D%A2%E8%A1%8C-%E5%BC%95%E5%85%A5%E5%85%B6%E4%BB%96py%E6%96%87%E4%BB%B6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-05-python%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E6%8D%A2%E8%A1%8C-%E5%BC%95%E5%85%A5%E5%85%B6%E4%BB%96py%E6%96%87%E4%BB%B6</guid><description>这一系列blog用来记录python学习过程中积累的知识点吧。个人感觉在IT行业，最快地掌握知识点的方法就是用到实际中去，比如依托于一个项目，比如自己真正地去搞一个东西，在这个过程中的学习是非常高效而且记忆深刻的。后面准备把自己用python写的爬北邮人论坛的过程总结一下，今天就先介绍两个零碎的知识点：字符串的换行和引入其他py文件。 注意：我使用的python版本是3.5</description><pubDate>Fri, 05 Feb 2016 05:00:55 GMT</pubDate><content:encoded>&lt;p&gt;这一系列blog用来记录python学习过程中积累的知识点吧。个人感觉在IT行业，最快地掌握知识点的方法就是用到实际中去，比如依托于一个项目，比如自己真正地去搞一个东西，在这个过程中的学习是非常高效而且记忆深刻的。后面准备把自己用python写的爬北邮人论坛的过程总结一下，今天就先介绍两个零碎的知识点：字符串的换行和引入其他py文件。&lt;/p&gt;
 &lt;p&gt;注意：我使用的python版本是3.5&lt;/p&gt;
 &lt;h1&gt;处理非常长的字符串&lt;/h1&gt;
 &lt;p&gt;如果你的字符串很长，那么改如何处理呢？直接回车是不行的，就像这样子：&lt;br&gt;
@@ -7855,7 +7863,7 @@ dir(builtins)
 &lt;pre&gt;&lt;code class=&quot;language-python&quot;&gt;from sound.effects import echo               # 导入echo子模块  
 from sound.effects.echo import echofilter    # 导入echo子模块中的函数或变量  
 from sound.effects import *                  # 导入__all__变量中所有的子模块
-&lt;/code&gt;&lt;/pre&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】一步一步教你从Eclipse移植项目到AndroidStudio</title><link>https://lipeng1667.github.io/blog/2016-02-05-android%E4%B8%80%E6%AD%A5%E4%B8%80%E6%AD%A5%E6%95%99%E4%BD%A0%E4%BB%8Eeclipse%E7%A7%BB%E6%A4%8D%E9%A1%B9%E7%9B%AE%E5%88%B0androidstudio</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-05-android%E4%B8%80%E6%AD%A5%E4%B8%80%E6%AD%A5%E6%95%99%E4%BD%A0%E4%BB%8Eeclipse%E7%A7%BB%E6%A4%8D%E9%A1%B9%E7%9B%AE%E5%88%B0androidstudio</guid><description>本篇Blog是从我在CSDN的个人博客中移植过来的，因为实在是受不了CSDN上blog的编辑和上传的速度了。正文如下：搞了差不多一整天，终于成功把原来在Eclipse的项目移植到了Android Studio上面。其实网上关于如何做移植已经有不少文章了，而且Android Develop的官网也有介绍，但是差不多网上的版本都已经过时，因为Android Studio和Gradle的版本更新实在是太</description><pubDate>Fri, 05 Feb 2016 02:42:14 GMT</pubDate><content:encoded>&lt;p&gt;本篇Blog是从我在CSDN的个人博客中移植过来的，因为实在是受不了CSDN上blog的编辑和上传的速度了。正文如下：&lt;br&gt;
+&lt;/code&gt;&lt;/pre&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】一步一步教你从Eclipse移植项目到AndroidStudio</title><link>https://lipeng1667.github.io/blog/2016-02-05-android%E4%B8%80%E6%AD%A5%E4%B8%80%E6%AD%A5%E6%95%99%E4%BD%A0%E4%BB%8Eeclipse%E7%A7%BB%E6%A4%8D%E9%A1%B9%E7%9B%AE%E5%88%B0androidstudio</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-05-android%E4%B8%80%E6%AD%A5%E4%B8%80%E6%AD%A5%E6%95%99%E4%BD%A0%E4%BB%8Eeclipse%E7%A7%BB%E6%A4%8D%E9%A1%B9%E7%9B%AE%E5%88%B0androidstudio</guid><description>本篇Blog是从我在CSDN的个人博客中移植过来的，因为实在是受不了CSDN上blog的编辑和上传的速度了。正文如下：搞了差不多一整天，终于成功把原来在Eclipse的项目移植到了Android Studio上面。其实网上关于如何做移植已经有不少文章了，而且Android Develop的官网也有介绍，但是差不多网上的版本都已经过时，因为Android Studio和Gradle的版本更新实在是太</description><pubDate>Fri, 05 Feb 2016 02:42:14 GMT</pubDate><content:encoded>&lt;p&gt;本篇Blog是从我在CSDN的个人博客中移植过来的，因为实在是受不了CSDN上blog的编辑和上传的速度了。正文如下：&lt;br&gt;
 搞了差不多一整天，终于成功把原来在Eclipse的项目移植到了Android Studio上面。其实网上关于如何做移植已经有不少文章了，而且Android Develop的官网也有介绍，但是差不多网上的版本都已经过时，因为&lt;strong&gt;Android Studio&lt;/strong&gt;和&lt;strong&gt;Gradle&lt;/strong&gt;的版本更新实在是太快了。。。（仿佛隐隐约约看到了从Swift1开始使用到Swift2之后的语法变化导致项目大面积语法修改的悲剧。。。）&lt;/p&gt;
 &lt;p&gt;好了，言归正传，详细记录一下整个过程。首先说一下大前提：&lt;/p&gt;
 &lt;ul&gt;
@@ -7930,7 +7938,7 @@ Expected to find exactly 1 directory.
 点击&lt;strong&gt;UTF-8&lt;/strong&gt; 选择&lt;strong&gt;GB2312&lt;/strong&gt;就ok了。&lt;br&gt;
 注意，可能是这部分的代码是你从第三方拿过来直接凑上去的，很容易出现编码上的问题，只需要改变这个文件的编码格式就可以了。不要动全局的设置。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;好了，好好享受Android Studio带给大家极致版的Coding 体验吧~~~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【AndroidStudio】分类整理Layouts中的布局文件</title><link>https://lipeng1667.github.io/blog/2016-02-03-androidstudio%E5%88%86%E7%B1%BB%E6%95%B4%E7%90%86layouts%E4%B8%AD%E7%9A%84%E5%B8%83%E5%B1%80%E6%96%87%E4%BB%B6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-03-androidstudio%E5%88%86%E7%B1%BB%E6%95%B4%E7%90%86layouts%E4%B8%AD%E7%9A%84%E5%B8%83%E5%B1%80%E6%96%87%E4%BB%B6</guid><description>好吧，这个功能需求也是因为作为一个重度强迫症患者，非常想要把layouts中的文件分类整理下。否则看到一堆Activity和Fragment等文件混在一起特别难受。更重要的原因是，如果你的工程交给别人维护，别人看到一堆布局文件压根不知道从哪里下手。又是经过一番折腾，总算把文件的布局整理成我想要的样子了。</description><pubDate>Wed, 03 Feb 2016 07:55:14 GMT</pubDate><content:encoded>&lt;p&gt;好吧，这个功能需求也是因为作为一个重度强迫症患者，非常想要把layouts中的文件分类整理下。否则看到一堆Activity和Fragment等文件混在一起特别难受。更重要的原因是，如果你的工程交给别人维护，别人看到一堆布局文件压根不知道从哪里下手。又是经过一番折腾，总算把文件的布局整理成我想要的样子了。&lt;/p&gt;
+&lt;p&gt;好了，好好享受Android Studio带给大家极致版的Coding 体验吧~~~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【AndroidStudio】分类整理Layouts中的布局文件</title><link>https://lipeng1667.github.io/blog/2016-02-03-androidstudio%E5%88%86%E7%B1%BB%E6%95%B4%E7%90%86layouts%E4%B8%AD%E7%9A%84%E5%B8%83%E5%B1%80%E6%96%87%E4%BB%B6</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-03-androidstudio%E5%88%86%E7%B1%BB%E6%95%B4%E7%90%86layouts%E4%B8%AD%E7%9A%84%E5%B8%83%E5%B1%80%E6%96%87%E4%BB%B6</guid><description>好吧，这个功能需求也是因为作为一个重度强迫症患者，非常想要把layouts中的文件分类整理下。否则看到一堆Activity和Fragment等文件混在一起特别难受。更重要的原因是，如果你的工程交给别人维护，别人看到一堆布局文件压根不知道从哪里下手。又是经过一番折腾，总算把文件的布局整理成我想要的样子了。</description><pubDate>Wed, 03 Feb 2016 07:55:14 GMT</pubDate><content:encoded>&lt;p&gt;好吧，这个功能需求也是因为作为一个重度强迫症患者，非常想要把layouts中的文件分类整理下。否则看到一堆Activity和Fragment等文件混在一起特别难受。更重要的原因是，如果你的工程交给别人维护，别人看到一堆布局文件压根不知道从哪里下手。又是经过一番折腾，总算把文件的布局整理成我想要的样子了。&lt;/p&gt;
 &lt;p&gt;先来看一张效果图：&lt;br&gt;
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160203/1.webp&quot; alt=&quot;&quot;&gt;&lt;br&gt;
 下面我们就来详细看下如何实现的吧！&lt;/p&gt;
@@ -7980,7 +7988,7 @@ You can install “Android File Grouping” plugin by Android Studio -&gt; File 
 &lt;p&gt;添加后的build.gradle文件类似这个样子&lt;br&gt;
 &lt;img src=&quot;https://lipeng1667.github.io/images/posts/20160203/5.webp&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
 &lt;p&gt;需要特别注意的是：代码中一定要把 &lt;code&gt;src/main/res/layouts&lt;/code&gt;  和 &lt;code&gt;src/main/res&lt;/code&gt; 两行代码写在最后面！！！&lt;/p&gt;
-&lt;p&gt;最后重启一下AS应该就ok了~&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】自定义带进度条的WebView，修复不弹出软键盘的BUG</title><link>https://lipeng1667.github.io/blog/2016-02-02-android%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B8%A6%E8%BF%9B%E5%BA%A6%E6%9D%A1%E7%9A%84webview%E4%BF%AE%E5%A4%8D%E4%B8%8D%E5%BC%B9%E5%87%BA%E8%BD%AF%E9%94%AE%E7%9B%98%E7%9A%84bug</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-02-android%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B8%A6%E8%BF%9B%E5%BA%A6%E6%9D%A1%E7%9A%84webview%E4%BF%AE%E5%A4%8D%E4%B8%8D%E5%BC%B9%E5%87%BA%E8%BD%AF%E9%94%AE%E7%9B%98%E7%9A%84bug</guid><description>记录下最近开发中研究的带进度条的WebView 自定义类吧。其实网上有不少这样的帖子，但是都没有一个完整的好用的例子，最关键的是，用网上的例子后有一个很明显的bug：就是遇到输入框的话没法弹出软键盘。研究了好久总算搞定了，特此记录下。</description><pubDate>Tue, 02 Feb 2016 07:31:39 GMT</pubDate><content:encoded>&lt;p&gt;记录下最近开发中研究的带进度条的WebView 自定义类吧。&lt;br&gt;
+&lt;p&gt;最后重启一下AS应该就ok了~&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item><item><title>【Android】自定义带进度条的WebView，修复不弹出软键盘的BUG</title><link>https://lipeng1667.github.io/blog/2016-02-02-android%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B8%A6%E8%BF%9B%E5%BA%A6%E6%9D%A1%E7%9A%84webview%E4%BF%AE%E5%A4%8D%E4%B8%8D%E5%BC%B9%E5%87%BA%E8%BD%AF%E9%94%AE%E7%9B%98%E7%9A%84bug</link><guid isPermaLink="true">https://lipeng1667.github.io/blog/2016-02-02-android%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B8%A6%E8%BF%9B%E5%BA%A6%E6%9D%A1%E7%9A%84webview%E4%BF%AE%E5%A4%8D%E4%B8%8D%E5%BC%B9%E5%87%BA%E8%BD%AF%E9%94%AE%E7%9B%98%E7%9A%84bug</guid><description>记录下最近开发中研究的带进度条的WebView 自定义类吧。其实网上有不少这样的帖子，但是都没有一个完整的好用的例子，最关键的是，用网上的例子后有一个很明显的bug：就是遇到输入框的话没法弹出软键盘。研究了好久总算搞定了，特此记录下。</description><pubDate>Tue, 02 Feb 2016 07:31:39 GMT</pubDate><content:encoded>&lt;p&gt;记录下最近开发中研究的带进度条的WebView 自定义类吧。&lt;br&gt;
 其实网上有不少这样的帖子，但是都没有一个完整的好用的例子，最关键的是，用网上的例子后有一个很明显的bug：就是遇到输入框的话没法弹出软键盘。研究了好久总算搞定了，特此记录下。&lt;/p&gt;
 &lt;p&gt;直接上源代码，关于代码的解释，个人感觉注释中已经添加的足够清楚了。&lt;/p&gt;
 &lt;p&gt;注意：我省去了部分import的内容，因为是和我的工程命名相关的。&lt;/p&gt;
@@ -8198,4 +8206,4 @@ web_view_.getSettings().setJavaScriptEnabled(true);
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;web_view_ 是我们定义的private 成员变量，然后它对应这XML文件中id是web_view的progressWebView控件。&lt;br&gt;
 回调的作用你可以看到当前访问的URL的页面标题和地址。&lt;br&gt;
-最后如果你的页面有用到&lt;strong&gt;JS&lt;/strong&gt;，一定要设置JS为&lt;strong&gt;Enable&lt;/strong&gt;。&lt;/p&gt;</content:encoded><h:img src="undefined"/><enclosure url="undefined"/><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item></channel></rss>
+最后如果你的页面有用到&lt;strong&gt;JS&lt;/strong&gt;，一定要设置JS为&lt;strong&gt;Enable&lt;/strong&gt;。&lt;/p&gt;</content:encoded><atom:updated>2019-11-30T16:06:34.000Z</atom:updated></item></channel></rss>
