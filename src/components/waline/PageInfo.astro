@@ -10,7 +10,7 @@ interface Props {
 
 const { comment, class: className, ...props } = Astro.props
 
-const path = Astro.url.pathname
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/'
 ---
 
 <div
@@ -43,7 +43,7 @@ const path = Astro.url.pathname
   if (container instanceof HTMLElement) {
     const serverURL = container.dataset.serverUrl
     const comment = container.dataset.comment === 'true'
-    const path = window.location.pathname
+    const path = window.location.pathname.replace(/\/+$/, '') || '/'
     const update = !['localhost', '127.0.0.1'].includes(window.location.hostname)
 
     if (serverURL) {

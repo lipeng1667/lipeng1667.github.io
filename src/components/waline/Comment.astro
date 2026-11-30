@@ -34,9 +34,11 @@ const { class: className } = Astro.props
       const emoji = walineConfig.emoji?.map(
         (preset) => `${config.npmCDN}/@waline/emojis@1.2.0/${preset}` as WalineEmojiPresets
       )
+      const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/'
       walineInit({
         el: 'comment-component #waline',
         serverURL: walineConfig.server || '',
+        path: normalizedPath,
         emoji,
         reaction: ['/icons/heart-item.svg'],
         ...walineConfig.additionalConfigs,
