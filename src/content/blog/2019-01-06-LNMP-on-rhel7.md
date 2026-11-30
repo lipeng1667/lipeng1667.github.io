@@ -12,7 +12,7 @@ tags:
 language: "Chinese"
 ---
 
-在此前的[文章](/2016/08/04/Build_LAMP_Environment_Step-by-step/)中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。
+在此前的[文章](/blog/2016-08-04-build_lamp_environment_step-by-step)中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。
 
 <!-- more -->
 
@@ -107,7 +107,7 @@ server {
 如果我们需要在其他端口开启新的 web 服务，记得在`/etc/nginx/conf.d`目录下新建 conf 文件并仿照默认的配置文件设置好端口和根目录就好了。  
 配置完成后记得重启 nginx 服务。  
 更多关于 nginx 负载均衡、反向代理等内容就不在这里做过多的介绍，回头有需要可以单独开文章做进一步详细介绍。  
-关于开放相关端口，在另一篇文章[【LINUX】Linux7中的防火墙 - Firewall](/2019/01/03/firewall-on-rhel7/)中做了更详细的介绍，我们可以通过 firewall 打开默认的80端口。
+关于开放相关端口，在另一篇文章[【LINUX】Linux7中的防火墙 - Firewall](/blog/2019-01-03-firewall-on-rhel7)中做了更详细的介绍，我们可以通过 firewall 打开默认的80端口。
 
 # PHP7
 

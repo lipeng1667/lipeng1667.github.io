@@ -23,8 +23,8 @@ language: "Chinese"
 - PHP5.6
 - Oracle11g
 
-php5.6的搭建可以参照[这里](/2017/03/02/yum-install-php56-on-rhel6/)；  
-Oracle在linux环境下的安装可以参考[这里](/2017/03/20/oracle-silence-install-in-rhel/)
+php5.6的搭建可以参照[这里](/blog/2017-03-02-yum-install-php56-on-rhel6)；  
+Oracle在linux环境下的安装可以参考[这里](/blog/2017-03-20-oracle-silence-install-in-rhel)
 
 当然，你也可以不安装整个oracle，而只安装instant client来实现；如果是instant client的oracle连接步骤参见本篇博文最后的致谢部分。
 

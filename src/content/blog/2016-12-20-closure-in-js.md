@@ -168,7 +168,7 @@ item1 2
 item2 3
 ```
 
-我们会在下一篇博客，[JavaScript中的IIFE](/2016/12/20/IIFE-in-js/) 中进行解答，我们继续来看闭包还有那些需要注意的地方。
+我们会在下一篇博客，[JavaScript中的IIFE](/blog/2016-12-20-iife-in-js) 中进行解答，我们继续来看闭包还有那些需要注意的地方。
 
 ### Example 4
 

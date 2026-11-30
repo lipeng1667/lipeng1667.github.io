@@ -24,8 +24,9 @@ Brew（又叫Homebrew）是一个很有用的工具，[官网](http://brew.sh/)�
 /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
 ```
 
-安装的过程如下，中间可能让你输入root的密码，完成后就安装好了。  
-![1](http://www.microwu.com/MichaelLee/20160401/1.png)
+安装的过程如下，中间可能让你输入root的密码，完成后就安装好了。
+
+> *（注：原外部配图 `1.png` 已失效）*
 
 # 安装wget(optional)
 
@@ -39,13 +40,14 @@ Mac自带了curl，但是wget显然比自带的功能要强大。如果我们成
 brew install wget
 ```
 
-安装过程如下，稍等片刻就安装完成了。  
-![2](http://www.microwu.com/MichaelLee/20160401/2.png)
+安装过程如下，稍等片刻就安装完成了。
+
+> *（注：原外部配图 `2.png` 已失效）*
 
 # 安装Node.js
 
 因为Hexo是依赖于Node的，所以我们需要先安装Node.js  
-从官网 ([https://nodejs.org/en/)[https://nodejs.org/en/]](https://nodejs.org/en/)[https://nodejs.org/en/]) 上面直接下载就好了，然后一路next下去。
+从官网 ([https://nodejs.org/en/](https://nodejs.org/en/)) 上面直接下载就好了，然后一路next下去。
 
 ![5](/images/posts/20160404/5.webp)  
 我是安装的4.4.2版本。
@@ -60,7 +62,7 @@ npm install -g hexo
 
 因为如果不在root用户下会报错误：
 
-![4](http://www.microwu.com/MichaelLee/20160401/4.png)
+> *（注：原外部配图 `4.png` 已失效）*
 
 如果你的程序成功的完成了完成了安装，那么就ok了。我的是因为之前node安装过程中出了些小问题，最后实在没办法，只好求助官网，从官网上下载直接安装node。
 

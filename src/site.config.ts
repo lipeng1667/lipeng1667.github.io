@@ -65,7 +65,7 @@ export const integ: IntegrationUserConfig = {
       { name: 'Name', val: theme.title },
       { name: 'Desc', val: theme.description || '' },
       { name: 'Link', val: 'https://lipeng1667.github.io/' },
-      { name: 'Avatar', val: 'https://lipeng1667.github.io/favicon.ico' }
+      { name: 'Avatar', val: 'https://lipeng1667.github.io/favicon.png' }
     ],
     cacheAvatar: false
   },
@@ -96,10 +96,10 @@ export const integ: IntegrationUserConfig = {
 }
 
 export const terms: CardListData = {
-  title: 'Terms content',
+  title: '站点声明',
   list: [
-    { title: 'Copyright', link: '/terms/copyright' },
-    { title: 'Disclaimer', link: '/terms/disclaimer' }
+    { title: '版权声明', link: '/terms/copyright' },
+    { title: '免责声明', link: '/terms/disclaimer' }
   ]
 }
 

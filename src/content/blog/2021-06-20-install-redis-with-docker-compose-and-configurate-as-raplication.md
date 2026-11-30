@@ -169,7 +169,7 @@ logfile /data/redis.log
 - requirepass 123456  
   接入密码，这里我是为了本地测试，所以设置的弱密码，生产环境中，我们的redis接入密码需要配置成强密码
 - tcp-backlog 511  
-  tcp连接队列，关于tcp全连接队列的介绍，参见我以前的一篇blog：[【Nginx】记一次Nginx生产环境的Trouble Shooting过程](/2019/10/28/nginx-error-troubleshoot/#TCP%E8%BF%9E%E6%8E%A5%E9%98%9F%E5%88%97)
+  tcp连接队列，关于tcp全连接队列的介绍，参见我以前的一篇blog：[【Nginx】记一次Nginx生产环境的Trouble Shooting过程](/blog/2019-10-28-nginx-error-troubleshoot#tcp连接队列)
 - daemonize no  
   我们的redis实例是通过docker启动的，所以这里必须配置为no
 - loglevel debug  

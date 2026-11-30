@@ -10,7 +10,7 @@ tags:
 language: "Chinese"
 ---
 
-在[上一篇博文](/2016/08/04/Build_LAMP_Environment_Step-by-step)中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。
+在[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。
 
 <!-- more -->
 
@@ -18,7 +18,7 @@ language: "Chinese"
 
 # 远程连接mysql
 
-前提是你已经新建好了一个可以在任意IP地址连接数据库的用户，如果不清楚如何创建，请参考我的[上一篇博文](/2016/08/04/Build_LAMP_Environment_Step-by-step)中关于MySQL的部分。
+前提是你已经新建好了一个可以在任意IP地址连接数据库的用户，如果不清楚如何创建，请参考我的[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)中关于MySQL的部分。
 
 ## 下载mysql
 
@@ -40,7 +40,7 @@ alias mysql='/yourpath/mysql-5.7.14-osx10.11-x86_64/mysql-5.7.14-osx10.11-x86_64
 注：
 
 - 如果不设置别名的话，每次需要使用完整的路径才能在命令行中使用mysql
-- 如果对我的主题感兴趣，可以参见我的[这篇博文](/2016/04/01/%E7%A8%8B%E5%BA%8F%E5%91%98%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E4%BD%BF%E7%94%A8Mac/)
+- 如果对我的主题感兴趣，可以参见我的[这篇博文](/blog/2016-04-01-程序员如何优雅地使用mac)
 - 如果你没有安装zsh，可以直接修改`~/.bash_profile`文件，如果没有这个文件的话，直接新建一个好了
 - 如果你是在`.zshrc` 中添加了别名，记得最后要 `source ~/.zshrc`一下；如果是在 `bash_profile`中，则`source ~/.bash_profile`
 
@@ -60,7 +60,7 @@ mysql -u yourname -h xxx.xxx.xxx.xxx -p
 输入密码就可以远程访问我们的mysql了  
 ![](/images/posts/20160805/13.webp)
 
-这里有一个特别有意思的地方，我们可以看到在命令行中远程接入数据库，是要我们输入密码的，但是后面我们通过php连接的时候，却会发现很奇怪的现象，这个现象的原因在我的[上一篇博文](/2016/08/04/Build_LAMP_Environment_Step-by-step)中有详细描述，我们还是直接来看一下好了，不过不要急，我们先来搭建好phpstorm的环境。
+这里有一个特别有意思的地方，我们可以看到在命令行中远程接入数据库，是要我们输入密码的，但是后面我们通过php连接的时候，却会发现很奇怪的现象，这个现象的原因在我的[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)中有详细描述，我们还是直接来看一下好了，不过不要急，我们先来搭建好phpstorm的环境。
 
 # 搭建PhpStorm开发环境
 
@@ -115,7 +115,7 @@ mysql -u yourname -h xxx.xxx.xxx.xxx -p
 
 ## 远程开发PHP
 
-如果[上一篇博文](/2016/08/04/Build_LAMP_Environment_Step-by-step)中大家按照步骤建立了完整的LAMP环境，也在`/var/www/html`中测试了我们放进去的第一个php文件，那么我们就看如何利用phpstorm进行远程开发吧，也就是我们可以在我们自己本机的电脑上进行线下的开发，等到测试没有问题了之后，直接部署到线上。
+如果[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)中大家按照步骤建立了完整的LAMP环境，也在`/var/www/html`中测试了我们放进去的第一个php文件，那么我们就看如何利用phpstorm进行远程开发吧，也就是我们可以在我们自己本机的电脑上进行线下的开发，等到测试没有问题了之后，直接部署到线上。
 
 ### 创建工程
 
@@ -160,7 +160,7 @@ mysql -u yourname -h xxx.xxx.xxx.xxx -p
 
 ### 在php文件中连接数据
 
-之前留了个悬念给大家，就是我们在php文件中连接我们的数据库，因为php文件和mysql数据库是在一个主机上的，所以相当于在localhost上面登录，而如果你之前添加的那个可以在任意ip地址登录的那个用户，在localhost上没有被赋予权限（因为我们近添加了`%`而没有添加`localhost`）详情参见[上一篇博文](/2016/08/04/Build_LAMP_Environment_Step-by-step)，就会登录失败。
+之前留了个悬念给大家，就是我们在php文件中连接我们的数据库，因为php文件和mysql数据库是在一个主机上的，所以相当于在localhost上面登录，而如果你之前添加的那个可以在任意ip地址登录的那个用户，在localhost上没有被赋予权限（因为我们近添加了`%`而没有添加`localhost`）详情参见[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)，就会登录失败。
 
 所以在你的php文件中，密码**必须**是null，才能登录成功。 当然如果你新建的其他用户只能在`localhost`通过密码登录，就真的需要输入秘密了。
 

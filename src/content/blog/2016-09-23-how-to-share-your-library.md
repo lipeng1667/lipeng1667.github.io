@@ -17,7 +17,7 @@ dependencies {
 }
 ```
 
-那其实这样格式的开源库都是上传到了[bintray](https://bintray.com/)上面，然后在分享给大家的。正好最近想着把自己写的一个[下拉刷新WebView](/2016/09/12/android-webview-pull-to-refresh/)给开源了，于是就研究了下如何共享。
+那其实这样格式的开源库都是上传到了[bintray](https://bintray.com/)上面，然后在分享给大家的。正好最近想着把自己写的一个[下拉刷新WebView](/blog/2016-09-12-android-webview-pull-to-refresh)给开源了，于是就研究了下如何共享。
 
 <!-- more -->
 

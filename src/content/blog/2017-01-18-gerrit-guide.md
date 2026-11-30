@@ -15,11 +15,11 @@ Update at 2019-08-04
 
 > 今天偶然看了下图片的流量，发现这篇讲Gerrit的流量好高，果然一看这篇blog的阅读量已经好几万了。为了不误导大家，我还是做下更新：  
 > 本人已经很久不使用Gerrit了，现在用**GitLab**，界面非常美观，使用方法也很简单，而且也能满足之前的代码审核的要求。所以大家也都转去GitLab吧。  
-> 关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介绍，我这里有一篇GitBook和GitLab搭建使用的文章，如果要使用GitLab的CI功能，可以参考一下[/2019/01/15/public-doc-with-gitlab-ci-writing-with-gitbook/](/2019/01/15/public-doc-with-gitlab-ci-writing-with-gitbook/)
+> 关于GitLab的搭建和使用网上应该有很多介绍，这里就不做过多的介绍，我这里有一篇GitBook和GitLab搭建使用的文章，如果要使用GitLab的CI功能，可以参考一下[/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook](/blog/2019-01-15-public-doc-with-gitlab-ci-writing-with-gitbook)
 
 ---
 
-[上一篇文章](/2017/01/17/build-gerrit-with-nginx/)中，我们介绍了如何安装和正确配置gerrit，相对于gerrit的使用，它的安装真的算简单的了。  
+[上一篇文章](/blog/2017-01-17-build-gerrit-with-nginx)中，我们介绍了如何安装和正确配置gerrit，相对于gerrit的使用，它的安装真的算简单的了。  
 gerrit的流程、权限控制其实对于初次接触的同学们来说，确实有点复杂。我希望这篇文章过后，我们能对gerrit的流程有一个大致的了解。  
 这篇文章将用一个真实的例子，演示一下gerrit的管理员，普通项目成员是如何协同完成项目管理工作的。
 
@@ -93,7 +93,7 @@ Preferences页面用于配置gerrit的web页面，我一般把时间格式改成
 
 注意这里的Preferred Email有两种设置方法：
 
-1. 如果你的邮件服务器配置完成了(不清楚如何配置的同学请参见[上一篇文章](/2017/01/17/build-gerrit-with-nginx/))，可以点击`Register New Email`，你就会收到一封确认邮件，确认之后就能设置好了。
+1. 如果你的邮件服务器配置完成了(不清楚如何配置的同学请参见[上一篇文章](/blog/2017-01-17-build-gerrit-with-nginx))，可以点击`Register New Email`，你就会收到一封确认邮件，确认之后就能设置好了。
 2. 通过SSH在命令行中进行配置，通过命令行进行配置是最方便快捷，也是最优先推荐的方法。
 
 不过因为SSH命令行的方式需要配置SSH公钥，所以我们这里先留空，一会通过命令行来配置。

@@ -181,7 +181,7 @@ recycle不安全，但是reuse就要安全地多，所以这个值可以打开�
 
 #### net.core.somaxconn
 
-其实就是决定了tcp全连接队列的backlog数，详细内容参见[这篇博文](/2019/10/28/nginx-error-troubleshoot/)中的TCP连接队列
+其实就是决定了tcp全连接队列的backlog数，详细内容参见[这篇博文](/blog/2019-10-28-nginx-error-troubleshoot)中的TCP连接队列
 
 ---
 
@@ -418,7 +418,7 @@ proxy_set_header Connection "";
 
 # 致谢&引用
 
-- [【Nginx】记一次Nginx生产环境的Trouble Shooting过程](/2019/10/28/nginx-error-troubleshoot/)
+- [【Nginx】记一次Nginx生产环境的Trouble Shooting过程](/blog/2019-10-28-nginx-error-troubleshoot)
 - [TIME_WAIT状态实验分析](http://www.just4coding.com/blog/2017/11/09/timewait/) <—强烈推荐这篇文章
 - [nginx优化——包括https、keepalive等](https://lanjingling.github.io/2016/06/11/nginx-https-keepalived-youhua/)
 - [Enable Keepalive connections in Nginx Upstream proxy configurations](https://ma.ttias.be/enable-keepalive-connections-in-nginx-upstream-proxy-configurations/)

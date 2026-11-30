@@ -46,7 +46,7 @@ $ cd nginx-1.14.2
 $ rpm -q gcc pcre pcre-devel zlib zlib-devel openssl openssl-devel
 ```
 
-这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文[【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程](/2017/03/20/oracle-silence-install-in-rhel/#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B)中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。
+这些依赖包都是比较基础的，一般的生产环境都会具备；如果没有，请参见我的这篇博文[【Oracle】在RedHat上静默安装Oracle 11g及初始化配置全过程](/blog/2017-03-20-oracle-silence-install-in-rhel#依赖检测)中的依赖检测部分，并用iSO安装光盘挂载yum源进行安装。
 
 ## 用户和用户组
 

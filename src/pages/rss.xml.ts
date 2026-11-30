@@ -27,13 +27,13 @@ const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
       const promises: Promise<void>[] = []
       visit(tree, 'image', (node) => {
         if (node.url.startsWith('/images')) {
-          node.url = `${site}${node.url.replace('/', '')}`
+          node.url = new URL(node.url, site).href
         } else {
           const imagePathPrefix = `/src/content/blog/${post.id}/${node.url.replace('./', '')}`
           const promise = imagesGlob[imagePathPrefix]?.().then(async (res) => {
             const imagePath = res?.default
             if (imagePath) {
-              node.url = `${site}${(await getImage({ src: imagePath })).src.replace('/', '')}`
+              node.url = new URL((await getImage({ src: imagePath })).src, site).href
             }
           })
           if (promise) promises.push(promise)
@@ -68,21 +68,31 @@ const GET = async (context: AstroGlobal) => {
     description: config.description,
     site: import.meta.env.SITE,
     items: await Promise.all(
-      allPostsByDate.map(async (post) => ({
-        pubDate: post.data.publishDate,
-        link: `/blog/${post.id}`,
-        // `pubDate` intentionally stays on `publishDate` so aggregators do not re-flow an
-        // edited post as new. `atom:updated` lets readers that support it detect the edit.
-        customData: `<h:img src="${typeof post.data.heroImage?.src === 'string' ? post.data.heroImage?.src : post.data.heroImage?.src.src}" />
-          <enclosure url="${typeof post.data.heroImage?.src === 'string' ? post.data.heroImage?.src : post.data.heroImage?.src.src}" />${
-            post.data.updatedDate
-              ? `
-          <atom:updated>${post.data.updatedDate.toISOString()}</atom:updated>`
-              : ''
-          }`,
-        content: await renderContent(post, siteUrl),
-        ...post.data
-      }))
+      allPostsByDate.map(async (post) => {
+        const heroSrc = post.data.heroImage
+          ? typeof post.data.heroImage.src === 'string'
+            ? post.data.heroImage.src
+            : post.data.heroImage.src.src
+          : undefined
+        const heroUrl = heroSrc ? new URL(heroSrc, siteUrl).href : undefined
+        const customParts = [
+          heroUrl ? `<h:img src="${heroUrl}" />` : '',
+          heroUrl ? `<enclosure url="${heroUrl}" />` : '',
+          post.data.updatedDate
+            ? `<atom:updated>${post.data.updatedDate.toISOString()}</atom:updated>`
+            : ''
+        ].filter(Boolean)
+
+        return {
+          pubDate: post.data.publishDate,
+          link: `/blog/${post.id}`,
+          // `pubDate` intentionally stays on `publishDate` so aggregators do not re-flow an
+          // edited post as new. `atom:updated` lets readers that support it detect the edit.
+          ...(customParts.length > 0 ? { customData: customParts.join('\n          ') } : {}),
+          content: await renderContent(post, siteUrl),
+          ...post.data
+        }
+      })
     )
   })
 }

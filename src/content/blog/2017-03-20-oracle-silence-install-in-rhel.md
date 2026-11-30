@@ -10,7 +10,7 @@ tags:
 language: "Chinese"
 ---
 
-之前我们给大家介绍了专门[用于开发的超精简RedHat系统的安装过程](/2016/12/29/redhat6-5-installation-mac-parallels/)。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。
+之前我们给大家介绍了专门[用于开发的超精简RedHat系统的安装过程](/blog/2016-12-29-redhat6-5-installation-mac-parallels)。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。
 
 <!-- more -->
 
@@ -21,7 +21,7 @@ language: "Chinese"
 
 # 安装包
 
-确保你的系统中已经成功下载有了oracle11g的zip包，如果你的linux系统已经安装成功了，那么你可能还需要rhel的iso镜像文件，因为在oralce的安装过程中，我们需要一些依赖。当然，如果你是按照我之前的[那篇博文](/2016/12/29/redhat6-5-installation-mac-parallels/)进行安装的，就没什么问题了。
+确保你的系统中已经成功下载有了oracle11g的zip包，如果你的linux系统已经安装成功了，那么你可能还需要rhel的iso镜像文件，因为在oralce的安装过程中，我们需要一些依赖。当然，如果你是按照我之前的[那篇博文](/blog/2016-12-29-redhat6-5-installation-mac-parallels)进行安装的，就没什么问题了。
 
 oracle 11g ：
 

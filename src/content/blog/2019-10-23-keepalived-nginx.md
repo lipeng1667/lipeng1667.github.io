@@ -23,7 +23,7 @@ language: "Chinese"
 - 一些必要的依赖  gcc, openssl, openssl-devel, libnl, libnl-devel
 
 可以使用`rpm -q gcc openssl openssl-devel libnl libnl-devel`来验证是否相关依赖已经安装完成。如果未安装，可以使用rhel或者centOS的iso安装光盘做为yum本地源来安装。  
-关于yum本地源的使用，可以参见这篇[RedHat上静默安装Oracle 11g及初始化配置全过程](/2017/03/20/oracle-silence-install-in-rhel/#%E4%BE%9D%E8%B5%96%E6%A3%80%E6%B5%8B)文章中的相关内容。
+关于yum本地源的使用，可以参见这篇[RedHat上静默安装Oracle 11g及初始化配置全过程](/blog/2017-03-20-oracle-silence-install-in-rhel#依赖检测)文章中的相关内容。
 
 # 源码安装
 

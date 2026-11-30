@@ -27,7 +27,7 @@ language: "Chinese"
 
 这里盗一张图，其实这里的结构和郭林的Blog中的是一样的，都是隐藏在主题之上的，不过他的主体是ListView，而我这里是WebView而已。
 
-![](http://img.blog.csdn.net/20130706113543125?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2lueXU4OTA4MDc=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/Center)
+> *（注：原 CSDN 外部配图已失效）*
 
 这里附上XML布局文件：
 

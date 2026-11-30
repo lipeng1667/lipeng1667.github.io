@@ -13,7 +13,7 @@ language: "Chinese"
 
 <!-- more -->
 
-其实在之前的[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/) 这篇文章中就已经对高并发的服务器及NGINX配置做了比较详细的介绍，但是还不完整，正好通过这次的trouble shooting过程，对高并发服务器的配置再一次进行了完善。笔者也会在随后更新一下之前的文章内容。
+其实在之前的[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel) 这篇文章中就已经对高并发的服务器及NGINX配置做了比较详细的介绍，但是还不完整，正好通过这次的trouble shooting过程，对高并发服务器的配置再一次进行了完善。笔者也会在随后更新一下之前的文章内容。
 
 # 系统架构
 
@@ -74,7 +74,7 @@ no live upstreams while connecting to upstreams
 
 ![](/images/posts/20191103/3.webp)
 
-上图介绍了在一个连接关闭时的全过程，图中已经画的非常详细了，这里就不做过多的介绍，关于TIME_WAIT的介绍在[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/) 里面也有很详细的说明了。
+上图介绍了在一个连接关闭时的全过程，图中已经画的非常详细了，这里就不做过多的介绍，关于TIME_WAIT的介绍在[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel) 里面也有很详细的说明了。
 
 仔细吃透TCP的连接建立和释放的过程，再看一看开篇的那张全状态集合图，基本就理解了TCP的各个状态及转换机制了。
 
@@ -108,7 +108,7 @@ $ netstat -n | awk '/^tcp/ {++state[$NF]} END {for(key in state) print key,"\t",
 
 所以，我们的重点就在于调整全连接队列长度，backlog是由应用程序在创建监听时传入的，nginx这个值默认是511，至于java和C程序都可以通过相关函数来设置backlog值；而somaxconn是通过`net.core.somaxconn`参数来设置的，默认是128。
 
-来看一下经过系统调优和nginx参数优化(调优过程参见[/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/](/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/))后的全连接队列数：
+来看一下经过系统调优和nginx参数优化(调优过程参见[/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel](/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel))后的全连接队列数：
 
 执行下列语句(ss 参数说明： -l 显示监听 -n忽略主机名 -t仅显示tcp -4 ipv4协议)
 
@@ -133,7 +133,7 @@ $ ss -lnt -4
 
 这样就和我们的现象很吻合了，当某个请求，导致了nginx的所有负载节点均返回了失败的结果，nginx将所有节点下线，所以新的请求就会没有负载可用，便返回错误；而过段时间后，节点尝试上线，业务恢复。
 
-为了验证我们的想法，笔者通过在nginx的配置中，设置忽略负载节点错误`max_fail=0`，业务运行正常，不在出现错误。详细的配置可以参见[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/2019/08/05/high-concurrent-system-configration-with-nginx-and-rhel/)最后的nginx配置部分。
+为了验证我们的想法，笔者通过在nginx的配置中，设置忽略负载节点错误`max_fail=0`，业务运行正常，不在出现错误。详细的配置可以参见[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel)最后的nginx配置部分。
 
 ## nginx输入参数校验
 

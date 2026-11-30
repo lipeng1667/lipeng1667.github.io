@@ -12,7 +12,7 @@ tags:
 language: "Chinese"
 ---
 
-在上一篇Blog，[【Redis】用Docker-Compose搭建Redis主从复制](/2021/06/20/install-redis-with-docker-compose-and-configurate-as-raplication/)中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。
+在上一篇Blog，[【Redis】用Docker-Compose搭建Redis主从复制](/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication)中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。
 
 <!-- more -->
 
@@ -217,7 +217,7 @@ replica-announce-port 6379
 
 ## redis-slave节点配置
 
-从节点的配置和上一章节[【Redis】用Docker-Compose搭建Redis主从复制](/2021/06/20/install-redis-with-docker-compose-and-configurate-as-raplication/)的从节点配置保持一致不变就好了。
+从节点的配置和上一章节[【Redis】用Docker-Compose搭建Redis主从复制](/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication)的从节点配置保持一致不变就好了。
 
 ## sentinel节点配置
 
