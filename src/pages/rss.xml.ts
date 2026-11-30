@@ -1,9 +1,12 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import type { AstroGlobal, ImageMetadata } from 'astro'
 import { getImage } from 'astro:assets'
 import type { CollectionEntry } from 'astro:content'
 import rss from '@astrojs/rss'
 import type { Root } from 'mdast'
 import rehypeStringify from 'rehype-stringify'
+import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
@@ -17,6 +20,34 @@ const imagesGlob = import.meta.glob<{ default: ImageMetadata }>(
   '/src/content/blog/**/*.{jpeg,jpg,png,gif,avif,webp}' // add more image formats if needed
 )
 
+const MIME_TYPES: Record<string, string> = {
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp'
+}
+
+const getHeroEnclosure = (heroSrc: string, heroUrl: string): string => {
+  const cleanPath = heroSrc.split(/[?#]/)[0]
+  const ext = path.extname(cleanPath).toLowerCase()
+  const mimeType = MIME_TYPES[ext]
+  if (!mimeType) return ''
+
+  let length: number | undefined
+  if (cleanPath.startsWith('/')) {
+    const publicFile = path.join(process.cwd(), 'public', cleanPath)
+    if (fs.existsSync(publicFile)) {
+      length = fs.statSync(publicFile).size
+    }
+  }
+
+  if (!length) return ''
+  return `<enclosure url="${heroUrl}" length="${length}" type="${mimeType}" />`
+}
+
 const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
   // Replace image links with the correct path
   function remarkReplaceImageLink() {
@@ -25,18 +56,29 @@ const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
      */
     return async (tree: Root) => {
       const promises: Promise<void>[] = []
+      const postDir = post.id.includes('/') ? post.id.slice(0, post.id.lastIndexOf('/')) : ''
       visit(tree, 'image', (node) => {
-        if (node.url.startsWith('/images')) {
+        if (/^(https?:|data:)/.test(node.url)) return
+
+        if (node.url.startsWith('/')) {
           node.url = new URL(node.url, site).href
-        } else {
-          const imagePathPrefix = `/src/content/blog/${post.id}/${node.url.replace('./', '')}`
-          const promise = imagesGlob[imagePathPrefix]?.().then(async (res) => {
+          return
+        }
+
+        const relPath = node.url.replace(/^\.\//, '')
+        const candidates = [
+          `/src/content/blog/${post.id}/${relPath}`,
+          postDir ? `/src/content/blog/${postDir}/${relPath}` : `/src/content/blog/${relPath}`
+        ]
+        const loader = candidates.map((p) => imagesGlob[p]).find(Boolean)
+        if (loader) {
+          const promise = loader().then(async (res) => {
             const imagePath = res?.default
             if (imagePath) {
               node.url = new URL((await getImage({ src: imagePath })).src, site).href
             }
           })
-          if (promise) promises.push(promise)
+          promises.push(promise)
         }
       })
       await Promise.all(promises)
@@ -45,6 +87,7 @@ const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
 
   const file = await unified()
     .use(remarkParse)
+    .use(remarkGfm)
     .use(remarkReplaceImageLink)
     .use(remarkRehype)
     .use(rehypeStringify)
@@ -77,7 +120,7 @@ const GET = async (context: AstroGlobal) => {
         const heroUrl = heroSrc ? new URL(heroSrc, siteUrl).href : undefined
         const customParts = [
           heroUrl ? `<h:img src="${heroUrl}" />` : '',
-          heroUrl ? `<enclosure url="${heroUrl}" />` : '',
+          heroSrc && heroUrl ? getHeroEnclosure(heroSrc, heroUrl) : '',
           post.data.updatedDate
             ? `<atom:updated>${post.data.updatedDate.toISOString()}</atom:updated>`
             : ''

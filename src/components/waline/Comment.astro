@@ -11,8 +11,12 @@ const { class: className } = Astro.props
 {
   config.integ.waline.enable && (
     <comment-component>
-      <div id='waline' class={cn('not-prose', className)}>
-        Comment seems to stuck. Try to refresh?✨
+      <div
+        id='waline'
+        class={cn('not-prose', className)}
+        data-hide-meta={!config.integ.waline.showMeta ? '' : undefined}
+      >
+        评论加载中，如长时间未显示请刷新重试 ✨
       </div>
     </comment-component>
   )
@@ -21,6 +25,7 @@ const { class: className } = Astro.props
 <script>
   import { init as walineInit } from '@waline/client'
   import type { WalineEmojiPresets } from '@waline/client'
+
   import config from 'virtual:config'
 
   const walineConfig = config.integ.waline
@@ -39,9 +44,10 @@ const { class: className } = Astro.props
         el: 'comment-component #waline',
         serverURL: walineConfig.server || '',
         path: normalizedPath,
+        dark: 'html.dark',
         emoji,
         reaction: ['/icons/heart-item.svg'],
-        ...walineConfig.additionalConfigs,
+        ...walineConfig.additionalConfigs
       })
     }
 
@@ -76,21 +82,19 @@ const { class: className } = Astro.props
   if (walineConfig.enable) customElements.define('comment-component', Comment)
 </script>
 
-{
-  !config.integ.waline.showMeta &&(
-    <style> #waline :global(.wl-meta) { display: none; } </style>
-  )
-}
-
 <style>
+  #waline[data-hide-meta] :global(.wl-meta) {
+    display: none;
+  }
+
   /* Basic theme */
   #waline {
     /* Font size */
     --waline-font-size: 16px;
     /* Basic color */
     --waline-white: hsl(var(--background) / var(--un-bg-opacity, 1));
-    --waline-light-grey: #999;
-    --waline-dark-grey: #666;
+    --waline-light-grey: hsl(var(--muted-foreground) / 0.7);
+    --waline-dark-grey: hsl(var(--muted-foreground) / var(--un-text-opacity, 1));
     /* Theme color */
     --waline-theme-color: hsl(var(--foreground) / var(--un-text-opacity, 1));
     --waline-active-color: hsl(var(--primary) / var(--un-text-opacity, 1));
@@ -98,13 +102,13 @@ const { class: className } = Astro.props
     --waline-color: hsl(var(--muted-foreground) / var(--un-text-opacity, 1));
     --waline-bg-color: hsl(var(--muted) / var(--un-bg-opacity, 1));
     --waline-bg-color-light: hsl(var(--input) / var(--un-text-opacity, 1));
-    --waline-bg-color-hover: #f0f0f0;
+    --waline-bg-color-hover: hsl(var(--muted) / 0.8);
     --waline-border-color: hsl(var(--border) / var(--un-border-opacity, 1));
-    --waline-disable-bg-color: #f8f8f8;
-    --waline-disable-color: #bbb;
+    --waline-disable-bg-color: hsl(var(--muted) / 0.5);
+    --waline-disable-color: hsl(var(--muted-foreground) / 0.5);
     --waline-code-bg-color: #282c34;
     /* Special */
-    --waline-bq-color: #f0f0f0;
+    --waline-bq-color: hsl(var(--muted) / 0.7);
     /* Avatar */
     --waline-avatar-size: 3.25rem;
     --waline-m-avatar-size: calc(var(--waline-avatar-size) * 9 / 13);
@@ -170,7 +174,7 @@ const { class: className } = Astro.props
   }
   #waline :global(.wl-reaction-votes:after) {
     margin-left: 0.25em;
-    content: 'Like(s)';
+    content: '赞';
     display: inline-block;
     clear: both;
     border: 0;

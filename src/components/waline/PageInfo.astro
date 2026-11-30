@@ -14,19 +14,19 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/'
 ---
 
 <div
-  class={cn('text-base text-sm text-muted-foreground', className)}
+  class={cn('text-sm text-muted-foreground', className)}
   id='walinePageInfo'
   data-server-url={config.integ.waline.server}
   data-comment={comment ? 'true' : 'false'}
   {...props}
 >
-  <span class='waline-pageview-count' data-path={path}></span> views
+  <span class='waline-pageview-count' data-path={path}></span> 次阅读
   {
     comment && (
       <>
         {' | '}
         <a href='#waline'>
-          <span class='waline-comment-count' data-path={path} /> comments
+          <span class='waline-comment-count' data-path={path} /> 条评论
         </a>
       </>
     )
