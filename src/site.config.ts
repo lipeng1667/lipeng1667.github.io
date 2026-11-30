@@ -87,11 +87,20 @@ export const integ: IntegrationUserConfig = {
     }
   },
   waline: {
-    enable: false,
-    server: '',
+    enable: true,
+    server: 'https://www.ykstechs.com:8443',
     showMeta: false,
     emoji: ['bmoji', 'weibo'],
-    additionalConfigs: {}
+    additionalConfigs: {
+      locale: {
+        nick: '昵称',
+        mail: '邮箱',
+        link: '网址',
+        login: '登录（可选）',
+        placeholder: '欢迎留言交流～（填写邮箱可接收回复通知）',
+        reaction0: '赞'
+      }
+    }
   }
 }
 
