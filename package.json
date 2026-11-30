@@ -15,14 +15,12 @@
     "format": "prettier --write  '**/*.{js,jsx,ts,tsx,md,mdx,astro}'",
     "lint": "eslint --fix 'src/**/*.{js,ts,jsx,tsx,astro}'",
     "yijiansilian": "npm run lint && npm run sync && npm run check && npm run format",
-    "clean": "rm -rf .astro .vercel dist",
-    "cache:avatars": "tsx preset/scripts/cacheAvatars.ts"
+    "clean": "rm -rf .astro dist"
   },
   "dependencies": {
     "@astrojs/check": "0.9.9",
     "@astrojs/compiler-rs": "^0.1.10",
     "@astrojs/rss": "4.0.18",
-    "@astrojs/vercel": "10.0.6",
     "@waline/client": "^3.15.2",
     "astro": "6.4.8",
     "astro-pure": "1.4.9",

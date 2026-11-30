@@ -33,7 +33,7 @@
 
 /* [Katex] */
 span.katex-display {
-  overflow-y: scroll;
+  overflow-y: auto;
   padding: 0.5rem;
 }
 .katex-html {
@@ -67,7 +67,7 @@ span.katex-display {
     padding-bottom: 0.85rem;
     padding-inline: 0;
     background: none;
-    overflow-x: scroll;
+    overflow-x: auto;
     & code {
       display: block;
       width: fit-content;
@@ -152,7 +152,7 @@ span.katex-display {
     right: 0.75rem;
     user-select: none;
     & .success::before {
-      content: 'Copied!';
+      content: '已复制！';
       position: absolute;
       right: 100%;
       top: 0;
@@ -227,7 +227,7 @@ span.katex-display {
     margin: 0;
     border-top: 1px solid hsl(var(--border) / var(--un-border-opacity, 1));
     & .desc::before {
-      content: 'Collapse';
+      content: '收起';
     }
     & svg {
       transition: transform 0.2s ease;
@@ -243,7 +243,7 @@ span.katex-display {
       margin: 0.5rem;
       border: 1px solid hsl(var(--border) / var(--un-border-opacity, 1));
       & .desc::before {
-        content: 'Show all';
+        content: '展开全部';
       }
       & svg {
         transform: rotate(0deg);
