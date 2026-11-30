@@ -11,8 +11,6 @@ language: "Chinese"
 
 本篇Blog记录一下如何在单台服务器上，利用apache的virtualhost(虚拟主机)来搭建多个不同的web站点，并且每个站点独立管理自己的session。
 
-<!-- more -->
-
 # 开发环境
 
 先说下我各项开发环境参数：

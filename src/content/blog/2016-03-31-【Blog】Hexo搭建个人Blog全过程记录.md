@@ -11,8 +11,6 @@ language: "Chinese"
 
 自动使用Hexo搭建Blog之后，觉得写Blog更加有动力了。之前的配置弄完就弄好了，这次新的Mac到手后，重新整理了下搭建Hexo的步骤，所有用到的东西都记录下，一是防自己忘记，二是给其他想用Hexo搭建博客的童鞋们指点个道路。
 
-<!-- more -->
-
 # 安装Brew
 
 Brew（又叫Homebrew）是一个很有用的工具，[官网](http://brew.sh/)中有这么一句话：  

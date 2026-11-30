@@ -11,8 +11,6 @@ language: "Chinese"
 
 因为 GFW 一直在封各大 VPS 的端口，所以我们的 SS 服务需要不断新搭建，这里就记录下搭建 SS 和开启 serverspeeder(锐速)的全过程。
 
-<!-- more -->
-
 # 前提
 
 - 你已经购买了某个 VPS 的服务器

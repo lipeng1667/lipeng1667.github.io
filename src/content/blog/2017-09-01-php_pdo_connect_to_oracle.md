@@ -13,8 +13,6 @@ language: "Chinese"
 
 虽然LAMP中PHP和MySQL是标准配对，但是公司的项目是MySQL和Oracle分别作为运行库和详单库的，所以PHP连接oracle数据库也是必须要实现的。本篇文章就介绍下如果通过PDO连接到oracle数据库。
 
-<!-- more -->
-
 # 开发环境
 
 同样先说明下我使用到的环境：

@@ -39,3 +39,6 @@ ignore.*
 bunfig.toml
 /src/content/blog/test.*
 /test/
+
+# Local scratch/temp folder
+temp/

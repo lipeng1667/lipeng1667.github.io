@@ -11,8 +11,6 @@ language: "Chinese"
 
 最新生产环境的Nginx出了点问题，总是会波动性地出现请求无法下发的错误，客户投诉爆炸了都，仔细排查了下，最终终于找到了解决问题的办法，特此记录一下。
 
-<!-- more -->
-
 其实在之前的[【Nginx】Nginx高并发业务场景下的Linux系统配置及Nginx配置](/blog/2019-08-05-high-concurrent-system-configration-with-nginx-and-rhel) 这篇文章中就已经对高并发的服务器及NGINX配置做了比较详细的介绍，但是还不完整，正好通过这次的trouble shooting过程，对高并发服务器的配置再一次进行了完善。笔者也会在随后更新一下之前的文章内容。
 
 # 系统架构

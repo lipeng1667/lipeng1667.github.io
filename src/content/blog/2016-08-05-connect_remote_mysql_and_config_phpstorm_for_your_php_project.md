@@ -12,8 +12,6 @@ language: "Chinese"
 
 在[上一篇博文](/blog/2016-08-04-build_lamp_environment_step-by-step)中介绍了如何在完整地搭建LAMP环境。其中提到了新建一个可以在任意IP地址远程连接MySQL的用户，今天这篇博文就详细介绍下如何在你的电脑上远程连接mysql，并且介绍如何用phpstorm来远程开发你的php项目。
 
-<!-- more -->
-
 我的开发环境是MAC，所以我这篇博文里面的相关方法都是在macOS环境下的，不过如果你习惯在win上面用命令行的话，我相信问题不大。
 
 # 远程连接mysql

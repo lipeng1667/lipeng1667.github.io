@@ -14,8 +14,6 @@ language: "Chinese"
 
 在上一篇Blog，[【Redis】用Docker-Compose搭建Redis主从复制](/blog/2021-06-20-install-redis-with-docker-compose-and-configurate-as-raplication)中，我们介绍了redis主从的配置，接下来这篇文章，我们在主从的基础上，再加上哨兵(Sentinel)机制，来进一步确保redis的高可用。
 
-<!-- more -->
-
 ## 系统环境
 
 按照惯例，还是列一下我们用到的系统环境和软件版本信息：

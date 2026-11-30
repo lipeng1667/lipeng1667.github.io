@@ -15,8 +15,6 @@ language: "Chinese"
 提醒：本篇博文含有大量图片，爪机党慎入！！  
 好了，就让我们进入正题吧！！
 
-<!-- more -->
-
 所需工具：
 
 - MacBookPro OS X El Capitan 10.11.6

@@ -12,8 +12,6 @@ language: "Chinese"
 
 之前项目中需要用到下拉刷新功能，虽然Android在SwipeRefreshLayout中集成了下拉刷新的功能，但是看起来并不那么舒服；加上我一贯不喜欢用第三方的库来完成本来可以自己实现的功能，所以，就自己开始研究，如何才能不借助任何工具，实现下拉刷新呢？
 
-<!-- more -->
-
 网上还是有不少布道者给出了解决方案，然后我就仿照着这篇Blog：[Android下拉刷新完全解析，教你如何一分钟实现下拉刷新功能](http://blog.csdn.net/guolin_blog/article/details/9255575) ，实现了给WebView加上下拉刷新的功能。先来看一下最终的效果图：
 
 ![](/images/posts/20160923/00.gif)

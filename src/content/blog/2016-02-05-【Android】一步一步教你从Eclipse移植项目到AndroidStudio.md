@@ -13,8 +13,6 @@ language: "Chinese"
 本篇Blog是从我在CSDN的个人博客中移植过来的，因为实在是受不了CSDN上blog的编辑和上传的速度了。正文如下：  
 搞了差不多一整天，终于成功把原来在Eclipse的项目移植到了Android Studio上面。其实网上关于如何做移植已经有不少文章了，而且Android Develop的官网也有介绍，但是差不多网上的版本都已经过时，因为**Android Studio**和**Gradle**的版本更新实在是太快了。。。（仿佛隐隐约约看到了从Swift1开始使用到Swift2之后的语法变化导致项目大面积语法修改的悲剧。。。）  
 
-<!-- more -->
-
 好了，言归正传，详细记录一下整个过程。首先说一下大前提：
 
 - 我的Eclipse版本是**Mars.1**，不过这个Eclipse版本应该不是问题，反正导出的Gradle的几个文件还是要手动修改的。

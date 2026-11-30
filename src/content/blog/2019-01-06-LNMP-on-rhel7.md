@@ -14,8 +14,6 @@ language: "Chinese"
 
 在此前的[文章](/blog/2016-08-04-build_lamp_environment_step-by-step)中，详细记录了在 RHEL6/CentOS6上搭建 LAMP 的过程，随着时间的流逝，操作系统已经到了7.x版本，PHP 版本已经发展到了7.x， MySQL 版本也进化到了8.x，所以我们今天就来记录一下，在Linux7版本上搭建 LNMP环境 的全过程。
 
-<!-- more -->
-
 # 开发环境
 
 按照惯例，先列一下我们最终的操作系统和各软件版本

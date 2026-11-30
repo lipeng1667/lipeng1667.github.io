@@ -19,8 +19,6 @@ dependencies {
 
 那其实这样格式的开源库都是上传到了[bintray](https://bintray.com/)上面，然后在分享给大家的。正好最近想着把自己写的一个[下拉刷新WebView](/blog/2016-09-12-android-webview-pull-to-refresh)给开源了，于是就研究了下如何共享。
 
-<!-- more -->
-
 这篇博文就详细记录下从建立开源库到最终分享到bintray网站上的全过程。  
 首先感谢[这篇博文：手把手图文并茂教你发布Android开源库](http://blog.csdn.net/hejjunlin/article/details/52452220)，绝大多数步骤都是按照这篇文章来的，不过我自己完善了一下步骤，同时有几个地方需要特别注意下，一起来看吧。
 

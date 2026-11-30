@@ -12,8 +12,6 @@ language: "Chinese"
 
 之前我们给大家介绍了专门[用于开发的超精简RedHat系统的安装过程](/blog/2016-12-29-redhat6-5-installation-mac-parallels)。今天这个教程，可以看做是在那篇文章之上的一个进阶版，就是如何在命令行中静默安装oracle数据库。
 
-<!-- more -->
-
 # 开发环境
 
 - RedHat6.7

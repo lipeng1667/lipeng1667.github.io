@@ -12,8 +12,6 @@ language: "Chinese"
 
 默认的docker中的container是没有任何文本编辑工具的，我们常用的vi, vim, nano等都没法使用，所以，本篇文章就介绍下如何在docker的container中安装和使用vim，以及一些常见的vim使用技巧。
 
-<!-- more -->
-
 # vi/vim的安装
 
 vi就是简化版的vim，而且安装包只有1.4M，相比于nano的1.7M和vim的29.8M，真的是精简的很，而且常用的命令都可以使用，所以，推荐在container内部就使用vi(vim-tiny)就好了。

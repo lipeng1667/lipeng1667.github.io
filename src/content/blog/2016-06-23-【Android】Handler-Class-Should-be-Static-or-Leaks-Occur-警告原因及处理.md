@@ -14,8 +14,6 @@ language: "Chinese"
 `This Handler class should be static or leaks might occur`  
 下面我们来详细分析一下这条警告的由来及相应的解决办法。
 
-<!-- more -->
-
 通常我们习惯于在UI主线程中直接这样使用一个Handler类：
 
 ```java

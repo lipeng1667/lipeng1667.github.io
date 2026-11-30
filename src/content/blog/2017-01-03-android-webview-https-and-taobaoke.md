@@ -13,8 +13,6 @@ language: "Chinese"
 越来越多的Web页面采用了更为安全的HTTPs方式，移动端的同样。虽然Apple早先宣布的2017年1月1日全面执行HTTPs的策略被推迟了，但是该来的还是要来的，我相信未来越来越多的页面会采用HTTPs的方式。而Android的WebView在加载HTTPs页面时，如果不经过一些设置，可能出现页面不能加载，或者页面上的某些资源显示不出来等问题。  
 本篇文章就来看一看如何才能正确地加载Https页面。同时，对于淘宝客的链接(s.click.taobao.com)，这里也来记录下如果才能正确显示。  
 
-<!-- more -->
-
 # 配置HTTPs
 
 正确配置HTTPs需要设置两个地方：重写WebViewClient的OnReceiveSslError方法，以及WebView的settings
