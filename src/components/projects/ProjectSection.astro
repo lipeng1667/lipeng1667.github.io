@@ -22,7 +22,7 @@ interface Props {
 }
 const { class: className, projects, ...props } = Astro.props
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/projects/*.{jpeg,jpg,png,gif,avif.webp,webp}'
+  '/src/assets/projects/*.{jpeg,jpg,png,gif,avif,webp}'
 )
 const projectIconSet: Record<string, IconsType> = {
   github: 'github-circle',
@@ -36,7 +36,7 @@ const projectIconSet: Record<string, IconsType> = {
   <div class='grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4'>
     {
       projects.map((project) => {
-        var imagePath = null
+        let imagePath: string | null = null
         if (project.image) {
           imagePath = '/src/assets/projects/' + project.image
           if (!images[imagePath])
@@ -68,13 +68,18 @@ const projectIconSet: Record<string, IconsType> = {
                 imagePath && 'me-20'
               )}
             >
-              <a
-                class='line-clamp-1 font-medium text-foreground no-underline transition-colors'
-                href={project.links[0].href}
-                target='_blank'
-              >
-                {project.name}
-              </a>
+              {project.links[0]?.href ? (
+                <a
+                  class='line-clamp-1 font-medium text-foreground no-underline transition-colors'
+                  href={project.links[0].href}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  {project.name}
+                </a>
+              ) : (
+                <div class='line-clamp-1 font-medium text-foreground'>{project.name}</div>
+              )}
               <div class='line-clamp-2 leading-snug text-muted-foreground sm:h-12'>
                 {project.description}
               </div>

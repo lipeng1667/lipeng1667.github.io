@@ -52,6 +52,12 @@ export default {
       options: {
         parser: 'astro'
       }
+    },
+    {
+      files: '*.md',
+      options: {
+        embeddedLanguageFormatting: 'off'
+      }
     }
   ]
 }
