@@ -34,6 +34,7 @@ const blog = defineCollection({
         .optional(),
       tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
       language: z.string().optional(),
+      bilingual: z.boolean().default(false),
       draft: z.boolean().default(false),
       pin: z.boolean().optional(),
       // Special fields

@@ -1,0 +1,150 @@
+---
+import { cn } from 'astro-pure/utils'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<div
+  class={cn(
+    'not-prose mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/50 px-3 py-2 text-sm',
+    className
+  )}
+  data-bilingual-bar
+>
+  <span class='text-xs font-medium text-muted-foreground'>阅读模式</span>
+  <div
+    class='inline-flex items-center rounded-lg border bg-background p-0.5'
+    role='group'
+    aria-label='双语阅读模式切换'
+  >
+    <button
+      type='button'
+      data-bilingual-btn='both'
+      aria-pressed='true'
+      class='bilingual-btn rounded-md px-2.5 py-1 text-xs font-medium transition-colors'
+    >
+      双语对照
+    </button>
+    <button
+      type='button'
+      data-bilingual-btn='zh'
+      aria-pressed='false'
+      class='bilingual-btn rounded-md px-2.5 py-1 text-xs font-medium transition-colors'
+    >
+      仅中文
+    </button>
+    <button
+      type='button'
+      data-bilingual-btn='en'
+      aria-pressed='false'
+      class='bilingual-btn rounded-md px-2.5 py-1 text-xs font-medium transition-colors'
+    >
+      仅英文
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'blog-bilingual-mode'
+  const VALID_MODES = ['both', 'zh', 'en'] as const
+  type Mode = (typeof VALID_MODES)[number]
+
+  function initBilingualToggle() {
+    const bar = document.querySelector('[data-bilingual-bar]')
+    const content = document.getElementById('content')
+    if (!bar || !content) return
+
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('[data-bilingual-btn]')
+
+    const applyMode = (mode: Mode) => {
+      content.dataset.bilingualMode = mode
+      buttons.forEach((btn) => {
+        const active = btn.dataset.bilingualBtn === mode
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+        btn.classList.toggle('is-active', active)
+      })
+      try {
+        localStorage.setItem(STORAGE_KEY, mode)
+      } catch {
+        // Ignore storage errors in restricted browsing modes
+      }
+    }
+
+    let initial: Mode = 'both'
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved && VALID_MODES.includes(saved as Mode)) {
+        initial = saved as Mode
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    applyMode(initial)
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.bilingualBtn as Mode
+        if (VALID_MODES.includes(mode)) applyMode(mode)
+      })
+    })
+  }
+
+  initBilingualToggle()
+  document.addEventListener('astro:page-load', initBilingualToggle)
+</script>
+
+<style is:global>
+  [data-bilingual-bar] .bilingual-btn {
+    color: hsl(var(--muted-foreground) / var(--un-text-opacity, 1));
+    cursor: pointer;
+  }
+  [data-bilingual-bar] .bilingual-btn:hover {
+    color: hsl(var(--foreground) / var(--un-text-opacity, 1));
+  }
+  [data-bilingual-bar] .bilingual-btn.is-active {
+    background-color: hsl(var(--muted) / var(--un-bg-opacity, 1));
+    color: hsl(var(--foreground) / var(--un-text-opacity, 1));
+  }
+
+  /* Bilingual pairing layout (default: both) */
+  #content[data-bilingual-mode='both'] .bi-zh > p:last-child {
+    margin-bottom: 0.45rem;
+  }
+  #content[data-bilingual-mode='both'] .bi-en {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid hsl(var(--border) / var(--un-border-opacity, 1));
+    color: hsl(var(--muted-foreground) / var(--un-text-opacity, 1));
+    font-size: 0.93em;
+    line-height: 1.7;
+  }
+  #content[data-bilingual-mode='both'] .bi-en > p:first-child {
+    margin-top: 0;
+  }
+  #content[data-bilingual-mode='both'] .bi-en > p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Chinese-only mode */
+  #content[data-bilingual-mode='zh'] .bi-en {
+    display: none;
+  }
+
+  /* English-only mode */
+  #content[data-bilingual-mode='en'] .bi-zh {
+    display: none;
+  }
+  #content[data-bilingual-mode='en'] .bi-en {
+    margin-bottom: 1.25rem;
+    padding-left: 0;
+    border-left: none;
+    color: inherit;
+    font-size: inherit;
+  }
+</style>
